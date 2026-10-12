@@ -15,8 +15,8 @@ Oct 12, 2026 · @Kamal
   - Life Membership: 44%.
   - Almabase portal signals: registrations, logins, events and email engagement.
 - **What is weak or missing.**
-  - Employment data exists for 65% of alumni, but its freshness is unknown.
-  - There is no structured seniority, sector, wealth or outside-philanthropy data.
+  - Employment data exists for 65% of alumni, but its freshness is unknown. Past jobs are recorded too: 29,510 alumni have two or more employer rows in the CRM.
+  - There is no reliable sector field, and no structured seniority, wealth or outside-philanthropy data.
   - 78% of alumni gift value sits in campaigns still tagged "Standalone" in the Level Mapping taxonomy, so affinity labels are thin.
   - One-to-one outreach (meetings, notes, opportunities) touches only 1–3% of alumni.
 - **What we model.** Two separate targets:
@@ -61,11 +61,29 @@ One honest limit: **date\_modified is not a freshness signal in this CRM.** 85% 
 | Coverage of living alumni | Role | Example |
 | --- | --- | --- |
 | 60% or more, similar in donors and non-donors | **Core model feature** | Class year, hostel, email status, Life Member |
-| 30–60% | **Feature, with a "missing" flag.** Missingness itself is a signal. | Employer, birth year, portal login |
+| 30–60% | **Feature, with a "missing" flag.** Missingness itself is a signal. | Birth year, portal login |
 | Under 30% | **Not a model feature.** Shown on the alum card and used in the pitch. | Interests, spouse, awards |
 | Mostly present for donors only | **Excluded.** It would leak the answer. | Notes, opportunities, assigned fundraiser, marital status (29% of donors vs 5% of non-donors) |
 
+Employer is the exception. 37% of non-donors have no employer on record against 14% of donors, partly because officers update employment after a gift. An "employer missing" flag would partly re-find donors, so it stays out of the propensity model unless the 2024–26 backtest shows it holds up.
+
 This is also why enrichment matters. Every alum moved from "missing" to "known" on employer, seniority or sector makes their score more reliable. The engine rescans monthly, so enriched records re-score automatically.
+
+## Career history and industry
+
+**The whole career feeds the capacity estimate, not just the current job. The current employer's industry also feeds propensity.**
+
+- **Why the whole career.** A retired bank head or a founder who sold a company and now works elsewhere looks ordinary on current job alone. Both the CRM (109,043 employer rows for alumni) and Almabase (up to five jobs per profile, with start and end years) record past jobs.
+- **Capacity features from history.** Total years worked, highest seniority ever held, years at Director/VP level or above, ever a founder or owner, years in high-pay sectors, and "not currently working" combined with age as a likely-retired signal. Each feature is derived and explainable; the raw count of jobs on record is not used, because it reflects how often officers updated the record.
+- **Propensity from current industry only.** Some sectors may give more, through employer matching programmes or because their work aligns with IIT Bombay initiatives. It counts only if the time-split backtest confirms it.
+- **Industry comes from an LLM, not the existing field.** The Almabase industry field is sparse free text. Instead, each distinct employer (about 40,000 names in the CRM, 34,000 in Almabase) is classified once:
+  - The LLM picks from a fixed industry list, or answers "unknown", and gives a confidence level.
+  - It returns a canonical company name so variants ("Tata Consultancy Services", "TCS") merge.
+  - In the same pass it records listed or private, MNC or Indian, size tier and startup status.
+  - Only the employer name, job title and business type are sent, never the alum's identity.
+  - A hand-labelled sample of about 200 employers measures accuracy before the labels are used.
+  - Results live in the `analytics` schema with provenance.
+- **Exits and liquidity events.** Sale values are not held as structured data anywhere. Some exits are mentioned in free text already in the CRM, such as LinkedIn headlines ("acquired by PhonePe") and research bios in notes. These are extracted into `analytics.enrichment` with the CRM as source. The enrichment loop and *donor-research* fill in the rest.
 
 ## What other institutions did
 
@@ -124,7 +142,9 @@ Our design addresses each one in turn: the explainability dashboard, the leakage
 - [ ] Extract email-campaign open and click history and event attendance lists into Postgres
 - [ ] Ask the Almabase admin what the generic custom fields hold (12k–49k values each, labels unknown)
 - [ ] Re-classify the 1,113 "Standalone" campaigns in Level Mapping v9. An LLM proposes the category and a human signs it off (v10).
-- [ ] Build the lightweight *alumni-enrichment* skill (role, seniority, sector, founder or investor, philanthropy, cause signals). Keep *donor-research* for the shortlist.
+- [ ] Classify every distinct employer with an LLM (industry, canonical name, listed/private, size tier, startup), validated on a hand-labelled sample
+- [ ] Extract exits and liquidity events already mentioned in CRM headlines and notes
+- [ ] Build the lightweight *alumni-enrichment* skill (role, seniority, sector, founder or investor, exits, philanthropy, cause signals). Keep *donor-research* for the shortlist.
 - [ ] Build model v1 (two targets), the backtest and the leadership dashboard
 - [ ] DPDP Act review of profiling and enrichment, with Legal
 - [ ] Salesforce account team: Agentforce/Claudeforce pricing, India data residency, external score import

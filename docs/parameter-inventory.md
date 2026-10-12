@@ -3,7 +3,7 @@
 Source of truth for the engine's parameters. Add or change rows by pull request. See [business-plan.md](business-plan.md) for roles and rules.
 
 
-**42 parameters: 19 usable from Raiser's Edge today, 13 need the Almabase load or an extract, 8 need enrichment, and 2 need research or taxonomy work.**
+**44 parameters: 20 usable from Raiser's Edge today, 13 need the Almabase load or an extract, 9 need enrichment or extraction, and 2 need research or taxonomy work.**
 
 Where to find the numbers:
 
@@ -24,13 +24,13 @@ Where to find the numbers:
 | 9 | Country (India vs abroad) | Location | RE + AB | 75,217 / 6,819 / 68,398 | Core | Verify freshness |
 | 10 | City (metro tier) | Location | RE + AB | 61,013 / 5,649 / 55,364 | Feature | Use |
 | 11 | Marital status, spouse | Demographic | RE | 5,644 / 1,978 / 3,666 | Excluded (donor-biased) | Pitch only |
-| 12 | Current employer | Career | RE + AB | RE 49,145 / 5,935 / 43,210; AB 48,666 | Feature + missing flag | Reconcile RE vs AB, enrich |
+| 12 | Current employer | Career | RE + AB | RE 49,145 / 5,935 / 43,210; AB 48,666 | Feeds #15; missing flag only if backtest holds (donor-biased) | Reconcile RE vs AB, enrich |
 | 13 | Job title | Career | RE + AB | RE 43,367 / 5,669 / 37,698; AB 39,736 | Feature | Enrich |
 | 14 | Seniority level | Career | Derived from title | 0 | Feature | Derive + enrich |
-| 15 | Sector / industry | Career | AB | AB 2,147 | Feature once enriched | Enrich |
-| 16 | Founder / owner / promoter | Capacity | — | 0 | Feature once enriched | Enrich |
+| 15 | Sector / industry | Career | LLM classification of each distinct employer | 0 (existing AB field, 2,147, not used) | Current: propensity feature. History: capacity | Classify about 40k employers, validate on sample |
+| 16 | Founder / owner / promoter | Capacity | RE + AB job titles, enrichment | RE 3,371 alumni; AB 2,941 | Capacity | Derive from titles, enrich |
 | 17 | Investor (angel, VC, PE) | Capacity | — | 0 | Feature once enriched | Enrich |
-| 18 | Employer size or valuation | Capacity | — | 0 | Feature once enriched | Enrich |
+| 18 | Employer size or valuation | Capacity | LLM employer classification | 0 | Capacity | Same pass as #15 |
 | 19 | Net-worth band (A/B/C/CoW) | Capacity | donor-research skill | Shortlist only | Ask amount | Run on top N |
 | 20 | Spouse company and profession | Capacity | AB | about 2,000–3,000 | Pitch only | Load |
 | 21 | Lifetime giving, gift count, recency | Philanthropic | RE gifts | 6,877 donors | Label (target 2), upgrade model | Use |
@@ -55,5 +55,7 @@ Where to find the numbers:
 | 40 | Interests, skills | Affinity | AB | AB 2,849 / 6,089 | Pitch only | Load |
 | 41 | Outside philanthropy, boards, causes | Affinity | — | 0 | Affinity once enriched | Enrich |
 | 42 | Notes, opportunities, assigned fundraiser | Cultivation | RE | 2,645 / 2,298 / 1,565 | Excluded (leakage) | Use for reporting only |
+| 43 | Career history (past jobs, years, peak seniority, likely retired) | Capacity | RE + AB | RE 29,510 alumni with 2+ employer rows; AB 29,181 profiles with 2+ jobs | Capacity only | Derive |
+| 44 | Exits / liquidity events | Capacity | RE headlines and notes, enrichment | not yet measured (about 160 keyword hits) | Capacity | Extract from CRM text, enrich |
 
 The counts come from read-only SQL on the CRM extract as of the date above. The queries are in the project repository under `recon/`.

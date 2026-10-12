@@ -19,9 +19,9 @@ The pipeline:
 
 ## Where things are
 - `docs/business-plan.md`: the plan, and the source of truth. A leadership copy lives in a Claude Doc: https://claude.ai/code/artifact/1e614f2b-74d9-4e96-b47e-acee7d854415
-- `docs/parameter-inventory.md`: the 42 parameters with coverage counts
+- `docs/parameter-inventory.md`: the 44 parameters with coverage counts
 - `recon/0*.sql`: read-only recon queries
-- GitHub (private): https://github.com/khamsakamal48/alumni-propensity-engine. Open decisions are issues labelled `decision` (#1–#6).
+- GitHub (private): https://github.com/khamsakamal48/alumni-propensity-engine. Open decisions are issues labelled `decision` (#1–#7).
 - **CRM data:** Postgres in docker container `postgres` (localhost:5432, db `re_data`). Credentials are in the local `.env`, which is gitignored. Run queries with `docker exec -i postgres psql -U $PGUSER -d re_data`.
 - **Almabase extract:** `Additional Data Points/AlmaBase Data/AB_Data.csv` (103,759 profiles × 637 columns; `Constituent Id` links to RE `constituent_list.id`). It will become a Postgres table after the leadership review.
 - **Campaign taxonomy:** `Additional Data Points/Campaign Grouping/Level Mapping v9.xlsx`. L3 names match `campaign_list.description`.
@@ -37,11 +37,13 @@ The pipeline:
 - **Derived and imputed values** (for example, birth year from the median graduation age) live in a Postgres `analytics` schema with provenance columns (value, is_imputed, method, source, confidence, computed_at). They are never written to the CRM by default. Enrichment output goes to `analytics.enrichment`, and only human-approved fields are written back to the CRM.
 - **Leakage:** notes, opportunities, assigned fundraiser and marital status are excluded from training. Actions can be used only if dated before the first gift. Almabase gift totals are for reconciliation only.
 - **Models:** logistic regression or gradient-boosted trees with SHAP explanations. Validate on a time split: train on data up to 2023, test on alumni who first gave in 2024–26.
+- **Career history and industry:** the whole career (all past jobs) feeds capacity only. The current employer's industry also feeds propensity, if the backtest confirms it. Industry comes from an LLM that classifies each distinct employer against a fixed list, not from the Almabase field. Exit values come from enrichment plus free text already in the CRM.
 - **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
 
 ## Known data facts
 - `date_modified` in the CRM is mostly a 2024 migration stamp, so it is not a freshness signal.
 - 78% of alumni gifts map to "Standalone" in Level Mapping v9, so affinity labels are thin until those are re-classified (issue #3).
+- Officers update employment from LinkedIn ad hoc: before city events, after news, and after donations. There is no priority list. As a result 37% of non-donors lack an employer vs 14% of donors, so "employer missing" is donor-biased.
 - Donor rate: 20.3% for alumni abroad vs 6.2% in India. 11.0% for Life Members vs 7.7% for non-members.
 
 ## Rules
