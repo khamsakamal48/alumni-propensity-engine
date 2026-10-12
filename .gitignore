@@ -1,0 +1,10 @@
+# Never commit alumni data, research briefs or secrets (DPDP Act)
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.json
+data/
+Additional Data Points/
+Donor-Research_*.md
+.env
