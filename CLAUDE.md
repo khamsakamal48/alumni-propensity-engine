@@ -1,0 +1,52 @@
+# Alumni Propensity & Affinity Engine: project context
+
+This file loads automatically in every Claude session started in this folder. Keep it current: when a decision changes, edit it here.
+
+## Goal
+IIT Bombay DRF (fundraising) wants to score about 68k non-donor alumni on three things:
+- **propensity**: will they give?
+- **affinity**: which cause (scholarship, hostel, research, infrastructure…)?
+- **capacity**: how much to ask?
+
+The engine must be explainable to the CEO, CFO and COO. No black box.
+
+The pipeline:
+1. A monthly rescan scores every alum.
+2. A parallel **enrichment loop** fills data gaps.
+3. Deep research runs on the shortlist.
+4. Fundraisers do the outreach.
+5. Outcomes feed back into retraining.
+
+## Where things are
+- `docs/business-plan.md`: the plan, and the source of truth. A leadership copy lives in a Claude Doc: https://claude.ai/code/artifact/1e614f2b-74d9-4e96-b47e-acee7d854415
+- `docs/parameter-inventory.md`: the 42 parameters with coverage counts
+- `recon/0*.sql`: read-only recon queries
+- GitHub (private): https://github.com/khamsakamal48/alumni-propensity-engine. Open decisions are issues labelled `decision` (#1–#6).
+- **CRM data:** Postgres in docker container `postgres` (localhost:5432, db `re_data`). Credentials are in the local `.env`, which is gitignored. Run queries with `docker exec -i postgres psql -U $PGUSER -d re_data`.
+- **Almabase extract:** `Additional Data Points/AlmaBase Data/AB_Data.csv` (103,759 profiles × 637 columns; `Constituent Id` links to RE `constituent_list.id`). It will become a Postgres table after the leadership review.
+- **Campaign taxonomy:** `Additional Data Points/Campaign Grouping/Level Mapping v9.xlsx`. L3 names match `campaign_list.description`.
+- **Deep research skill:** `../Alumni HNI Research/Research Process/Donor Relations/donor-research`. It estimates net worth and assigns band A/B/C/CoW.
+
+## Decisions made (Oct 2026)
+- **Two targets.**
+    1. Any gift.
+    2. ₹1L+ lifetime, outside reunion and batch-legacy campaigns. The threshold is still open (issue #5).
+    - Reunion timing is a feature, not a label. First gifts spike 25–29 years after graduation.
+- **Alumni definition:** constituent code `Alumni`, not deceased. That gives 75,320 alumni, of whom 6,877 are donors (have any row in `gift_list`).
+- **Enrichment** is a separate lightweight `alumni-enrichment` skill that outputs structured fields. `donor-research` runs only on the top N. Enrichment is prioritised by score uncertainty × value.
+- **Derived and imputed values** (for example, birth year from the median graduation age) live in a Postgres `analytics` schema with provenance columns (value, is_imputed, method, source, confidence, computed_at). They are never written to the CRM by default. Enrichment output goes to `analytics.enrichment`, and only human-approved fields are written back to the CRM.
+- **Leakage:** notes, opportunities, assigned fundraiser and marital status are excluded from training. Actions can be used only if dated before the first gift. Almabase gift totals are for reconciliation only.
+- **Models:** logistic regression or gradient-boosted trees with SHAP explanations. Validate on a time split: train on data up to 2023, test on alumni who first gave in 2024–26.
+- **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
+
+## Known data facts
+- `date_modified` in the CRM is mostly a 2024 migration stamp, so it is not a freshness signal.
+- 78% of alumni gifts map to "Standalone" in Level Mapping v9, so affinity labels are thin until those are re-classified (issue #3).
+- Donor rate: 20.3% for alumni abroad vs 6.2% in India. 11.0% for Life Members vs 7.7% for non-members.
+
+## Rules
+- Never commit alumni data, names, CSV/XLSX files, research briefs or credentials (DPDP Act 2023).
+- The user (Kamal) wants pushback, not agreement. Ask before making assumptions.
+
+## Next steps
+Next steps are the open issues on GitHub. The leadership review of the doc comes first, then the Almabase load (#1).
