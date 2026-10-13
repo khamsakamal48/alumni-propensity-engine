@@ -3,7 +3,7 @@
 Source of truth for the engine's parameters. Add or change rows by pull request. See [business-plan.md](business-plan.md) for roles and rules.
 
 
-**44 parameters: 20 usable from Raiser's Edge today, 13 need the Almabase load or an extract, 9 need enrichment or extraction, and 2 need research or taxonomy work.**
+**50 parameters: 22 usable from Raiser's Edge today, 15 need the Almabase load or an extract, 11 need enrichment or extraction, and 2 need research or taxonomy work.**
 
 Where to find the numbers:
 
@@ -57,5 +57,11 @@ Where to find the numbers:
 | 42 | Notes, opportunities, assigned fundraiser | Cultivation | RE | 2,645 / 2,298 / 1,565 | Excluded (leakage) | Use for reporting only |
 | 43 | Career history (past jobs, years, peak seniority, likely retired) | Capacity | RE + AB | RE 29,510 alumni with 2+ employer rows; AB 29,181 profiles with 2+ jobs | Capacity only | Derive |
 | 44 | Exits / liquidity events | Capacity | RE headlines and notes, enrichment | not yet measured (about 160 keyword hits) | Capacity | Extract from CRM text, enrich |
+| 45 | Indian company directorships | Capacity | MCA, via a bulk API or Tofler | 0 | Capacity; model feature only if every alum is looked up | Pilot on 500 alumni, then a quarterly batch |
+| 46 | Listed-company holdings (promoter, holder above 1%, US insider) | Capacity | BSE/NSE shareholding patterns, SEC Form 4 and proxy statements | 0 | Capacity | Pilot with #45, then a quarterly batch |
+| 47 | Scholarship received as a student | Affinity | Institute scholarship office | 0 | Affinity (scholarship cause); feature if the list is complete | Request after the DPDP review |
+| 48 | Student roles (Gymkhana, hostel council, sports, cultural) | Affinity | Dean of Student Affairs, Gymkhana | 0 | Affinity (hostel, infrastructure) | Request after the DPDP review |
+| 49 | Other degrees (IIM, foreign graduate schools) | Academic | RE `school_list` | 2,434 / 548 / 1,886 | Pitch only | Use |
+| 50 | Connectors: batch leader, same batch and hostel, same employer in overlapping years, same batch and department, same city, employer that is an IITB donor | Connection | Derived from RE | Batch leader link 39,482 / 5,665 / 33,817; 1,631 non-donors work or worked at one of 174 donor organisations | Connection layer, not a model feature | Derive in the monthly rescan |
 
 The counts come from read-only SQL on the CRM extract as of the date above. The queries are in the project repository under `recon/`.

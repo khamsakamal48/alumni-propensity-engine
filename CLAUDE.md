@@ -39,6 +39,9 @@ The pipeline:
 - **Models:** logistic regression or gradient-boosted trees with SHAP explanations. Validate on a time split: train on data up to 2023, test on alumni who first gave in 2024–26.
 - **Career history and industry:** the whole career (all past jobs) feeds capacity only. The current employer's industry also feeds propensity, if the backtest confirms it. Industry comes from an LLM that classifies each distinct employer against a fixed list, not from the Almabase field. Exit values come from enrichment plus free text already in the CRM.
 - **Outside philanthropy** (COO's suggestion, Oct 13): giving to other institutions is an enrichment field (org, cause, role, amount band, year, source URL, confidence) in `analytics.enrichment`. It is used to prioritise deep research and to suggest the pitch cause. It is not a model feature in v1: there is no regular India source, coverage is biased, and it can't be backtested. Sources are quarterly trustee-register matches (990-PF, UK Charity Commission, MCA Section 8, NGO Darpan), yearly philanthropy lists, and `donor-research` (issue #8).
+- **Connections layer** (Oct 13): each shortlisted alum gets a ranked list of connectors. The ties are: batch leader, same batch+hostel, overlapping employer, same batch+dept, same city, and an employer that is an IITB donor. The list is not a model input, so cultivation fields are allowed in it (issue #9).
+- **MCA directorships / shareholdings** run as a quarterly batch, never inside `donor-research`. They become a model feature only if every alum is covered. A 500-alum pilot comes first (issue #10).
+- **Scholarship received and student roles**: request them from the institute after the DPDP review (issue #11).
 - **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
 
 ## Known data facts
@@ -46,6 +49,8 @@ The pipeline:
 - 78% of alumni gifts map to "Standalone" in Level Mapping v9, so affinity labels are thin until those are re-classified (issue #3).
 - Officers update employment from LinkedIn ad hoc: before city events, after news, and after donations. There is no priority list. As a result 37% of non-donors lack an employer vs 14% of donors, so "employer missing" is donor-biased.
 - Donor rate: 20.3% for alumni abroad vs 6.2% in India. 11.0% for Life Members vs 7.7% for non-members.
+
+- The constituent code `Heritage Foundation` (10,198 alumni) marks Heritage Foundation donors and US residents. Ignore it as a feature. Heritage gifts are already in `gift_list`.
 
 ## Rules
 - Never commit alumni data, names, CSV/XLSX files, research briefs or credentials (DPDP Act 2023).

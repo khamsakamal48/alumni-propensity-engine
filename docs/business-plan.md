@@ -109,6 +109,44 @@ This is also why enrichment matters. Every alum moved from "missing" to "known" 
 
 Paid US wealth-screening tools (iWave, DonorSearch, WealthEngine) cover few Indian residents. They are worth a trial only for the alumni abroad, who give at 20.3%.
 
+## Company directorships and shareholdings
+
+**Directorships and shareholdings measure wealth that salaries miss, but they run as a separate batch job, so deep research is never slowed down.**
+
+- **What they give.** For alumni in India, wealth often sits in companies they direct or own. Listed-company filings name promoters and holders above 1%. US insider filings (SEC Form 4 and proxy statements) show pay and stock.
+- **Kept out of research time.** A quarterly batch job matches alumni against these sources and stores the results in `analytics.enrichment`. *donor-research* only reads them.
+- **Model feature only with full coverage.** If only some alumni are looked up, the feature is biased, just like outside philanthropy. It becomes a model input only if every alum is checked the same way.
+- **Speed and cost.** BSE/NSE shareholding patterns can be downloaded in bulk and are fast, but they cover few alumni. Directorships through Tofler are one lookup at a time, which is too slow for 68k. A paid bulk API could cover everyone.
+- **Matching.** Free MCA data has no birth date, so a match counts only when the employer or company confirms it.
+- **Pilot first.** Run 500 alumni through both sources and measure time, cost, match rate and false matches. The pilot decides between a model feature and a capacity input.
+
+## Connections to each alum
+
+**For every shortlisted alum, the engine lists the people who could introduce us. This is a separate layer next to the scores, not a model input.**
+
+It answers "who can open the door?" rather than "will they give?". It matters most when we have no email or phone for the alum. Connectors are found through these ties, closest first:
+
+| Tie | Source in the CRM |
+| --- | --- |
+| Batch leader of their batch | Batch Leader relationships (39,482 alumni have one) |
+| Same batch and same hostel | Academic record |
+| Same employer now, or the same years at a past employer | Employer and former-employer relationships with start and end years |
+| Same batch and same department | Academic record |
+| Same city | Preferred address |
+| Their employer, when that company is an IIT Bombay donor | Gifts from organisations (174 donor organisations; 1,631 non-donor alumni work or worked at one) |
+
+- **Ranking within each tie.** Already a donor first, then batch leaders, then people we can reach (valid email or phone), then people already in touch with DRF.
+- **Fundraiser data is allowed here.** Assigned fundraisers and notes stay out of model training, but they can be used to find connectors, because this layer predicts nothing.
+- **Cost.** It needs no new data. The connector list is rebuilt from the CRM in each monthly rescan and appears on the alum card.
+
+## Data from other institute offices
+
+**Two student-era records would sharpen affinity: scholarships received and student roles. DRF does not hold them today, and we will ask the institute for them.**
+
+- **Scholarship recipients** often want to give back. This is a direct signal for the scholarship cause.
+- **Student roles** (Gymkhana, hostel council, sports, cultural) signal attachment to hostels and campus life.
+- **DPDP first.** These records were collected for student administration. Using them for fundraising is a new purpose, so Legal reviews the request before it is made.
+
 ## What other institutions did
 
 **Universities that succeed with this treat it as "likelihood × capacity × cause", and measure engagement on a standard framework. Off-the-shelf scores mostly do not fit Indian alumni.**
@@ -135,7 +173,7 @@ Our design addresses each one in turn: the explainability dashboard, the leakage
 
 1. **Funnel.** 75k alumni → scored → shortlisted → enriched → researched → asked → converted, with the drop at each step.
 2. **What drives giving.** The top factors across all alumni, in plain words. For example: "alumni abroad give at 3× the rate of those in India (20.3% vs 6.2%)" and "Life Members give at 11.0% vs 7.7%".
-3. **Why this alum.** A per-person card listing the five factors that raised or lowered the score, their likely cause, and the suggested ask band.
+3. **Why this alum.** A per-person card listing the five factors that raised or lowered the score, their likely cause, the suggested ask band, and the best connectors.
 4. **Propensity × capacity quadrant.** Where the shortlist sits. High-high goes to Donor Relations; high propensity with low capacity goes to annual giving.
 5. **Affinity mix.** Scholarships vs hostel vs research vs infrastructure, for the shortlist and by batch.
 6. **Backtest proof.** "Of the alumni who first gave in 2024–26, X% were in the top 10% of a model trained only on data before 2024." This is the single most persuasive number for a CEO or CFO.
@@ -169,6 +207,9 @@ Our design addresses each one in turn: the explainability dashboard, the leakage
 - [ ] Classify every distinct employer with an LLM (industry, canonical name, listed/private, size tier, startup), validated on a hand-labelled sample
 - [ ] Extract exits and liquidity events already mentioned in CRM headlines and notes
 - [ ] Collect outside philanthropy: a quarterly match against foundation and non-profit trustee registers, a yearly scrape of philanthropy lists, and a structured philanthropy section in *donor-research*
+- [ ] Pilot directorship and shareholding matching on 500 alumni: time, cost, match rate, false matches
+- [ ] Build the connector list for shortlisted alumni (batch leader, batch and hostel, employer overlap, batch and department, city, donor employer)
+- [ ] Ask the institute for scholarship-recipient and student-role records, after the DPDP review
 - [ ] Build the lightweight *alumni-enrichment* skill (role, seniority, sector, founder or investor, exits, philanthropy, cause signals). Keep *donor-research* for the shortlist.
 - [ ] Build model v1 (two targets), the backtest and the leadership dashboard
 - [ ] DPDP Act review of profiling and enrichment, with Legal
