@@ -38,6 +38,7 @@ The pipeline:
 - **Leakage:** notes, opportunities, assigned fundraiser and marital status are excluded from training. Actions can be used only if dated before the first gift. Almabase gift totals are for reconciliation only.
 - **Models:** logistic regression or gradient-boosted trees with SHAP explanations. Validate on a time split: train on data up to 2023, test on alumni who first gave in 2024–26.
 - **Career history and industry:** the whole career (all past jobs) feeds capacity only. The current employer's industry also feeds propensity, if the backtest confirms it. Industry comes from an LLM that classifies each distinct employer against a fixed list, not from the Almabase field. Exit values come from enrichment plus free text already in the CRM.
+- **Outside philanthropy** (COO's suggestion, Oct 13): giving to other institutions is an enrichment field (org, cause, role, amount band, year, source URL, confidence) in `analytics.enrichment`. It is used to prioritise deep research and to suggest the pitch cause. It is not a model feature in v1: there is no regular India source, coverage is biased, and it can't be backtested. Sources are quarterly trustee-register matches (990-PF, UK Charity Commission, MCA Section 8, NGO Darpan), yearly philanthropy lists, and `donor-research` (issue #8).
 - **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
 
 ## Known data facts

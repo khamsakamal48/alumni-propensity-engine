@@ -1,6 +1,6 @@
 # Alumni Propensity & Affinity Engine — Approach and Data Parameters
 
-Oct 12, 2026 · @Kamal
+Oct 13, 2026 · @Kamal
 
 > Mirror of the [leadership Claude Doc](https://claude.ai/code/artifact/1e614f2b-74d9-4e96-b47e-acee7d854415). This file is the source of truth; change it by pull request and the doc is refreshed from it.
 
@@ -85,6 +85,30 @@ This is also why enrichment matters. Every alum moved from "missing" to "known" 
   - Results live in the `analytics` schema with provenance.
 - **Exits and liquidity events.** Sale values are not held as structured data anywhere. Some exits are mentioned in free text already in the CRM, such as LinkedIn headlines ("acquired by PhonePe") and research bios in notes. These are extracted into `analytics.enrichment` with the CRM as source. The enrichment loop and *donor-research* fill in the rest.
 
+## Philanthropy outside IIT Bombay
+
+**What an alum gives to other causes is a strong clue to their capacity and to which cause to pitch. It helps the shortlist and the pitch, but it does not go into the model in v1, because no regular source covers most alumni.**
+
+- **Why it matters.** Giving elsewhere is the classic best clue to future giving and to the causes someone cares about. It also fills the affinity gap left by the "Standalone" campaigns: a known gift to a hospital or a school is a cause signal our own records lack.
+- **Why it stays out of the propensity model for now.**
+  - India has no public register of who gave to which charity, so most alumni will have nothing on record. No record does not mean no giving.
+  - What we can find is biased towards wealthy, visible and US-based alumni, the same trap as "employer missing".
+  - We have no dated history of outside giving before each alum's first IIT Bombay gift, so the 2024–26 backtest cannot test it.
+  - Common names cause false matches. A match counts only when batch, employer or city confirms it.
+- **How it is used.** The alum is moved up the queue for deep research, and the cause they back elsewhere is suggested as the pitch. It appears on the alum card. It is reconsidered as a model feature after about a year of collected data.
+- **What is stored.** One row per finding in `analytics.enrichment`: organisation, cause, role (donor, trustee or founder), amount band, year, source URL and confidence.
+- **Where it comes from, and how often:**
+
+| Source | What it gives | How often |
+| --- | --- | --- |
+| US private foundation returns (Form 990-PF, via ProPublica Nonprofit Explorer); UK Charity Commission register | Alumni who are trustees of a foundation, and what it funds | Quarterly name-match, free |
+| Indian Section 8 company directorships (MCA, via Tofler); NGO Darpan office-bearers | Trustee and board roles at Indian non-profits | Quarterly |
+| Hurun and EdelGive India Philanthropy List; Forbes Asia Heroes of Philanthropy; other institutions' published donor lists | Named large donors | Yearly |
+| *donor-research* on the shortlist | Gifts found in news, donor walls and pledges | Each research run |
+| Self-reported: Almabase *Interests*, an alumni survey question, fundraiser meeting notes | Causes the alum says they care about | Ongoing |
+
+Paid US wealth-screening tools (iWave, DonorSearch, WealthEngine) cover few Indian residents. They are worth a trial only for the alumni abroad, who give at 20.3%.
+
 ## What other institutions did
 
 **Universities that succeed with this treat it as "likelihood × capacity × cause", and measure engagement on a standard framework. Off-the-shelf scores mostly do not fit Indian alumni.**
@@ -144,6 +168,7 @@ Our design addresses each one in turn: the explainability dashboard, the leakage
 - [ ] Re-classify the 1,113 "Standalone" campaigns in Level Mapping v9. An LLM proposes the category and a human signs it off (v10).
 - [ ] Classify every distinct employer with an LLM (industry, canonical name, listed/private, size tier, startup), validated on a hand-labelled sample
 - [ ] Extract exits and liquidity events already mentioned in CRM headlines and notes
+- [ ] Collect outside philanthropy: a quarterly match against foundation and non-profit trustee registers, a yearly scrape of philanthropy lists, and a structured philanthropy section in *donor-research*
 - [ ] Build the lightweight *alumni-enrichment* skill (role, seniority, sector, founder or investor, exits, philanthropy, cause signals). Keep *donor-research* for the shortlist.
 - [ ] Build model v1 (two targets), the backtest and the leadership dashboard
 - [ ] DPDP Act review of profiling and enrichment, with Legal
