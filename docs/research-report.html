@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Copy of the published report: https://claude.ai/artifact/3fDcsYC1LVsBoEuy4b5WXb -->
+<title>IITB Donor Propensity Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: research memo. Sticky contents rail on wide screens, one reading column (~68ch) beside it; stacks on phones. */
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --fg: #142038;
+  --muted: #566176;
+  --faint: #7A8497;
+  --rule: #DDE2EA;
+  --accent: #1F4FA3;
+  --accent-ink: #1A4590;
+  --accent-soft: #E7EEF9;
+  --bar: #1F4FA3;
+  --grid: #E6EAF0;
+  --code-bg: #EEF1F6;
+  --q1: #1F4FA3;
+  --q1-ink: #FFFFFF;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1420; --surface: #161E2E; --fg: #E4E9F2; --muted: #A1ACBF; --faint: #8592A8;
+    --rule: #28324A; --accent: #8FB0EA; --accent-ink: #A9C3F0; --accent-soft: #1C2A45;
+    --bar: #6690DA; --grid: #243049; --code-bg: #1B2436; --q1: #6690DA; --q1-ink: #0E1420;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1420; --surface: #161E2E; --fg: #E4E9F2; --muted: #A1ACBF; --faint: #8592A8;
+  --rule: #28324A; --accent: #8FB0EA; --accent-ink: #A9C3F0; --accent-soft: #1C2A45;
+  --bar: #6690DA; --grid: #243049; --code-bg: #1B2436; --q1: #6690DA; --q1-ink: #0E1420;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-inline: 20px; padding-block: 40px 72px;
+  display: grid; grid-template-columns: 1fr; gap: 32px;
+}
+@media (min-width: 1020px) {
+  .page { grid-template-columns: 210px minmax(0, 1fr); gap: 56px; padding-inline: 32px; }
+}
+main { min-width: 0; max-width: 820px; }
+
+/* contents rail */
+nav.toc { font-size: 13.5px; }
+nav.toc .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; margin-bottom: 10px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 10px; border-left: 2px solid var(--rule); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); border-left-color: var(--accent); }
+@media (min-width: 1020px) { nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 32px); align-self: start; } }
+@media (max-width: 1019px) {
+  nav.toc ol { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav.toc a { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; background: var(--surface); }
+}
+
+/* type */
+header.doc { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { font-size: 18px; color: var(--muted); margin: 0; max-width: 64ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13.5px; color: var(--muted); }
+.meta b { color: var(--fg); font-weight: 600; }
+section { padding-top: 40px; scroll-margin-top: 24px; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 27px; line-height: 1.2; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-size: 16.5px; font-weight: 600; margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+ul, ol { padding-left: 1.25em; margin: 0 0 14px; max-width: 68ch; }
+li { margin-bottom: 6px; }
+a { color: var(--accent-ink); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, .f { font-family: var(--font-mono); font-size: .86em; }
+.f { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+small, .note { font-size: 13.5px; color: var(--muted); }
+strong { font-weight: 600; }
+
+/* key findings */
+.findings { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 0; max-width: none; border-top: 1px solid var(--rule); }
+.findings li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.findings b { font-weight: 600; }
+.findings span { color: var(--muted); }
+@media (min-width: 700px) { .findings li { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; } }
+
+/* tables */
+.tbl { overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 600; background: var(--surface); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fields td:first-child { white-space: nowrap; }
+.fields td:nth-child(2) { min-width: 230px; }
+.fields td:nth-child(3) { min-width: 150px; color: var(--muted); }
+
+/* priority pills */
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; padding: 2px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.p-must { background: var(--accent-soft); color: var(--accent-ink); }
+.p-should { border-color: var(--rule); color: var(--fg); }
+.p-nice { color: var(--faint); border-color: var(--rule); border-style: dashed; }
+.p-after { color: var(--muted); background: var(--code-bg); }
+
+/* group header inside data section */
+.group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 30px; }
+.group h3 { margin: 0; }
+.group .why { font-size: 13.5px; color: var(--muted); }
+
+/* timeline */
+.timeline { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr); gap: 3px; margin: 16px 0 8px; font-size: 13px; }
+.timeline div { padding: 10px 12px; border-radius: 4px; min-width: 0; }
+.tl-feat { background: var(--accent-soft); color: var(--accent-ink); }
+.tl-label { background: var(--q1); color: var(--q1-ink); }
+.tl-next { border: 1px dashed var(--rule); color: var(--muted); }
+.timeline b { display: block; font-weight: 600; }
+@media (max-width: 560px) { .timeline { grid-template-columns: 1fr; } }
+
+/* matrix */
+.matrix-wrap { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; margin: 18px 0 8px; }
+.axis-y { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; text-align: center; }
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.q { padding: 16px; min-height: 132px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; display: grid; align-content: start; gap: 6px; min-width: 0; }
+.q .tag { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; color: var(--faint); }
+.q h4 { margin: 0; font-size: 16px; font-weight: 600; }
+.q p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.q.q1 { background: var(--q1); border-color: var(--q1); }
+.q.q1 h4, .q.q1 p, .q.q1 .tag { color: var(--q1-ink); }
+.q.q1 p { opacity: .9; }
+.axis-x { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; text-align: center; }
+@media (max-width: 520px) { .q { padding: 12px; min-height: 0; } .q p { font-size: 12.5px; } }
+
+/* steps (a real sequence) */
+.steps { counter-reset: step; list-style: none; padding: 0; max-width: none; display: grid; gap: 0; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--accent-ink); line-height: 1.3; }
+.steps li p { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+
+/* callout */
+.callout { border: 1px solid var(--rule); background: var(--surface); border-radius: 8px; padding: 18px 20px; margin: 20px 0; }
+.callout h3 { margin-top: 0; }
+.callout ul { margin-bottom: 0; }
+
+/* chart */
+figure { margin: 18px 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 18px 10px; }
+figcaption { font-size: 14px; margin-bottom: 6px; }
+figcaption b { display: block; font-weight: 600; font-size: 15px; }
+figcaption span { color: var(--muted); }
+.chart { position: relative; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 460px; height: auto; }
+.chart text { font-family: var(--font-body); }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); }
+details { margin: 4px 0 6px; font-size: 14px; }
+summary { cursor: pointer; color: var(--accent-ink); font-weight: 500; padding: 6px 0; }
+
+/* stat row */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); margin: 16px 0; }
+.stat { padding: 14px 16px; border-right: 1px solid var(--rule); min-width: 0; }
+.stat:last-child { border-right: 0; }
+.stat .v { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.stat .l { font-size: 13px; color: var(--muted); }
+@media (max-width: 680px) { .stat { border-right: 0; border-bottom: 1px solid var(--rule); } .stat:last-child { border-bottom: 0; } }
+
+pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; margin: 10px 0 16px; }
+.files { list-style: none; padding: 0; max-width: none; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.files li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+@media (min-width: 700px) { .files li { grid-template-columns: 280px minmax(0, 1fr); gap: 20px; } }
+.files code { font-size: 13px; overflow-wrap: anywhere; }
+.files span { color: var(--muted); font-size: 14.5px; }
+
+ol.sources { font-size: 13.5px; color: var(--muted); max-width: none; padding-left: 1.6em; }
+ol.sources li { margin-bottom: 6px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+
+/* v3 additions: role chips, audit dumbbells, first-gift bars */
+:root {
+  --ok: #1E7A55; --ok-soft: #E3F3EB;
+  --warn: #8A5A00; --warn-soft: #FBF0D9;
+  --bad: #B3362D; --bad-soft: #FBE7E5;
+  --bar-muted: #B9C6DC;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ok: #6FD3A4; --ok-soft: #173327; --warn: #F0C46A; --warn-soft: #3A2E14;
+    --bad: #F2948C; --bad-soft: #3D1E1C; --bar-muted: #3B4A66;
+  }
+}
+:root[data-theme="dark"] {
+  --ok: #6FD3A4; --ok-soft: #173327; --warn: #F0C46A; --warn-soft: #3A2E14;
+  --bad: #F2948C; --bad-soft: #3D1E1C; --bar-muted: #3B4A66;
+}
+
+.status { display: grid; gap: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); margin: 18px 0 4px; }
+.status div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+.status div:last-child { border-bottom: 0; }
+.status b { font-weight: 600; }
+.status span { color: var(--muted); }
+@media (min-width: 700px) { .status div { grid-template-columns: 170px minmax(0, 1fr) 110px; gap: 18px; align-items: baseline; } }
+
+.chip { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.c-done, .c-kept { background: var(--ok-soft); color: var(--ok); }
+.c-next, .c-check, .c-card { background: var(--warn-soft); color: var(--warn); }
+.c-leak { background: var(--bad-soft); color: var(--bad); }
+.c-never { background: var(--code-bg); color: var(--muted); }
+.c-pitch, .c-wait { border-color: var(--rule); color: var(--muted); border-style: dashed; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+.legend .k-nd { background: var(--surface); border: 2px solid var(--muted); }
+.legend .k-d { background: var(--accent); }
+.legend .k-sq { border-radius: 2px; }
+
+.db { display: grid; margin: 4px 0 8px; }
+.db-sub { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); font-weight: 600; padding: 14px 0 6px; border-bottom: 1px solid var(--rule); }
+.db-row, .db-axis { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 128px; gap: 14px; align-items: center; }
+.db-row { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.db-name { font-size: 14px; font-weight: 500; min-width: 0; }
+.db-name small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 22px; margin-inline: 6px;
+  background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 25% 100% repeat-x; border-right: 1px solid var(--grid); }
+.track .ln { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); background: var(--muted); opacity: .45; }
+.track .dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
+.dot.nd { background: var(--surface); border: 2px solid var(--muted); }
+.dot.d { background: var(--accent); }
+.db-axis { padding-top: 6px; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.db-axis .ticks { position: relative; height: 14px; margin-inline: 6px; }
+.db-axis .ticks span { position: absolute; transform: translateX(-50%); }
+.db-row .chip { justify-self: start; }
+@media (max-width: 640px) {
+  .db-row, .db-axis { grid-template-columns: minmax(0, 1fr) auto; }
+  .db-row .track { grid-column: 1 / -1; order: 3; }
+  .db-axis > span:first-child, .db-axis > span:last-child { display: none; }
+  .db-axis .ticks { grid-column: 1 / -1; }
+}
+
+.bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; height: 220px; padding-top: 24px; margin: 14px 0 0; border-bottom: 1px solid var(--rule); }
+.bars .col { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+.bars .b { position: relative; width: 100%; max-width: 46px; background: var(--bar-muted); border-radius: 3px 3px 0 0; }
+.bars .col.test .b { background: var(--accent); }
+.bars .v { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.bars-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; font-size: 12.5px; color: var(--muted); text-align: center; padding: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.bars-x small { display: block; font-size: 11px; color: var(--faint); }
+
+body { margin: 0; }
+</style>
+</head>
+<body>
+
+
+<div class="page">
+  <nav class="toc" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#existing">What already exists</a></li>
+      <li><a href="#universities">Universities doing this</a></li>
+      <li><a href="#research">What the research says</a></li>
+      <li><a href="#matrix">Propensity vs capacity</a></li>
+      <li><a href="#data">Data the model needs</a></li>
+      <li><a href="#target">What it predicts</a></li>
+      <li><a href="#build">How it works</a></li>
+      <li><a href="#real">IITB's real data</a></li>
+      <li><a href="#prototype">Test on dummy data</a></li>
+      <li><a href="#privacy">Privacy and governance</a></li>
+      <li><a href="#next">Next steps</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="doc">
+      <div class="eyebrow">Research report · Alumni &amp; Corporate Relations, IIT Bombay</div>
+      <h1>Predicting which alumni will give: a donor propensity model for IITB</h1>
+      <p class="lede">What models already exist, which data points predict alumni giving, how IITB's model works, and what an audit of the real Raiser's Edge data shows before training.</p>
+      <div class="meta">
+        <span><b>Prepared for</b> Donor Relations, ACR</span>
+        <span><b>Updated</b> 14 October 2026</span>
+        <span><b>Status</b> Model version 3 built; real data extracted and audited; training next</span>
+      </div>
+    </header>
+
+    <section id="summary">
+      <h2>Summary</h2>
+      <p>A donor propensity model gives every alum a score for how likely they are to give in a coming period. Universities in the US and UK have used these models for over a decade. They are built from data the institution already holds: giving history, engagement records and career information. IITB's model now runs on a pseudonymous extract of its own Raiser's Edge data.</p>
+      <div class="status" aria-label="Where the project stands">
+        <div><b>Research</b><span>Commercial tools, eight university models and the NTU and Los Andes case studies reviewed.</span><span class="chip c-done">Done</span></div>
+        <div><b>Model (version 3)</b><span>Reads five raw exports, audits every column for leakage, back-tests itself, then scores and explains each alum.</span><span class="chip c-done">Done</span></div>
+        <div><b>Real data</b><span>73,751 living alumni, 18,044 gifts, 10,472 event attendances and 11,214 asks extracted from the Raiser's Edge copy and audited.</span><span class="chip c-done">Done</span></div>
+        <div><b>Training on real data</b><span>One run of about 20 minutes. Back-test on the 716 alumni who made a first gift from January 2025 onwards.</span><span class="chip c-next">Next</span></div>
+        <div><b>Email history</b><span>Netcore send, open and click data, plus fundraising appeal sends.</span><span class="chip c-wait">Waiting</span></div>
+      </div>
+      <ul class="findings">
+        <li><b>Ready-made tools exist</b><span>Blackbaud Prospect Insights (inside Raiser's Edge NXT), GiveCampus, DonorSearch AI, iWave and WealthEngine all score donors. Their wealth data is built mainly around US donors, so a model trained on IITB's own records will likely fit India-resident alumni better. US-based alumni could be screened with a vendor tool as well.</span></li>
+        <li><b>An Asian peer has proved it</b><span>NTU Singapore built gradient-boosting models on its own alumni data in 2021. In 2021 it sent 43% fewer appeals, raised Phonathon gifts by 65% and lifted alumni participation by 28%, winning CASE's Grand Gold award. Penn, Michigan State, Duke and St Andrews run similar models.</span></li>
+        <li><b>Past giving predicts best</b><span>Across studies, the strongest signals are recency, frequency and consistency of past gifts. Next come engagement (events, volunteering, reunions) and attachment formed as a student.</span></li>
+        <li><b>Willingness and ability differ</b><span>The Donor Research SOP bands (A, B, C, CoW) measure <em>capacity</em>. A propensity model measures <em>inclination</em>. Combining the two gives a priority list for gift officers.</span></li>
+        <li><b>Reunions matter at IITB</b><span>The Class of 1998 gave Rs 57 Cr at its silver jubilee, the largest single-class gift. 7,392 of the 18,044 alumni gifts in Raiser's Edge belong to reunion or batch campaigns, so reunion timing is a model input and reunion gifts are kept out of the major-gift target.</span></li>
+        <li><b>Heritage Foundation gifts are included</b><span>US alumni give largely through the IIT Bombay Heritage Foundation. The extract counts 7,243 Heritage Foundation gifts and 2,796 "raised but not received" gifts as real donations, so generous US alumni are not mistaken for non-donors.</span></li>
+        <li><b>Leakage is the main risk</b><span>Some profile fields are filled mainly because someone gave. Employer is on record for 90% of donors but 63% of non-donors. On dummy data, letting such fields in pushed the test score from 0.77 to 0.94, a result that would not hold in practice. The model audits every column and keeps these out.</span></li>
+      </ul>
+    </section>
+
+
+    <section id="existing">
+      <h2>What already exists</h2>
+      <h3>Commercial tools</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tool</th><th>What it predicts</th><th>Fit for IITB</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Blackbaud Prospect Insights</strong> (Raiser's Edge NXT add-on)</td><td>"Major giving likelihood" in the next 12 months, rated Excellent / Very good / Good / Low, plus a target gift range and wealth indicators. The Pro tier adds planned-gift likelihood.</td><td>Runs inside the CRM ACR already uses. Ask Blackbaud whether IITB's licence includes it and how well its wealth data covers India-resident alumni.</td></tr>
+            <tr><td><strong>Live Alumni</strong></td><td>Career-based ratings and flags (CEO at large company, board position, PE/VC, founder).</td><td>Already in use. A strong capacity signal and a model input, but it does not predict giving by itself.</td></tr>
+            <tr><td><strong>GiveCampus</strong></td><td>Machine-learning scores for recurring gifts, gift upgrades and peer advocacy, trained on pooled data from hundreds of schools.</td><td>Tied to the GiveCampus giving platform.</td></tr>
+            <tr><td><strong>DonorSearch AI, iWave (Kindsight), WealthEngine</strong></td><td>Wealth screening plus propensity models built on philanthropic and asset records.</td><td>Useful for US/Canada-based alumni. Indian asset and philanthropy records are thin in these databases.</td></tr>
+            <tr><td><strong>EverTrue</strong></td><td>Prospect discovery from engagement signals (email, social, events).</td><td>Its argument applies to IITB: younger alumni own less property and give less early, so engagement data matters more than wealth screens.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Engagement-scoring frameworks</h3>
+      <p>Before building a predictive model, many universities create a simple rule-based <strong>engagement score</strong>. CASE (the Council for Advancement and Support of Education) defines four modes of alumni engagement: <strong>philanthropic, volunteer, experiential</strong> (events) and <strong>communication</strong>. Stanford Alumni Association's engagement score won a CASE Gold award in 2023, and NC State and Grinnell have described their scoring models publicly. An engagement score is a good first deliverable on its own and becomes a strong input to the model later.</p>
+    </section>
+
+    <section id="universities">
+      <h2>Universities that have done this</h2>
+      <p>Most leading universities treat their models as internal tools and publish little detail. The cases below are documented through award entries, conference sessions, case studies, papers or job listings.</p>
+      <h3>Built predictive models</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Institution</th><th>What they built</th><th>Detail and results</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Nanyang Technological University</strong>, Singapore</td><td>"Empowering Alumni Giving by ML-Driven Targeting". CASE Circle of Excellence 2022, <strong>Grand Gold</strong> (Data and Analytics).</td><td>260,000+ alumni. Formed a Data Analytics team in its University Advancement Office in January 2021, helped by volunteer data scientists from Dell (brought in by an NTU alumna on Dell's team). Built <strong>LightGBM</strong> models (a gradient-boosting method, like the one in IITB's prototype) on past fundraising and alumni data, with A/B tests. In 2021: <strong>43% fewer appeals sent, alumni participation up 28%, Phonathon gifts up 65%</strong>; the nominator also reports over 70% better response to appeals. The closest peer to IITB; full case study below.</td></tr>
+          <tr><td><strong>University of Pennsylvania</strong></td><td>Models from the Business Analytics group in Development and Alumni Relations.</td><td>Separate models for reunion-year giving, non-reunion giving among lapsed and never-givers, reunion volunteers and alumni travel. Solicitation was focused on the 40% most likely to give, saving mailing, phone and officer time.</td></tr>
+          <tr><td><strong>Michigan State University</strong></td><td>Predictive analytics on IBM SPSS and Cognos.</td><td>177 touchpoints per alum, including social-media sentiment, used to steer gift officers. A separate study on MSU campaign data (255,284 donors, 27 fundraising units) tested 16,200 tree-based models with time-split validation and SHAP explanations; accuracy ranged from 83% to 99%.</td></tr>
+          <tr><td><strong>Duke University</strong></td><td>Data science projects with Alumni Affairs and Development.</td><td>Predictive models and clustering on 163,060 alumni records (1972–2015); high and low givers turned up in every cluster. A newer project uses ML and NLP to match donors' interests to Duke research areas.</td></tr>
+          <tr><td><strong>University of St Andrews</strong>, UK</td><td>Custom predictive models (CASE Europe 2024 session).</td><td>Scores used to choose who receives Legacy and Annual Giving appeals, event invitations and feasibility surveys.</td></tr>
+          <tr><td><strong>Universidad de los Andes</strong>, Colombia</td><td>"Designing a Predictive Model for Donations" (CASE Silver 2024), then an "Alumni Relationship Index" (CASE Silver 2026).</td><td>The model predicts each person's probability of giving from 20 years of donor data, connects directly to university data sources, and tracks prospects from contact through cultivation, solicitation and gift. The 2026 index scores alumni on CASE's four engagement dimensions in Salesforce and Power BI; full case study below.</td></tr>
+          <tr><td><strong>Stony Brook University</strong> (CASE DRIVE 2026)</td><td>In-house machine-learning model that predicts which current donors will stop giving.</td><td>Advancement staff confirmed its "most at-risk" list as highly accurate. The presenter's view: models trained on an institution's own donor data beat vendor black boxes, and a dedicated data science team is not required to start.</td></tr>
+          <tr><td><strong>Northwestern University</strong> (Lindahl &amp; Winship, 1994)</td><td>Logit model with CHAID interactions; co-author Christopher Winship is a Harvard sociologist.</td><td>Predicted gifts of $10,000+ over three years. Which predictors matter depends on a person's past giving level, and low past givers rarely made large gifts.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Case study: how NTU did it</h3>
+      <p>From NTU's 12-slide CASE submission (January 2022).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Aspect</th><th>What NTU did</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Starting point</strong></td><td>Years of "spray and pray" appeals. Email, direct mail and Phonathon capacity was stretched with falling returns.</td></tr>
+          <tr><td><strong>Team</strong></td><td>Management backing and budget for a new analytics function; a young in-house team coached by volunteer data scientists from Dell (NTU alumni); NTU's IT centre for infrastructure; feedback from fundraising, marketing and data teams.</td></tr>
+          <tr><td><strong>Data</strong></td><td>Gift revenue from 1990 to December 2020, records for 260,000 alumni, whether each alum can be contacted, and the history of which appeals (by theme) were mailed to whom.</td></tr>
+          <tr><td><strong>What it predicts</strong></td><td>The probability <em>and</em> amount of a gift for one specific appeal. Fundraisers choose the theme (e.g. Chinese New Year greeting), whether a token gift is enclosed, and the channel (Phonathon, email). The model returns a ranked prospect list, a feature-importance chart, and a ranking by each alum's preferred channel.</td></tr>
+          <tr><td><strong>Modelling steps</strong></td><td>Clustering (k-modes) to deal with few donors among many non-donors; features "rolled back" to each alum's status at the time of each appeal (age, years since graduation), which is the snapshot rule in this report; random forest to pick the useful inputs and cut training time; several models compared, including LightGBM, keeping the best.</td></tr>
+          <tr><td><strong>Self-learning loop</strong></td><td>Pulls live data from the CRM and follows a three-step cycle across audience, product (type of appeal) and channel. <strong>Step 1:</strong> an appeal with any new element goes to everyone, or to a sample chosen by modelling plus manual criteria when resources are tight. <strong>Step 2:</strong> the model learns from that appeal's results. <strong>Step 3:</strong> once audience, product and channel all have history (the "3 existings"), the model picks the leads. The model is only trusted where it has seen similar appeals before.</td></tr>
+          <tr><td><strong>Rollout</strong></td><td>Started with one frontline team (Phonathon), shared its success, then trained other fundraising teams and reviewed results in a working group.</td></tr>
+          <tr><td><strong>Results in 2021</strong></td><td>43% fewer appeals sent; alumni participation up 28% year on year; Phonathon gifts up 65% and Phonathon donors up 45% on 2020. The freed-up capacity went into converting donors to monthly giving, and recurring gifts from alumni rose 50% in three months. A multi-channel appeal targeted by preferred channel raised 51% more than a similar 2020 appeal, with 140% more donors.</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>What this means for IITB.</strong> NTU's model scores each <em>appeal</em>, not just each year, so the most valuable extra data is appeal history: who was sent which appeal, through which channel, and whether they gave. In IITB's Raiser's Edge copy only 1.6% of gifts carry an appeal code, so appeal history will have to come from Netcore sends and Phonathon records. NTU's route to the skills is also repeatable: IITB has alumni data scientists at technology firms who could coach a small in-house team.</p>
+
+      <h3>Case study: Universidad de los Andes' Alumni Relationship Index</h3>
+      <p>From the university's 18-page CASE submission (March 2026). Colombia's top-ranked university, with 108,217 living graduates. Its context resembles India's: the report notes that private donations in Latin America average 0.3% of GDP against over 1% in developed countries, and that fundraising tradition is limited.</p>
+      <p><strong>Version 1 (2018–2024)</strong> was a yes/no checklist: donated, volunteered or mentored, interacted, took another course ("loyalty"), gave feedback. It could not tell a COP 1 million donor from a COP 10 million donor, and could not predict anything. <strong>Version 2 (2025)</strong> follows CASE's engagement framework. Each alum gets a 0–3 score on four dimensions, the scores are weighted, and the weighted sum gives an index from 0 to 3.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Dimension (weight)</th><th>1</th><th>2</th><th>3</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Philanthropy</strong> (30%)</td><td>USD 27–135 given</td><td>USD 136–270</td><td>USD 271 or more</td></tr>
+          <tr><td><strong>Events</strong> (30%)</td><td>Registered, did not attend</td><td>Attended</td><td>Attended and answered the feedback survey</td></tr>
+          <tr><td><strong>Communications</strong> (25%)</td><td>Opens emails, basic use of services</td><td>Interacts on digital channels</td><td>Answers surveys, academic achievements</td></tr>
+          <tr><td><strong>Volunteering</strong> (15%)</td><td>Social volunteering</td><td>Programme volunteering</td><td>Gives feedback to the university</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">0 means no activity in that dimension. Index 0.00–0.99 = low, 1.00–1.99 = medium, 2.00–3.00 = high. Alumni are also placed in four quadrants: Ambassador, Potential, Emerging, To Be Activated. Score cut-offs came from quantile analysis of 2023–2024 data; weights came from expert judgement and internal validation.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Aspect</th><th>What they found or did</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Engagement did not predict giving</strong></td><td>Their regression of donations on email interaction, events and volunteering gave R² of about 0%. Donors often had little digital interaction, and event-goers did not necessarily give. Their conclusion: engagement shows up in different, unconnected ways, so each profile needs its own strategy. Their test was a one-year linear regression with very few donors (1,411 of 99,540 alumni), so a classification model that includes past giving could perform differently.</td></tr>
+          <tr><td><strong>Data plumbing</strong></td><td>Salesforce rules merge events (Eventtia), email (Marketing Cloud), app, library and course data into one "Community Relationship" record per alum; Power BI calculates the index and shows it by faculty, programme and cohort. Up-to-date contact data rose from 60% to 92%.</td></tr>
+          <tr><td><strong>Team</strong></td><td>Six people working part-time on it: two co-leads (40% and 30% of their time), a data steward and a technical lead (10% each), a sponsor and a director (5% each).</td></tr>
+          <tr><td><strong>Results</strong></td><td>Event attendance up 49% (4,129 to 6,155) after personalised invitations to "intermediate" alumni; email opens up from 27,291 to 34,355. A pilot with 128 alumni prioritised by score, with messages matched to their level, coincided with +8.4% real growth in adjusted fundraising and donor retention up from 48% to 51%. (Before-and-after figures, not a controlled test.)</td></tr>
+          <tr><td><strong>Faculty view</strong></td><td>Index by faculty ranged from 13.3% (Architecture and Design) to 18.6% (School of Government); overall 13.7%. Faculties get their own dashboards and training.</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>What this means for IITB.</strong> Los Andes built the descriptive layer (who is engaged, and how) and is only now moving towards prediction; NTU went straight to prediction. IITB can do both from the same extract: a simple four-dimension engagement index for the alumni relations team, departments and batch leaders, and the propensity model for fundraising. Their finding that engagement alone barely explained giving is a reason to train the model on actual giving outcomes rather than assume that engaged alumni will give.</p>
+
+      <h3>Engagement scoring and capacity work</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Institution</th><th>What they did</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Stanford Alumni Association</strong></td><td>Engagement "lead score" built by its Digital and Data team, using caps on repeated behaviour, extra credit for deeper engagement, and decay over time.</td><td>CASE Gold 2023. Used to target email at the most engaged alumni and cut opt-outs; judges noted it was built with existing staff and tools.</td></tr>
+          <tr><td><strong>Florida International University</strong></td><td>AI that reads gift officers' contact reports and writes a summary, donor sentiment, next step, urgency and tags back into the CRM.</td><td>CASE Gold 2026. 6,000+ notes turned into 30,000+ structured data points. Relevant to the "past discussions" notes in Raiser's Edge.</td></tr>
+          <tr><td><strong>Christ Church, Oxford</strong></td><td>Merged scattered alumni data and tracked 10+ new engagement touchpoints using CASE's four modes. Segmentation, not yet a predictive model.</td><td>Event attendees gave 3.6 times as much as non-attendees; donors opened about twice as many emails. (Vendor case study.)</td></tr>
+          <tr><td><strong>University of British Columbia</strong></td><td>Strict privacy law blocked individual wealth data, so it ranked postal codes using neighbourhood wealth data.</td><td>Identified the major-gift potential of 9 in 10 known major donors, and found 27% of non-donor alumni with both wealth and willingness.</td></tr>
+          <tr><td><strong>University of Miami and James Madison University</strong> (Rau &amp; Erwin, 2015)</td><td>Student-engagement predictors of alumni giving.</td><td>Varied educational experiences and being invited to events predicted best; 62.8% correctly classified on cross-validation.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Teams being hired</h3>
+      <p>Princeton's University Advancement has an Associate Director of Data Science in a Data Strategy and Innovation team, working on machine learning, NLP and predictive modelling. Harvard Medical School's prospect research and Johns Hopkins' Development and Alumni Relations both list predictive or scoring-model work in their job descriptions.</p>
+      <h3>In India</h3>
+      <p>No published donor propensity model from an IIT, IISc or ISB turned up. IITB would likely be among the first Indian institutes to build one, which could also make a CASE Asia-Pacific award entry. NTU is the natural peer to approach through the CASE Asia-Pacific network.</p>
+    </section>
+
+    <section id="research">
+      <h2>What the research says</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Study</th><th>Data and method</th><th>Main finding</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GiveCampus, with a foreword by CASE</strong> (2023)</td><td>295 institutions, 5 years of gift history, 125 features; logistic regression, random forest and gradient boosting compared.</td><td>Alumni the model flagged as likely recurring donors went on to set up recurring gifts <strong>140 times</strong> as often as those flagged unlikely (15.9% vs 0.1%). Likely upgraders upgraded <strong>9.3 times</strong> as often. Features were taken from before the outcome window to avoid leakage.</td></tr>
+            <tr><td><strong>Mueller &amp; Papenhausen</strong>, Stony Brook (Journal of Advancement Analytics, 2022)</td><td>A large public university; 168 attributes, 2,054 donors; pattern mining with Shapley values.</td><td>Managed donors (those with an assigned officer) had <strong>24 times the odds</strong> of an endowment gift. Total giving over the past 4 years was the top predictor of planned gifts. Scheduled visits worked far better than email for endowment asks.</td></tr>
+            <tr><td><strong>Okunade &amp; Wunnava</strong> (IZA Discussion Paper 5428, 2011)</td><td>26 years of panel data from a large urban research university.</td><td>Engagement with the university after graduation raised annual giving by about <strong>28%</strong>. Alumni with CEO or President titles gave about <strong>12%</strong> more than managers.</td></tr>
+            <tr><td><strong>Monks</strong> (Economics of Education Review, 2003)</td><td>Survey of alumni from 28 selective institutions.</td><td><strong>Satisfaction with the student experience</strong> was the strongest predictor, especially having someone at the institution who took a special interest in the student.</td></tr>
+            <tr><td><strong>Wabash College</strong> student project (2026)</td><td>Logistic regression, random forest and XGBoost on giving, event and volunteer records.</td><td>Recent giving years, donor loyalty and giving consistency ranked highest in all three models. An existing affinity score was dropped because it already contained the outcome (leakage).</td></tr>
+            <tr><td><strong>Peter Wylie</strong>, data-mining guidance for fundraisers</td><td>Analysis of many university databases.</td><td>Alumni with fuller records (an email address, a business phone) give more often. Record completeness is a cheap, useful signal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Vendor comparisons (DonorSearch vs iWave, for example) are mostly written by the vendors themselves, so this report does not rank tools against each other.</p>
+    </section>
+
+    <section id="matrix">
+      <h2>Propensity vs capacity</h2>
+      <p>Fundraising literature separates two questions. <strong>Capacity</strong> is whether someone can give (wealth, income, assets). <strong>Inclination</strong> is whether they are likely to (affinity, engagement, past giving). The SOP's bands answer the first: A is Rs 216 Cr and above in liquid net worth, B is Rs 100–215 Cr, C is Rs 36–99 Cr, and CoW covers rising prospects below that. A propensity model answers the second. High capacity with low affinity yields little; the best prospects score high on both.</p>
+      <div class="matrix-wrap" role="img" aria-label="Two by two priority matrix. Rows are capacity, high on top. Columns are propensity, low on the left and high on the right.">
+        <div class="axis-y">Capacity →</div>
+        <div class="matrix">
+          <div class="q"><span class="tag">2 · High capacity, low propensity</span><h4>Cultivate</h4><p>Build affinity first: campus visits, faculty meetings, an advisory role. Ask later.</p></div>
+          <div class="q q1"><span class="tag">1 · High capacity, high propensity</span><h4>Donor Relations</h4><p>Assign to a gift officer. Commission full SOP research if not banded yet.</p></div>
+          <div class="q"><span class="tag">4 · Low capacity, low propensity</span><h4>Steward</h4><p>Newsletters and event invites. Watch for a rising Live Alumni rating.</p></div>
+          <div class="q"><span class="tag">3 · Low capacity, high propensity</span><h4>Annual giving</h4><p>Batch campaigns, scholarship appeals, recurring gifts, volunteering asks.</p></div>
+        </div>
+        <div class="axis-x"><span>Low propensity</span><span>High propensity →</span></div>
+      </div>
+      <p class="note">In the model, "high propensity" means the top 20% of propensity scores. Until Live Alumni ratings are added, "high capacity" comes from the model's second score: the top 5% by chance of a Rs 1 lakh+ gift, and at least a 5% chance. Alumni who have opted out of fundraising contact form a fifth group, "Do not solicit", and never appear on an ask list.</p>
+    </section>
+
+    <section id="data">
+      <h2>Data the model needs</h2>
+      <p>The model reads raw exports and builds its own inputs, so nobody has to prepare yearly summaries by hand. Only two files are required; the others add accuracy. Every file uses the same pseudonymous ID (the Raiser's Edge record ID). Full column definitions are in <code>data_dictionary.csv</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>File</th><th>One row per</th><th>Required columns</th><th>IITB source</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><code>alumni.csv</code></td><td>Living alum</td><td>ID, batch year, plus any profile columns</td><td>Raiser's Edge, Almabase</td><td><span class="chip c-done">Extracted</span></td></tr>
+          <tr><td><code>gifts.csv</code></td><td>Gift</td><td>ID, gift date, amount in rupees</td><td>Raiser's Edge, including Heritage Foundation gifts</td><td><span class="chip c-done">Extracted</span></td></tr>
+          <tr><td><code>events.csv</code></td><td>Event attendance</td><td>ID, event date</td><td>Raiser's Edge "Events Attended"</td><td><span class="chip c-done">Extracted</span></td></tr>
+          <tr><td><code>asks.csv</code></td><td>Ask or contact</td><td>ID, ask date</td><td>Raiser's Edge actions and opportunities</td><td><span class="chip c-done">Extracted</span></td></tr>
+          <tr><td><code>email_activity.csv</code></td><td>Send, month or year</td><td>ID, date, emails sent (opens and clicks optional)</td><td>Netcore</td><td><span class="chip c-wait">Waiting</span></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>What the model builds from these files</h3>
+      <p>For every alum, the inputs are recomputed as they stood on each snapshot date, using only records dated before it. The same groups are used to explain each score.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Group</th><th>Inputs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Giving</strong></td><td>Ever given, lifetime total, number of gifts, months since last gift, years since first gift, largest gift, giving in each of the last five years, giving years out of five, trend, upgrade signal, gave at last milestone reunion, reunion-campaign gifts, causes supported</td></tr>
+          <tr><td><strong>Reunion and life stage</strong></td><td>Milestone reunion in the coming window, years to the next milestone, years since graduation, age (estimated from degree and batch when birth year is blank)</td></tr>
+          <tr><td><strong>Events</strong></td><td>Events attended in the last 3 years and ever, months since last event, reunions attended</td></tr>
+          <tr><td><strong>Asks</strong></td><td>Asks in the last 3 years by channel (email appeal, Phonathon, meeting), Phonathon calls that reached the alum, ever asked, months since last ask. This separates "never asked" from "asked and did not give".</td></tr>
+          <tr><td><strong>Email</strong></td><td>Emails sent, open rate and click rate over the last 12 months (once Netcore data arrives)</td></tr>
+          <tr><td><strong>Peers</strong></td><td>Share of the alum's batch who have given, recent batch giving, hostel giving rate, hostel-and-batch friends who give</td></tr>
+          <tr><td><strong>Profile</strong></td><td>Degree, department, hostel, more than one IITB degree, country and city type, Life Member, email status, phone and LinkedIn on file, batch leader, chapter</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>How each profile column is treated</h3>
+      <p>Gifts, events and asks are dated, so the model can see exactly what was known on any past date. Most profile columns hold only today's value. The model sorts every column into one of these roles, and the data check reports which role each column got.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Role</th><th>Rule</th><th>Examples in IITB's data</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip c-kept">Fixed fact</span></td><td>Does not change after graduation, so it is safe in the back-test</td><td>Batch, degree, department, hostel, birth year, more than one IITB degree</td></tr>
+          <tr><td><span class="chip c-kept">Current value</span></td><td>Slow-changing and known only as of today. Used only if it passes the audit below.</td><td>Country, city type, Life Member, email status, phone and LinkedIn on file, batch leader, chapter</td></tr>
+          <tr><td><span class="chip c-leak">Excluded</span></td><td>A current value filled more than 1.25 times as often for donors as for non-donors. It was probably recorded because they gave, so it would leak the answer.</td><td>Employer, job title, and the seniority and founder flags derived from title</td></tr>
+          <tr><td><span class="chip c-pitch">Pitch only</span></td><td>Filled for under 30% of alumni. Shown to fundraisers, not modelled.</td><td>Industry (25% filled)</td></tr>
+          <tr><td><span class="chip c-card">Card only</span></td><td>Moves with recent activity, including activity caused by giving. Shown on the scored list for context, never a model input.</td><td>Almabase engaged flag, portal registration, last login, profile last updated, profile completion</td></tr>
+          <tr><td><span class="chip c-never">Never used</span></td><td>Never a model input, whatever the audit says</td><td>Gender (used only to check scores for skew), marital status, assigned fundraiser</td></tr>
+          <tr><td><span class="chip c-never">Filter</span></td><td>Applied to the output, not the score</td><td>Opted out of fundraising contact (1,286 alumni): listed as "Do not solicit"</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Still worth adding later</h3>
+      <ul>
+        <li><strong>Netcore email history</strong>: sends, opens and clicks by alum, and which sends were fundraising appeals. This is the main missing engagement signal.</li>
+        <li><strong>Live Alumni ratings and flags</strong> (CEO, board, founder, investor), with the date each was recorded, as a capacity input.</li>
+        <li><strong>Level Mapping purposes</strong> for each campaign, so the list can suggest a likely cause. The purposes are not in the Raiser's Edge copy.</li>
+        <li><strong>Gift officers' contact-report notes</strong>, turned into structured fields with AI as Florida International University did.</li>
+        <li><strong>Wealth screening for US-based alumni</strong> from a vendor tool.</li>
+      </ul>
+    </section>
+
+    <section id="target">
+      <h2>What it predicts</h2>
+      <p>The model gives every alum two scores:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Score</th><th>Question</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Propensity</strong></td><td>Will this alum give anything in the next 12 months?</td><td>Results are reported separately for first-time donors (never gave before) and repeat donors, because first gifts are the harder and more valuable prediction.</td></tr>
+          <tr><td><strong>Major-gift potential</strong></td><td>Will they give Rs 1 lakh or more outside a reunion campaign?</td><td>Reunion gifts are excluded because they follow the batch calendar rather than the individual. Major gifts are rare, so combine this score with SOP research.</td></tr>
+        </tbody>
+      </table></div>
+      <p>The model learns from the past by freezing every input at a snapshot date and checking who gave in the following 12 months. It never sees anything dated after the snapshot. For the first real run:</p>
+      <div class="timeline" aria-label="Timeline of the back-test and final scoring">
+        <div class="tl-feat"><b>Learn</b>Snapshots on 1 Jan 2023 and 1 Jan 2024, each followed by 12 months of gifts. Nothing after 31 Dec 2024.</div>
+        <div class="tl-label"><b>Test</b>Score everyone as of 1 Jan 2025; check against gifts up to Oct 2026</div>
+        <div class="tl-next"><b>Use</b>Retrain on recent snapshots; score as of 14 Oct 2026 for the next 12 months</div>
+      </div>
+      <p class="note">The original plan was a 24-month window tested on gifts from 2024. Dated event records start only in May 2022, so the window is 12 months and the test starts in 2025. Each snapshot then has at least seven months of event history behind it. The window can return to 24 months once more history builds up.</p>
+    </section>
+
+    <section id="build">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><div><strong>Extract</strong><p><code>extract_from_re.py</code> runs read-only queries on the team's Postgres copy of Raiser's Edge and Almabase, and writes the input files with record IDs only.</p></div></li>
+        <li><div><strong>Check the data</strong><p><code>--check</code> reports rows, date ranges and unmatched IDs, then audits every profile column: how often it is filled for donors and non-donors, and which role it gets.</p></div></li>
+        <li><div><strong>Back-test</strong><p>Learn only from data before the cutoff, then score everyone as of the cutoff and see who actually gave afterwards. Three input sets are compared: <em>Strict</em> (fixed facts and dated history), <em>Audited</em> (adds the profile columns that passed) and <em>Unaudited</em> (every column, to show how much leakage would flatter the result).</p></div></li>
+        <li><div><strong>Choose the model</strong><p>Logistic regression and gradient boosting are both tuned, and their average is tried too. The best on the audited inputs is kept. The headline measure is the share of first-time donors found in the top 10% of non-donors.</p></div></li>
+        <li><div><strong>Retrain and score</strong><p>The chosen model is refitted on the most recent snapshots and scores every living alum as of today.</p></div></li>
+        <li><div><strong>Explain</strong><p>For each alum, each input group is reset to typical values to see how much the score moves. The biggest movers become a plain-words reason, such as "+ Silver Jubilee reunion coming up; + 13 events attended".</p></div></li>
+        <li><div><strong>Act, measure and retrain</strong><p>Donor Relations reviews the lists, campaigns run, donor rates by decile are compared at year end, and the model is retrained.</p></div></li>
+      </ol>
+      <details>
+        <summary>Technical details</summary>
+        <ul>
+          <li><strong>Training rows:</strong> one row per alum per snapshot, so the model learns from several years at once. Rows of the same alum are kept together during cross-validation (stratified group k-fold), so the model is never tested on someone it has already seen.</li>
+          <li><strong>Logistic regression:</strong> standardised inputs, one-hot categories, regularisation strength chosen by cross-validation. Gift amounts are log-scaled.</li>
+          <li><strong>Gradient boosting:</strong> scikit-learn's histogram gradient boosting, with learning rate and tree size chosen by grid search. It handles blanks natively and finds interactions, such as reunion year mattering more for past donors.</li>
+          <li><strong>Measures:</strong> ROC-AUC (ranking quality), PR-AUC, and the share of actual donors found in the top 10% and 20%. Plain accuracy is not used: with 7.8% donors, predicting "nobody gives" is 92% accurate and useless.</li>
+          <li><strong>Outputs:</strong> propensity and major-gift scores (0–100) and deciles, priority group, expected gift, suggested ask band, reunion in window, freshness dates and the reason.</li>
+        </ul>
+      </details>
+      <div class="callout">
+        <h3>Common mistakes the model guards against</h3>
+        <ul>
+          <li><strong>Leakage.</strong> Any input recorded because of a gift inflates test results. IITB's employer field is the clearest case. The audit and the Strict/Unaudited comparison make this visible.</li>
+          <li><strong>Judging by accuracy.</strong> Ranking measures and donor capture are used instead.</li>
+          <li><strong>Treating blanks as zeros.</strong> A blank birth year means "unknown". The model estimates it and flags the estimate.</li>
+          <li><strong>Self-fulfilling scores.</strong> Alumni who were asked more give more. The asks file lets the model separate "never asked" from "asked and did not give".</li>
+          <li><strong>Sensitive attributes.</strong> Gender is never an input. It is used only to check that scores are not skewed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="real">
+      <h2>IITB's real data</h2>
+      <p>Extracted on 14 October 2026 from the team's Postgres copy of Raiser's Edge and Almabase, with read-only queries. Only record IDs leave the database: no names, emails or phone numbers. An alum here is a living individual with an active Alumni code and a valid IITB batch year.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">73,751</div><div class="l">living alumni with an IITB batch year</div></div>
+        <div class="stat"><div class="v">5,732</div><div class="l">have ever given (7.8%), pledges excluded</div></div>
+        <div class="stat"><div class="v">716</div><div class="l">first-time donors from Jan 2025 to Oct 2026: the back-test's test group</div></div>
+      </div>
+
+      <figure>
+        <figcaption><b>First-time donors per year</b><span>Alumni whose first recorded gift fell in that calendar year. The highlighted years are the back-test's test period. 2026 runs to 7 October.</span></figcaption>
+        <div class="bars" role="img" aria-label="First-time donors per year: 2019, 185; 2020, 618; 2021, 355; 2022, 354; 2023, 415; 2024, 381; 2025, 473; 2026 to 7 October, 243.">
+          <div class="col"><span class="b" style="height:28.5%"><span class="v">185</span></span></div>
+          <div class="col"><span class="b" style="height:95.1%"><span class="v">618</span></span></div>
+          <div class="col"><span class="b" style="height:54.6%"><span class="v">355</span></span></div>
+          <div class="col"><span class="b" style="height:54.5%"><span class="v">354</span></span></div>
+          <div class="col"><span class="b" style="height:63.8%"><span class="v">415</span></span></div>
+          <div class="col"><span class="b" style="height:58.6%"><span class="v">381</span></span></div>
+          <div class="col test"><span class="b" style="height:72.8%"><span class="v">473</span></span></div>
+          <div class="col test"><span class="b" style="height:37.4%"><span class="v">243</span></span></div>
+        </div>
+        <div class="bars-x" aria-hidden="true"><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025<small>test</small></span><span>2026<small>test, part</small></span></div>
+      </figure>
+
+      <h3>What was extracted</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>File</th><th class="num">Rows</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>alumni.csv</code></td><td class="num">73,751</td><td>Batch, degree group, department, hostel, more than one IITB degree, birth year, country, city type, Life Member, email status, phone and LinkedIn on file, batch leader, chapter, Almabase portal activity and consent. Employer and job title only as "known / not known".</td></tr>
+          <tr><td><code>gifts.csv</code></td><td class="num">18,044</td><td>Gifts from 5,732 alumni, August 1995 to October 2026, in rupees. By channel: ACR 7,440, Heritage Foundation 7,243, Heritage Foundation raised but not received 2,796, others 565. Pledges are left out; 37 registration-fee payments were dropped. 7,392 gifts belong to reunion or batch campaigns.</td></tr>
+          <tr><td><code>events.csv</code></td><td class="num">10,472</td><td>Event attendances by 6,258 alumni, May 2022 to September 2026</td></tr>
+          <tr><td><code>asks.csv</code></td><td class="num">11,214</td><td>Phone calls 8,326, Phonathon 1,933, email 722, meetings 231, solicitations 2. Follow-ups dated in the future are ignored.</td></tr>
+          <tr><td><code>email_activity.csv</code></td><td class="num">–</td><td>Not yet available. Will come from Netcore.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>How this compares with Kamal's note of 12 October</h3>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Kamal's note</th><th>This extract</th><th>Why they differ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Living alumni</strong></td><td class="num">75,320</td><td class="num">73,751</td><td>The model needs a valid IITB batch year</td></tr>
+          <tr><td><strong>Ever given</strong></td><td class="num">6,877 (9.1%)</td><td class="num">5,732 (7.8%)</td><td>Pledges are not counted as gifts; same batch-year rule</td></tr>
+          <tr><td><strong>Back-test</strong></td><td>Learn before 2024, 24-month window</td><td>Learn before 2025, 12-month window</td><td>Dated events start in May 2022</td></tr>
+          <tr><td><strong>Employer data</strong></td><td>65% filled, freshness unknown</td><td>65% filled; excluded as an input</td><td>Filled for 90% of donors but 63% of non-donors</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>The leakage audit</h3>
+      <p>Each line compares how often a column is filled for alumni who have given and for those who have not. A wide gap in a value that is not dated usually means it was recorded because the alum gave, so it would leak the answer.</p>
+      <figure>
+        <figcaption><b>Profile columns, donors vs non-donors</b><span>Real Raiser's Edge and Almabase data, 14 October 2026.</span></figcaption>
+        <div class="legend"><span><i class="k-d"></i>Donors (5,732)</span><span><i class="k-nd"></i>Non-donors (68,019)</span></div>
+        <div class="db" id="audit"></div>
+      </figure>
+      <p><strong>Chapter, phone and LinkedIn need a closer look.</strong> They pass the fill test because "No" counts as filled, but the share marked Yes differs: 76% of donors have a chapter against 42% of non-donors. If chapters, phones or LinkedIn profiles were mostly recorded after alumni gave, they leak the way employer does, and the back-test cannot tell because it only sees today's values. The training run will show how much they add (Audited against Strict). If the gain is large, the next step is to check whether Raiser's Edge holds the date each was added, and otherwise to compare scores with and without them.</p>
+      <p><strong>Event attendance is the strongest new signal:</strong> 29% of donors have an event record against 7% of non-donors. Because events are dated, the model only counts events before each snapshot, so this is genuine signal, not leakage.</p>
+    </section>
+
+    <section id="prototype">
+      <h2>Test on dummy data</h2>
+      <p>Before the real extract, the model was tested on 20,000 fictitious alumni with simulated histories from 2000 to 2026, cut into the same five files a real export would produce. The dummy data deliberately copies IITB's real problem: employer records filled mostly after people gave. Because the data was built by hand, these figures show that the method works, not how accurate it will be on real data.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Inputs</th><th class="num">ROC-AUC, all alumni</th><th class="num">ROC-AUC, first-time</th><th class="num">ROC-AUC, repeat</th><th class="num">First-time donors in top 10%</th></tr></thead>
+        <tbody>
+          <tr><td>Strict: fixed facts and dated history</td><td class="num">0.746</td><td class="num">0.658</td><td class="num">0.807</td><td class="num">28%</td></tr>
+          <tr><td><strong>Audited: what the model uses</strong></td><td class="num"><strong>0.771</strong></td><td class="num"><strong>0.698</strong></td><td class="num"><strong>0.807</strong></td><td class="num"><strong>34%</strong></td></tr>
+          <tr><td>Unaudited: every column</td><td class="num">0.935</td><td class="num">0.945</td><td class="num">0.803</td><td class="num">77%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Average of both models, any gift within 24 months, tested on 18,366 alumni as of 1 January 2024. 1.0 is a perfect ranking and 0.5 is random. For the top 10%, random would find 10%.</p>
+      <p>The Unaudited row looks far better, but only because leaked columns give away who already gave. The gain disappears in real use, which is why those columns are kept out. The audited columns add real accuracy over Strict, mostly for first-time donors: 34% of the 328 who made a first gift were in the top 10%, against 28% without them. Real IITB data could do better or worse; the first real run will show.</p>
+      <p>The major-gift score ranked well on dummy data (ROC-AUC 0.93), but only 11 alumni made a first gift of Rs 1 lakh+ in the test period. Expect the same scarcity on real data, which is why SOP research stays in charge of large asks.</p>
+
+      <h3>What the output looks like</h3>
+      <p><code>scored_alumni.csv</code> lists every alum, best first. Example rows from the dummy run (fictitious IDs, reasons shortened):</p>
+      <div class="tbl"><table>
+        <thead><tr><th class="num">Rank</th><th>Alum</th><th class="num">Batch</th><th class="num">Propensity</th><th class="num">Major gift</th><th>Priority</th><th>Ask band</th><th>Why this score</th></tr></thead>
+        <tbody>
+          <tr><td class="num">3</td><td><code>RE-110318</code></td><td class="num">2010</td><td class="num">83.7</td><td class="num">65.3</td><td>Donor Relations</td><td>Rs 1 lakh+</td><td>+ 10 gifts, lifetime Rs 9.5 lakh; + lives in USA; + asked 3 times in 3 yrs; − 6% of batch-mates have given</td></tr>
+          <tr><td class="num">33</td><td><code>RE-107160</code></td><td class="num">2001</td><td class="num">69.4</td><td class="num">4.2</td><td>Annual giving</td><td>Rs 25k – 1 lakh</td><td>+ 5 gifts, lifetime Rs 55,500; + Silver Jubilee reunion coming up; + lives in USA</td></tr>
+          <tr><td class="num">196</td><td><code>RE-102726</code></td><td class="num">2001</td><td class="num">25.9</td><td class="num">0.1</td><td>Annual giving</td><td>First gift: Rs 2k – 10k</td><td>+ Silver Jubilee reunion coming up; + 13 events attended (3 in last 3 yrs); + MBA, SJM School of Management</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The third row is a never-donor: no giving history, so reunion timing and events carry the score. The ask band is a rule of thumb for a first conversation; Donor Research SOP bands always override it.</p>
+
+      <h3>Files</h3>
+      <ul class="files">
+        <li><code>donor_model.py</code><span>The model: data check, back-test, training, scoring and explanations.</span></li>
+        <li><code>extract_from_re.py</code><span>Read-only extraction from the Raiser's Edge copy into <code>real_data/</code>.</span></li>
+        <li><code>config.json</code>, <code>config_real.json</code><span>Settings for the dummy and real runs: window, cutoff, column roles, audit thresholds, priority cut-offs.</span></li>
+        <li><code>data_dictionary.csv</code><span>Every input file and column: required or optional, format, source and how the model uses it.</span></li>
+        <li><code>real_data/</code>, <code>outputs_real/</code><span>The real extract and its results. Personal data: keep restricted to Donor Relations.</span></li>
+        <li><code>data/</code>, <code>outputs/</code><span>Dummy data and its results.</span></li>
+        <li><code>archive_v1/</code>, <code>archive_v2/</code><span>Earlier versions, kept for reference.</span></li>
+      </ul>
+
+      <h3>Run it</h3>
+      <p>Needs Python 3 with four libraries. The extraction connects through the user's own saved Postgres login; the scripts hold no password. From the <code>Donor Propensity Model</code> folder:</p>
+<pre>pip install pandas scikit-learn openpyxl psycopg2-binary
+python extract_from_re.py
+python donor_model.py --config config_real.json --check
+python donor_model.py --config config_real.json</pre>
+      <p>The check takes about a minute; training on 73,751 alumni takes about 20 minutes. Results go to <code>outputs_real/</code>.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy and governance</h2>
+      <p>Scores and wealth estimates about named people are personal data under India's Digital Personal Data Protection Act, 2023. The team's research SOP already treats this seriously. Confirm the legal basis and alumni notice wording with the institute's legal or data-protection office before the scores are used for outreach.</p>
+      <ul>
+        <li>The extract holds record IDs only; names, emails and phone numbers stay in Raiser's Edge. The database is read with read-only queries.</li>
+        <li><code>real_data/</code> and <code>outputs_real/</code> are still personal data. Keep the folder restricted to Donor Relations.</li>
+        <li>Use the data for the purpose alumni were told about (alumni relations and fundraising) and say so in the privacy notice.</li>
+        <li>Gender, marital status and assigned fundraiser are never model inputs. A fairness check shows how scores fall by gender.</li>
+        <li>Alumni who opted out of fundraising contact are listed as "Do not solicit" and never put on an ask list.</li>
+        <li>Never share scores with the alum or outside ACR, record which fields the model uses and why, and let Donor Relations override any score.</li>
+      </ul>
+    </section>
+
+    <section id="next">
+      <h2>Next steps</h2>
+      <ol class="steps">
+        <li><div><strong>Train on the real data</strong><p>One run of about 20 minutes. Read the back-test first: how many of the 716 first-time donors since January 2025 the model would have placed in its top 10%.</p></div></li>
+        <li><div><strong>Settle chapter, phone and LinkedIn</strong><p>If Audited beats Strict by a wide margin, check whether these were recorded after people gave before trusting them.</p></div></li>
+        <li><div><strong>Review the lists with Donor Relations</strong><p>Go through the Donor Relations and Cultivate groups and the top first-time prospects with the Head of Donor Relations. Check whether the names make sense to the people who know these alumni.</p></div></li>
+        <li><div><strong>Add Netcore email data</strong><p>Sends, opens and clicks by alum and date, with fundraising appeals marked, as <code>email_activity.csv</code>. No other change is needed.</p></div></li>
+        <li><div><strong>Add Live Alumni and Level Mapping</strong><p>Live Alumni ratings and flags, with dates, as capacity inputs; Level Mapping purposes so the list can suggest a likely cause.</p></div></li>
+        <li><div><strong>Pilot on the December 2026 reunions</strong><p>If the pattern of past jubilees holds, the Class of 2001 (silver) and Class of 1976 (golden) reunite this December. Use the ranking to plan personal outreach for both batches.</p></div></li>
+        <li><div><strong>Measure and retrain</strong><p>After the pilot and at year end, compare donor rates by decile, then retrain with the new gifts.</p></div></li>
+      </ol>
+    </section>
+
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ol class="sources">
+        <li>GiveCampus (2023). <a href="https://info.givecampus.com/hubfs/GC%20Predictive%20Modeling%20Whitepaper.pdf">Leveraging Machine Learning to Predict Donor Behavior and Drive Better Outcomes</a>, with a foreword by CASE.</li>
+        <li>GiveCampus blog. <a href="https://go.givecampus.com/blog/using-ai-to-predict-donor-behavior">Using AI to predict donor behavior</a>.</li>
+        <li>Mueller, K. &amp; Papenhausen, E. (2022). <a href="https://www3.cs.stonybrook.edu/~mueller/papers/Patterns%20of%20Philanthropy.pdf">Patterns of Philanthropy: Using Pattern Mining for Predictive Analysis in Advancement and Fund Raising</a>. Journal of Advancement Analytics.</li>
+        <li>Okunade, A. &amp; Wunnava, P. (2011). <a href="https://docs.iza.org/dp5428.pdf">Alumni Giving of Business Executives to the Alma Mater</a>. IZA Discussion Paper 5428.</li>
+        <li>Monks, J. (2003). Patterns of giving to one's alma mater: evidence from a survey of alumni at 28 selective institutions. Economics of Education Review 22(2).</li>
+        <li>Wabash College (2026). <a href="https://blog.wabash.edu/summerinternships/2026/09/07/kharel-28-predicting-alumni-engagement/">Predicting alumni engagement</a>.</li>
+        <li>Grantsmanship Center. <a href="https://tgci.com/articles/using-statistics-find-dollars">Using Statistics to Find the Dollars</a> (Peter Wylie).</li>
+        <li>CASE. <a href="https://www.case.org/research/surveys/case-insights-alumni-engagement">CASE Insights on Alumni Engagement</a>; <a href="https://www.case.org/awards/circle-excellence/2023/stanford-alumni-association-engagement-score">Stanford Alumni Association Engagement Score</a> (Circle of Excellence 2023).</li>
+        <li>NC State Advancement Services. <a href="https://advancement-services.ncsu.edu/roadmap/road-map-projects-19-20/alumni-engagement-definition-and-measurement-scoring-model">Alumni Engagement Definition and Measurement / Scoring Model</a>.</li>
+        <li>Blackbaud. <a href="https://www.blackbaud.com/newsroom/article/blackbaud-releases-prospect-insights-pro-for-raisers-edge-nxt">Prospect Insights Pro for Raiser's Edge NXT</a>; NonProfit PRO, <a href="https://www.nonprofitpro.com/article/blackbaud-releases-prospect-insights-raisers-edge-nxt">Blackbaud releases Prospect Insights</a>.</li>
+        <li>EverTrue. <a href="https://www.evertrue.com/blog/alumni-identity-data-driven-prospect-discovery-needs-to-include-graduate-feelings-of-connection/">Data-driven prospect discovery needs to include graduates' feelings of connection</a>.</li>
+        <li>Rework. <a href="https://resources.rework.com/vi/libraries/higher-education-growth/prospect-research-management">Prospect Research &amp; Management</a> (capacity vs inclination).</li>
+        <li>DonorSearch. <a href="https://www.donorsearch.net/donorsearch-vs-iwave-kindsight/">DonorSearch vs iWave</a> (vendor-authored).</li>
+        <li>IIT Bombay ACR. <a href="https://acr.iitbombay.org/?p=25205">The Class of 1998's Legacy Donation of Rs 57 Crores</a>; <a href="https://acr.iitbombay.org/news/alumni-giving-at-its-finest-the-batch-of-1997-alumnis-impactful-support-for-their-alma-mater/">Batch of 1997</a>; DT Next, <a href="https://www.dtnext.in/news/business/silver-linings-iit-bombay-1998-batch-gifts-rs-57-crore-to-alma-mater-756528">Silver linings: IIT-Bombay 1998 batch gifts Rs 57 crore</a>.</li>
+        <li>Daily Excelsior. <a href="https://www.dailyexcelsior.com/?p=1185159">US-based IIT Bombay alumni body raises USD 50 million</a>.</li>
+        <li>Neon One. <a href="https://neonone.com/resources/blog/lybunts-and-sybunts-explained/">LYBUNTs and SYBUNTs explained</a>.</li>
+        <li>CASE. <a href="https://case.org/awards/circle-excellence/2022/empowering-alumni-giving-ml-driven-targeting">Empowering Alumni Giving by ML-Driven Targeting</a> (NTU), with NTU's <a href="https://www.case.org/system/files/media/file/Data%20Analytic%20_CASE%20Award%20of%20Excellence_20220125.pdf">submission deck</a> (January 2022); <a href="https://www.case.org/awards/nanyang-technological-university">NTU awards</a>; <a href="https://www.case.org/awards/circle-excellence/2024/designing-predictive-model-donations">Designing a Predictive Model for Donations</a> (Universidad de los Andes); <a href="https://case.org/conferences-training/case-europe-annual-conference-2024/sessions/harness-power-predictive-modeling">Harness the Power of Predictive Modeling</a> (St Andrews, CASE Europe 2024); <a href="https://www.case.org/awards/circle-excellence/2026/alumni-relationship-index">Alumni Relationship Index</a> (Universidad de los Andes, with its March 2026 submission document); <a href="https://www.case.org/conferences-training/drive-2026/sessions/smarter-stewardship-machine-learning-donor-retention">Smarter Stewardship: Machine Learning for Donor Retention</a> (Stony Brook, DRIVE 2026); <a href="https://www.case.org/awards/circle-excellence/2026/turning-contact-reports-donor-intelligence-ai">Turning Contact Reports Into Donor Intelligence with AI</a> (Florida International University).</li>
+        <li>Academic Impressions. <a href="https://www.academicimpressions.com/product/using-predictive-modeling-guide-resource-allocation-annual-giving-alumni-relations/">Using Predictive Modeling to Guide Resource Allocation in Annual Giving and Alumni Relations</a> (University of Pennsylvania).</li>
+        <li>EdTech Magazine (2017). <a href="https://edtechmagazine.com/higher/article/2017/01/how-msu-turns-data-donations">How MSU turns data into donations</a>; UW Extended Campus, <a href="https://uwex.wisconsin.edu/capstone-projects/identifying-likely-donors-to-michigan-state-university-fundraising-units-in-the-next-12-months/">Identifying likely donors to Michigan State University fundraising units</a>.</li>
+        <li>Duke University. <a href="https://bigdata.duke.edu/projects/alumni-gifts-and-data-analysis/">Alumni Gifts and Data Analysis</a> (Data+); <a href="https://codeplus.duke.edu/project/philanthropy-intelligence-20-activating-fundraising-duke-alumni-parents-friends/">Philanthropy Intelligence 2.0</a> (Code+).</li>
+        <li>Lindahl, W. &amp; Winship, C. (1994). <a href="https://cwinship.scholars.harvard.edu/publications/logit-model-interactions-predicting-major-gift-donors">A Logit Model with Interactions for Predicting Major Gift Donors</a>. Research in Higher Education 35(6).</li>
+        <li>ToucanTech. <a href="https://toucantech.com/pages/christ-church-oxford-case-study">Christ Church Oxford case study</a> (vendor-authored).</li>
+        <li>Environics Analytics. <a href="https://environicsanalytics.com/resources/case-studies/case-studies-details/ubc">UBC case study</a> (vendor-authored).</li>
+        <li>Rau, N. &amp; Erwin, T. D. (2015). <a href="https://js.sagamorepub.com/index.php/jnel/article/view/6358">Using Student Engagement to Predict Alumni Donors: An Analytical Model</a>.</li>
+        <li>Job listings: <a href="https://www.academicjobs.com/university-jobs/associate-director-data-science/660059">Princeton, Associate Director, Data Science</a>; <a href="https://careers.harvard.edu/job/associate-director-prospect-research-in-boston-ma-united-states-jid-1614">Harvard Medical School, Associate Director, Prospect Research</a>; <a href="https://jobs.anitab.org/companies/johns-hopkins-university/jobs/41726214-assistant-director-prospect-management-and-data-analytics">Johns Hopkins, Assistant Director, Prospect Management and Data Analytics</a>.</li>
+        <li>KPMG (2023). <a href="https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2023/08/decoding-the-digital-personal-data-protection-act-2023.pdf.coredownload.inline.pdf">Decoding the Digital Personal Data Protection Act, 2023</a>; IIT BHU, <a href="https://iitbhu.ac.in/contents/institute/cf/cis/doc/dpdp_act_rules_summary.pdf">DPDP Act and Rules summary</a>.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // Real audit figures from outputs_real/data_audit.csv (14 Oct 2026): share for donors, share for non-donors, role.
+  var groups = [
+    { title: "Share of alumni with the field filled", rows: [
+      ["Employer", 90.1, 63.3, "leak", "Excluded"],
+      ["Job title, seniority, founder", 83.8, 54.3, "leak", "Excluded"],
+      ["Last portal login", 40.6, 17.4, "card", "Card only"],
+      ["Marital status", 31.8, 5.6, "never", "Never used"],
+      ["Industry", 31.7, 24.3, "pitch", "Pitch only"],
+      ["Birth year", 82.8, 73.3, "kept", "Kept"],
+      ["Hostel", 94.3, 84.2, "kept", "Kept"],
+      ["City type", 94.3, 84.2, "kept", "Kept"],
+      ["Department", 98.8, 94.7, "kept", "Kept"],
+      ["Email status", 99.8, 98.5, "kept", "Kept"]
+    ]},
+    { title: "Share marked Yes (yes/no fields)", rows: [
+      ["Chapter", 76.2, 41.6, "check", "Kept, to check"],
+      ["LinkedIn on file", 85.3, 64.9, "check", "Kept, to check"],
+      ["Phone on file", 94.0, 77.6, "check", "Kept, to check"],
+      ["Life Member", 56.6, 43.7, "kept", "Kept"],
+      ["Batch leader", 1.8, 0.0, "kept", "Kept"],
+      ["Portal registered", 40.7, 17.5, "card", "Card only"],
+      ["Almabase engaged", 84.6, 74.9, "card", "Card only"]
+    ]}
+  ];
+  var root = document.getElementById("audit");
+  if (!root) return;
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function pct(v) { return (v < 10 && v % 1 ? v.toFixed(1) : Math.round(v)) + "%"; }
+  groups.forEach(function (g) {
+    root.appendChild(el("div", "db-sub", g.title));
+    g.rows.forEach(function (r) {
+      var row = el("div", "db-row");
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", r[0] + ": donors " + pct(r[1]) + ", non-donors " + pct(r[2]) + ", " + r[4]);
+      var name = el("div", "db-name", r[0]);
+      name.appendChild(el("small", null, pct(r[1]) + " vs " + pct(r[2])));
+      var track = el("div", "track");
+      var lo = Math.min(r[1], r[2]), hi = Math.max(r[1], r[2]);
+      var ln = el("span", "ln");
+      ln.style.left = lo + "%";
+      ln.style.width = (hi - lo) + "%";
+      var nd = el("span", "dot nd"); nd.style.left = r[2] + "%";
+      var d = el("span", "dot d"); d.style.left = r[1] + "%";
+      track.appendChild(ln); track.appendChild(nd); track.appendChild(d);
+      row.appendChild(name);
+      row.appendChild(track);
+      row.appendChild(el("span", "chip c-" + r[3], r[4]));
+      root.appendChild(row);
+    });
+  });
+  var axis = el("div", "db-axis");
+  axis.setAttribute("aria-hidden", "true");
+  axis.appendChild(el("span"));
+  var ticks = el("div", "ticks");
+  [0, 25, 50, 75, 100].forEach(function (t) {
+    var s = el("span", null, t + "%");
+    s.style.left = t + "%";
+    ticks.appendChild(s);
+  });
+  axis.appendChild(ticks);
+  axis.appendChild(el("span"));
+  root.appendChild(axis);
+})();
+</script>
+
+</body>
+</html>

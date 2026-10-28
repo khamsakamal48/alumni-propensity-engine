@@ -11,6 +11,10 @@ Leadership must be able to see how every score was reached.
 - [Business plan](docs/business-plan.md): the approach, the pipeline and our position on each design choice
 - [Parameter inventory](docs/parameter-inventory.md): the 42 parameters, with the data we hold for each
 - `recon/`: read-only SQL behind every count in the docs
+- [Engine](engine/README.md): the working model (version 3): read-only extract, data audit, back-test, scoring and "why this score"
+- [Data dictionary](docs/data-dictionary.md): the files and columns the engine reads
+- [Notes on `re_data`](docs/re-data-notes.md): what each table holds, and the Almabase ID gotcha
+- `docs/research-report.html`: research on existing models and universities (NTU, Los Andes) and the real-data audit. Download and open it in a browser.
 
 ## How to contribute
 
