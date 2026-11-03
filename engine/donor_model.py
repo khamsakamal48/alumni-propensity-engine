@@ -532,6 +532,19 @@ def metrics(y, p):
             "found in top 20%": top_capture(y, p, 0.20)}
 
 
+def decile_table(y, p):
+    """Who actually gave, by score decile (1 = the 10% with the highest scores)."""
+    y = np.asarray(y)
+    rank = np.empty(len(p), int)
+    rank[np.argsort(-p, kind="stable")] = np.arange(len(p))
+    t = (pd.DataFrame({"decile": rank * 10 // len(p) + 1, "y": y, "p": p})
+         .groupby("decile").agg(alumni=("y", "size"), positives=("y", "sum"), mean_score=("p", "mean")).reset_index())
+    t["rate"] = t["positives"] / t["alumni"]
+    t["lift"] = t["rate"] / max(y.mean(), 1e-12)
+    t["cumulative_share_found"] = t["positives"].cumsum() / max(y.sum(), 1)
+    return t
+
+
 # =============================================================== explanations
 EXPLAIN_GROUPS = {   # related inputs are tested together, so the explanation never contradicts itself
     "giving": ["ever_donated", "lifetime_giving_inr", "number_of_gifts", "months_since_last_gift", "years_since_first_gift",
@@ -683,7 +696,7 @@ def main():
     tr_full = stack(T, train_snaps, cfg, data_end, all_profile)
     te_full = stack(T, [C], cfg, data_end, all_profile, window_end=data_end)
     profile_feats = {c: PROFILE_FEATURES.get(c, [c]) for c in all_profile}
-    results, chosen, tuned = [], {}, {}
+    results, chosen, tuned, deciles = [], {}, {}, []
     for target, name in [("y_give", "Any gift"), ("y_major", f"Rs {cfg['major_gift_threshold_inr']:,}+ outside reunion campaigns")]:
         if tr_full[target].sum() < 30 or te_full[target].sum() < 10:
             log(f"\n{name}: too few cases to model ({tr_full[target].sum()} in training, "
@@ -705,6 +718,9 @@ def main():
                                   ("Repeat (donors at cutoff)", ~new)]:
                     r = metrics(te_full[target].to_numpy()[mask], p[mask])
                     results.append({"target": name, "inputs": set_name, "model": mname, "segment": seg, **r})
+                    if r["positives"]:
+                        deciles.append(decile_table(te_full[target].to_numpy()[mask], p[mask])
+                                       .assign(target=name, inputs=set_name, model=mname, segment=seg))
     res = pd.DataFrame(results)
     if res.empty:
         raise SystemExit("Nothing could be modelled; see messages above.")
@@ -727,7 +743,25 @@ def main():
             f"the top 10% of non-donors as scored on {C.date()} (random would be 10%).")
         if hl["positives"] < 30:
             log(f"Caution: only {hl['positives']} such cases, so this percentage is unreliable.")
+        dec = pd.concat(deciles, ignore_index=True)
+        for seg in ["All alumni", "First-time (non-donors at cutoff)"]:
+            d = dec[(dec["target"] == name) & (dec["inputs"] == aud_rows["inputs"].iloc[0]) & (dec["model"] == best)
+                    & (dec["segment"] == seg)]
+            if len(d):
+                show = d[["decile", "alumni", "positives", "mean_score", "rate", "lift", "cumulative_share_found"]].copy()
+                show["mean_score"] = show["mean_score"].map(lambda v: f"{v:.1%}")
+                show["rate"] = show["rate"].map(lambda v: f"{v:.1%}")
+                show["lift"] = show["lift"].map(lambda v: f"{v:.1f}x")
+                show["cumulative_share_found"] = show["cumulative_share_found"].map(lambda v: f"{v:.0%}")
+                log(f"By score decile, {seg.lower()} (predicted = average score, rate = share who actually gave):")
+                log(show.rename(columns={"mean_score": "predicted", "cumulative_share_found": "found so far"})
+                    .to_string(index=False))
     res.to_csv(out_dir / "backtest_results.csv", index=False, encoding="utf-8-sig", float_format="%.4f")
+    if deciles:
+        cols = ["target", "inputs", "model", "segment", "decile", "alumni", "positives", "mean_score", "rate", "lift",
+                "cumulative_share_found"]
+        pd.concat(deciles, ignore_index=True)[cols].to_csv(out_dir / "backtest_deciles.csv", index=False,
+                                                           encoding="utf-8-sig", float_format="%.4f")
 
     # ---------------------------------------------------- final models and scoring
     final_cols = sorted(profile_ok) if cfg["final_feature_set"] == "audited" else []
@@ -814,8 +848,8 @@ def main():
         fair.to_csv(out_dir / "fairness_check.csv", encoding="utf-8-sig", float_format="%.3f")
         log("\nFairness check (gender is not a model input; this shows how scores fall across it):")
         log(fair[["alumni", "share_of_alumni", "share_of_top10", "mean_score"]].round(3).to_string())
-    log(f"\nWrote to {cfg['output_folder']}/: scored_alumni.csv, backtest_results.csv, data_audit.csv, "
-        f"fairness_check.csv, model_report.txt")
+    log(f"\nWrote to {cfg['output_folder']}/: scored_alumni.csv, backtest_results.csv, backtest_deciles.csv, "
+        f"data_audit.csv, fairness_check.csv, model_report.txt")
     (out_dir / "model_report.txt").write_text("\n".join(report), encoding="utf-8")
 
 

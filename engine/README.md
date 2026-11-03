@@ -69,6 +69,7 @@ The full run writes:
 | `model_report.txt` | The back-test. Three input sets: **Strict** (fixed facts and dated history), **Audited** (what the final model uses) and **Unaudited** (every column, to show how much leakage would flatter the result). Headline: the share of first-time donors the model placed in its top 10%. |
 | `scored_alumni.csv` | One row per alum, best first: both scores and deciles, priority group, expected gift, suggested ask band, likely cause, reunion in window, freshness dates and the reason |
 | `backtest_results.csv` | Every back-test number |
+| `backtest_deciles.csv` | Who actually gave, by score decile, for every model, input set and group: average score, actual rate, lift and the share of donors found so far |
 | `data_audit.csv` | The audit |
 | `fairness_check.csv` | How scores fall by gender |
 

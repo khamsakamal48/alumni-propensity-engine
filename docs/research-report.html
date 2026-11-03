@@ -256,6 +256,8 @@ html { scroll-behavior: smooth; }
 .bars .v { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
 .bars-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; font-size: 12.5px; color: var(--muted); text-align: center; padding: 6px 0 4px; font-variant-numeric: tabular-nums; }
 .bars-x small { display: block; font-size: 11px; color: var(--faint); }
+.bars.ten, .bars-x.ten { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.bars .col.hi .b { background: var(--accent); }
 
 body { margin: 0; }
 </style>
@@ -276,6 +278,7 @@ body { margin: 0; }
       <li><a href="#target">What it predicts</a></li>
       <li><a href="#build">How it works</a></li>
       <li><a href="#real">IITB's real data</a></li>
+      <li><a href="#results">Results on real data</a></li>
       <li><a href="#prototype">Test on dummy data</a></li>
       <li><a href="#privacy">Privacy and governance</a></li>
       <li><a href="#next">Next steps</a></li>
@@ -287,11 +290,11 @@ body { margin: 0; }
     <header class="doc">
       <div class="eyebrow">Research report · Alumni &amp; Corporate Relations, IIT Bombay</div>
       <h1>Predicting which alumni will give: a donor propensity model for IITB</h1>
-      <p class="lede">What models already exist, which data points predict alumni giving, how IITB's model works, and what an audit of the real Raiser's Edge data shows before training.</p>
+      <p class="lede">What models already exist, which data points predict alumni giving, how IITB's model works, and how it performed on IITB's own Raiser's Edge data.</p>
       <div class="meta">
         <span><b>Prepared for</b> Donor Relations, ACR</span>
-        <span><b>Updated</b> 14 October 2026</span>
-        <span><b>Status</b> Model version 3 built; real data extracted and audited; training next</span>
+        <span><b>Updated</b> 3 November 2026</span>
+        <span><b>Status</b> Trained and tested on real data; lists ready for Donor Relations review</span>
       </div>
     </header>
 
@@ -301,18 +304,20 @@ body { margin: 0; }
       <div class="status" aria-label="Where the project stands">
         <div><b>Research</b><span>Commercial tools, eight university models and the NTU and Los Andes case studies reviewed.</span><span class="chip c-done">Done</span></div>
         <div><b>Model (version 3)</b><span>Reads five raw exports, audits every column for leakage, back-tests itself, then scores and explains each alum.</span><span class="chip c-done">Done</span></div>
-        <div><b>Real data</b><span>73,751 living alumni, 18,044 gifts, 10,472 event attendances and 11,214 asks extracted from the Raiser's Edge copy and audited.</span><span class="chip c-done">Done</span></div>
-        <div><b>Training on real data</b><span>One run of about 20 minutes. Back-test on the 716 alumni who made a first gift from January 2025 onwards.</span><span class="chip c-next">Next</span></div>
+        <div><b>Real data</b><span>73,743 living alumni, 18,150 gifts, 10,472 event attendances and 11,234 asks extracted from the Raiser's Edge copy and audited (refreshed 3 Nov).</span><span class="chip c-done">Done</span></div>
+        <div><b>Training on real data</b><span>Back-test: 55% of first-time donors and 76% of all donors in 2025–26 were in the model's top 10%.</span><span class="chip c-done">Done</span></div>
+        <div><b>List review</b><span>Donor Relations checks the top lists and the December reunion batches.</span><span class="chip c-next">Next</span></div>
         <div><b>Email history</b><span>Netcore send, open and click data, plus fundraising appeal sends.</span><span class="chip c-wait">Waiting</span></div>
       </div>
       <ul class="findings">
+        <li><b>It works on IITB's data</b><span>Tested on what actually happened in 2025–26, the model placed 76% of everyone who gave, and 55% of first-time donors, in its top 10% (random would be 10%). Past giving and the reunion calendar do most of the work.</span></li>
         <li><b>Ready-made tools exist</b><span>Blackbaud Prospect Insights (inside Raiser's Edge NXT), GiveCampus, DonorSearch AI, iWave and WealthEngine all score donors. Their wealth data is built mainly around US donors, so a model trained on IITB's own records will likely fit India-resident alumni better. US-based alumni could be screened with a vendor tool as well.</span></li>
         <li><b>An Asian peer has proved it</b><span>NTU Singapore built gradient-boosting models on its own alumni data in 2021. In 2021 it sent 43% fewer appeals, raised Phonathon gifts by 65% and lifted alumni participation by 28%, winning CASE's Grand Gold award. Penn, Michigan State, Duke and St Andrews run similar models.</span></li>
         <li><b>Past giving predicts best</b><span>Across studies, the strongest signals are recency, frequency and consistency of past gifts. Next come engagement (events, volunteering, reunions) and attachment formed as a student.</span></li>
         <li><b>Willingness and ability differ</b><span>The Donor Research SOP bands (A, B, C, CoW) measure <em>capacity</em>. A propensity model measures <em>inclination</em>. Combining the two gives a priority list for gift officers.</span></li>
         <li><b>Reunions matter at IITB</b><span>The Class of 1998 gave Rs 57 Cr at its silver jubilee, the largest single-class gift. 7,392 of the 18,044 alumni gifts in Raiser's Edge belong to reunion or batch campaigns, so reunion timing is a model input and reunion gifts are kept out of the major-gift target.</span></li>
         <li><b>Heritage Foundation gifts are included</b><span>US alumni give largely through the IIT Bombay Heritage Foundation. The extract counts 7,243 Heritage Foundation gifts and 2,796 "raised but not received" gifts as real donations, so generous US alumni are not mistaken for non-donors.</span></li>
-        <li><b>Leakage is the main risk</b><span>Some profile fields are filled mainly because someone gave. Employer is on record for 90% of donors but 63% of non-donors. On dummy data, letting such fields in pushed the test score from 0.77 to 0.94, a result that would not hold in practice. The model audits every column and keeps these out.</span></li>
+        <li><b>Leakage is the main risk</b><span>Some profile fields are filled mainly because someone gave. Employer is on record for 90% of donors but 63% of non-donors. The model audits every column and keeps these out. On dummy data such fields inflated the test score from 0.77 to 0.94; on IITB's real data they would have added only about one point, so leaving them out costs almost nothing.</span></li>
       </ul>
     </section>
 
@@ -558,7 +563,7 @@ body { margin: 0; }
       <div class="stats">
         <div class="stat"><div class="v">73,751</div><div class="l">living alumni with an IITB batch year</div></div>
         <div class="stat"><div class="v">5,732</div><div class="l">have ever given (7.8%), pledges excluded</div></div>
-        <div class="stat"><div class="v">716</div><div class="l">first-time donors from Jan 2025 to Oct 2026: the back-test's test group</div></div>
+        <div class="stat"><div class="v">526</div><div class="l">first-time donors from Jan 2025 who were already alumni: the back-test's test group (194 more were new graduates)</div></div>
       </div>
 
       <figure>
@@ -608,6 +613,92 @@ body { margin: 0; }
       </figure>
       <p><strong>Chapter, phone and LinkedIn need a closer look.</strong> They pass the fill test because "No" counts as filled, but the share marked Yes differs: 76% of donors have a chapter against 42% of non-donors. If chapters, phones or LinkedIn profiles were mostly recorded after alumni gave, they leak the way employer does, and the back-test cannot tell because it only sees today's values. The training run will show how much they add (Audited against Strict). If the gain is large, the next step is to check whether Raiser's Edge holds the date each was added, and otherwise to compare scores with and without them.</p>
       <p><strong>Event attendance is the strongest new signal:</strong> 29% of donors have an event record against 7% of non-donors. Because events are dated, the model only counts events before each snapshot, so this is genuine signal, not leakage.</p>
+    </section>
+
+    <section id="results">
+      <h2>Results on real data</h2>
+      <p>Trained on 3 November 2026 on a fresh extract: 73,743 living alumni and 18,150 gifts from 5,735 alumni, with gifts up to 29 October. The model learned from everyone as they stood on 1 January 2023 and 1 January 2024. It then scored the 67,200 alumni who had graduated by 1 January 2025 and was checked against the gifts they actually made between then and 3 November 2026. Training took 9 minutes.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">76%</div><div class="l">of everyone who gave was in the model's top 10% (1,081 of 1,420)</div></div>
+        <div class="stat"><div class="v">55%</div><div class="l">of first-time donors were in the top 10% of never-donors (287 of 526; random would be 10%)</div></div>
+        <div class="stat"><div class="v">85%</div><div class="l">of Rs 1 lakh+ donors outside reunions were in the top 10% (314 of 370)</div></div>
+      </div>
+
+      <figure>
+        <figcaption><b>First-time donors found, by score decile</b><span>The 62,193 alumni who had never given on 1 Jan 2025, split into ten equal groups by score. Decile 1 holds the highest scores. Bars show how many of them made a first gift by 3 Nov 2026.</span></figcaption>
+        <div class="bars ten" role="img" aria-label="First-time donors by score decile, 1 to 10: 287, 87, 40, 28, 25, 16, 16, 12, 12, 3.">
+          <div class="col hi"><span class="b" style="height:95.7%"><span class="v">287</span></span></div>
+          <div class="col"><span class="b" style="height:29.0%"><span class="v">87</span></span></div>
+          <div class="col"><span class="b" style="height:13.3%"><span class="v">40</span></span></div>
+          <div class="col"><span class="b" style="height:9.3%"><span class="v">28</span></span></div>
+          <div class="col"><span class="b" style="height:8.3%"><span class="v">25</span></span></div>
+          <div class="col"><span class="b" style="height:5.3%"><span class="v">16</span></span></div>
+          <div class="col"><span class="b" style="height:5.3%"><span class="v">16</span></span></div>
+          <div class="col"><span class="b" style="height:4.0%"><span class="v">12</span></span></div>
+          <div class="col"><span class="b" style="height:4.0%"><span class="v">12</span></span></div>
+          <div class="col"><span class="b" style="height:1.0%"><span class="v">3</span></span></div>
+        </div>
+        <div class="bars-x ten" aria-hidden="true"><span>1<small>top</small></span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10<small>lowest</small></span></div>
+        <details>
+          <summary>Show as table, with all alumni</summary>
+          <div class="tbl"><table>
+            <thead><tr><th class="num">Decile</th><th class="num">All alumni: gave</th><th class="num">Rate</th><th class="num">Found so far</th><th class="num">Never-donors: first gift</th><th class="num">Rate</th><th class="num">Found so far</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="num">1,081</td><td class="num">16.1%</td><td class="num">76%</td><td class="num">287</td><td class="num">4.6%</td><td class="num">55%</td></tr>
+              <tr><td class="num">2</td><td class="num">139</td><td class="num">2.1%</td><td class="num">86%</td><td class="num">87</td><td class="num">1.4%</td><td class="num">71%</td></tr>
+              <tr><td class="num">3</td><td class="num">68</td><td class="num">1.0%</td><td class="num">91%</td><td class="num">40</td><td class="num">0.6%</td><td class="num">79%</td></tr>
+              <tr><td class="num">4</td><td class="num">33</td><td class="num">0.5%</td><td class="num">93%</td><td class="num">28</td><td class="num">0.5%</td><td class="num">84%</td></tr>
+              <tr><td class="num">5</td><td class="num">35</td><td class="num">0.5%</td><td class="num">95%</td><td class="num">25</td><td class="num">0.4%</td><td class="num">89%</td></tr>
+              <tr><td class="num">6</td><td class="num">15</td><td class="num">0.2%</td><td class="num">97%</td><td class="num">16</td><td class="num">0.3%</td><td class="num">92%</td></tr>
+              <tr><td class="num">7</td><td class="num">19</td><td class="num">0.3%</td><td class="num">98%</td><td class="num">16</td><td class="num">0.3%</td><td class="num">95%</td></tr>
+              <tr><td class="num">8</td><td class="num">15</td><td class="num">0.2%</td><td class="num">99%</td><td class="num">12</td><td class="num">0.2%</td><td class="num">97%</td></tr>
+              <tr><td class="num">9</td><td class="num">12</td><td class="num">0.2%</td><td class="num">100%</td><td class="num">12</td><td class="num">0.2%</td><td class="num">99%</td></tr>
+              <tr><td class="num">10</td><td class="num">3</td><td class="num">0.0%</td><td class="num">100%</td><td class="num">3</td><td class="num">0.0%</td><td class="num">100%</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </figure>
+      <p>The top decile of all alumni was predicted at 13.6% and 16.1% actually gave. Actual giving is higher partly because the test period ran 22 months against the model's 12-month window, so the scores read sensibly as chances of giving in a year.</p>
+
+      <h3>Which inputs earn their place</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Inputs</th><th class="num">ROC-AUC, all alumni</th><th class="num">ROC-AUC, first-time</th><th class="num">First-time donors in top 10%</th></tr></thead>
+        <tbody>
+          <tr><td>Strict: fixed facts and dated history</td><td class="num">0.900</td><td class="num">0.793</td><td class="num">49.6%</td></tr>
+          <tr><td>Audited, without chapter, phone and LinkedIn</td><td class="num">0.905</td><td class="num">0.808</td><td class="num">52.5%</td></tr>
+          <tr><td><strong>Audited: what the model uses now</strong></td><td class="num"><strong>0.912</strong></td><td class="num"><strong>0.827</strong></td><td class="num"><strong>54.6%</strong></td></tr>
+          <tr><td>Unaudited: every column, including employer and portal activity</td><td class="num">0.917</td><td class="num">0.838</td><td class="num">55.9%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Any gift; average of logistic regression and gradient boosting, which ranked best overall and was chosen for both targets. For first-time donors alone, logistic regression found 55.7%, within one percentage point of the average.</p>
+      <ul>
+        <li><strong>Past giving and the reunion calendar do most of the work.</strong> Strict inputs alone find half of all first-time donors. 45% of first-time donors made their first gift through a reunion or batch campaign, and the model knows which batches have a jubilee coming.</li>
+        <li><strong>Leakage turned out to be small on IITB's data.</strong> Adding employer, job title and portal activity would have lifted the result by about one point. Keeping them out costs almost nothing and keeps the scores honest.</li>
+        <li><strong>Chapter, phone and LinkedIn add about two points</strong> (about 11 of the 526 first-time donors). Part of that could be leakage. Until Raiser's Edge shows when these were recorded, the safer list leaves them out.</li>
+        <li><strong>Major gifts:</strong> 85% of the 370 alumni who gave Rs 1 lakh+ outside reunions were in the top 10% of the major-gift score (ROC-AUC 0.95). Of the 85 who did so as their first gift, 58% were in the top 10% of never-donors.</li>
+      </ul>
+
+      <h3>The scored list</h3>
+      <p>The final model learned from everyone as they stood on 3 November 2024 and 2025 and scored all 70,358 alumni who graduated before 2026, for the next 12 months. It expects about 966 donors: 661 past donors giving again and 305 first-time donors.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Priority group</th><th class="num">Alumni</th><th class="num">Past donors</th><th class="num">Expected donors, next 12 months</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Donor Relations</strong>: likely, high capacity</td><td class="num">757</td><td class="num">756</td><td class="num">287</td></tr>
+          <tr><td><strong>Cultivate</strong>: capacity, less likely now</td><td class="num">0</td><td class="num">–</td><td class="num">–</td></tr>
+          <tr><td><strong>Annual giving</strong>: likely, smaller gifts</td><td class="num">12,837</td><td class="num">4,508</td><td class="num">506</td></tr>
+          <tr><td><strong>Steward</strong>: newsletters and events</td><td class="num">55,479</td><td class="num">223</td><td class="num">142</td></tr>
+          <tr><td><strong>Do not solicit</strong>: opted out of fundraising contact</td><td class="num">1,285</td><td class="num">193</td><td class="num">31</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Cultivate is empty because the only capacity signal today is the model's own major-gift score, which comes mostly from past giving, so everyone it ranks high is also likely to give. Live Alumni ratings or SOP bands would fill this group.</p>
+      <p><strong>December 2026 reunion pilot.</strong> The Class of 2001 (silver jubilee) has 983 alumni, 79 past donors and about 47 expected donors; 653 of them are in the top 20%. The Class of 1976 (golden jubilee) has 444 alumni, 79 past donors and about 44 expected donors; 258 are in the top 20%. Within each batch the score gives the order for personal outreach.</p>
+
+      <h3>Gaps the results revealed</h3>
+      <ul>
+        <li><strong>New graduates are not covered.</strong> 194 of the 720 first-time donors since January 2025 were from the classes of 2025 and 2026, mostly graduating-class gifts. They were not alumni on the test date, and the class of 2026 is not yet scored. A graduating-class appeal needs its own list, and the model should start scoring each class once it graduates.</li>
+        <li><strong>Women are under-represented at the top.</strong> Women are 13.1% of alumni and 6.5–6.7% of donors, but 4.9% of the top 10% of scores. Gender is not an input; most of the gap comes from older batches, which had few women and give the most. The next version will check whether scores match actual giving for women and men separately.</li>
+      </ul>
+      <p class="note">The named list (Raiser's Edge IDs with scores and reasons) stays in <code>outputs_real/</code> on the Donor Relations machine. Only the totals above leave it.</p>
     </section>
 
     <section id="prototype">
@@ -673,9 +764,9 @@ python donor_model.py --config config_real.json</pre>
     <section id="next">
       <h2>Next steps</h2>
       <ol class="steps">
-        <li><div><strong>Train on the real data</strong><p>One run of about 20 minutes. Read the back-test first: how many of the 716 first-time donors since January 2025 the model would have placed in its top 10%.</p></div></li>
-        <li><div><strong>Settle chapter, phone and LinkedIn</strong><p>If Audited beats Strict by a wide margin, check whether these were recorded after people gave before trusting them.</p></div></li>
-        <li><div><strong>Review the lists with Donor Relations</strong><p>Go through the Donor Relations and Cultivate groups and the top first-time prospects with the Head of Donor Relations. Check whether the names make sense to the people who know these alumni.</p></div></li>
+        <li><div><strong>Review the lists with Donor Relations</strong><p>Go through the 757 alumni in the Donor Relations group, the top never-donors and the Class of 2001 and 1976 rankings with the Head of Donor Relations. Check whether the names make sense to the people who know these alumni.</p></div></li>
+        <li><div><strong>Settle chapter, phone and LinkedIn</strong><p>They add about two points. Check in Raiser's Edge when they were recorded; until then, use the list without them.</p></div></li>
+        <li><div><strong>Cover new graduates</strong><p>Start scoring each class once it graduates, and plan a separate graduating-class appeal list: 194 first-time donors in 2025–26 came from the newest two batches.</p></div></li>
         <li><div><strong>Add Netcore email data</strong><p>Sends, opens and clicks by alum and date, with fundraising appeals marked, as <code>email_activity.csv</code>. No other change is needed.</p></div></li>
         <li><div><strong>Add Live Alumni and Level Mapping</strong><p>Live Alumni ratings and flags, with dates, as capacity inputs; Level Mapping purposes so the list can suggest a likely cause.</p></div></li>
         <li><div><strong>Pilot on the December 2026 reunions</strong><p>If the pattern of past jubilees holds, the Class of 2001 (silver) and Class of 1976 (golden) reunite this December. Use the ranking to plan personal outreach for both batches.</p></div></li>
