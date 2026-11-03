@@ -1,0 +1,136 @@
+﻿{
+    "_readme":  "Settings for the REAL Raiser\u0027s Edge extract (real_data/, built by extract_from_re.py). Events exist only from May 2022, so the window is 12 months, the back-test cutoff is 1 Jan 2025 and it learns from the 2023 and 2024 snapshots.",
+    "data_folder":  "real_data",
+    "output_folder":  "outputs_real",
+    "files":  {
+                  "alumni":  "alumni.csv",
+                  "gifts":  "gifts.csv",
+                  "events":  "events.csv",
+                  "asks":  "asks.csv",
+                  "email":  "email_activity.csv"
+              },
+    "column_names":  {
+                         "alumni":  {
+                                        "alumni_id":  "alumni_id",
+                                        "class_year":  "class_year",
+                                        "degree":  "degree",
+                                        "department":  "department",
+                                        "hostel":  "hostel",
+                                        "gender":  "gender",
+                                        "birth_year":  "birth_year",
+                                        "country":  "country",
+                                        "city_tier":  "city_tier",
+                                        "life_member":  "life_member",
+                                        "life_member_since":  "life_member_since",
+                                        "employer":  "employer",
+                                        "job_title":  "job_title",
+                                        "sector":  "sector",
+                                        "seniority":  "seniority",
+                                        "founder_or_owner":  "founder_or_owner",
+                                        "investor":  "investor",
+                                        "email_status":  "email_status",
+                                        "email_engaged":  "email_engaged",
+                                        "phone_available":  "phone_available",
+                                        "linkedin_available":  "linkedin_available",
+                                        "portal_registered":  "portal_registered",
+                                        "portal_last_login":  "portal_last_login",
+                                        "profile_last_updated":  "profile_last_updated",
+                                        "profile_completion":  "profile_completion",
+                                        "batch_leader":  "batch_leader",
+                                        "chapter_member":  "chapter_member",
+                                        "mentoring_preference":  "mentoring_preference",
+                                        "marital_status":  "marital_status",
+                                        "assigned_fundraiser":  "assigned_fundraiser",
+                                        "do_not_solicit":  "do_not_solicit",
+                                        "deceased":  "deceased"
+                                    },
+                         "gifts":  {
+                                       "alumni_id":  "alumni_id",
+                                       "gift_date":  "gift_date",
+                                       "amount_inr":  "amount_inr",
+                                       "campaign":  "campaign",
+                                       "purpose_l1":  "purpose_l1",
+                                       "is_reunion_campaign":  "is_reunion_campaign",
+                                       "gift_type":  "gift_type"
+                                   },
+                         "events":  {
+                                        "alumni_id":  "alumni_id",
+                                        "event_date":  "event_date",
+                                        "event_name":  "event_name",
+                                        "status":  "status"
+                                    },
+                         "asks":  {
+                                      "alumni_id":  "alumni_id",
+                                      "ask_date":  "ask_date",
+                                      "channel":  "channel",
+                                      "reached":  "reached"
+                                  },
+                         "email":  {
+                                       "alumni_id":  "alumni_id",
+                                       "period_end_date":  "period_end_date",
+                                       "sent":  "sent",
+                                       "opened":  "opened",
+                                       "clicked":  "clicked"
+                                   }
+                     },
+    "_dates":  "data_end_date blank = the latest date found in the files. The back-test learns only from data before backtest_cutoff and is checked on what happened after it.",
+    "data_end_date":  "",
+    "window_months":  12,
+    "backtest_cutoff":  "2025-01-01",
+    "training_snapshots":  2,
+    "major_gift_threshold_inr":  100000,
+    "exclude_gift_types":  [
+                               "Life Membership",
+                               "Membership fee"
+                           ],
+    "_columns":  "static = facts that do not change (safe in the back-test). current_state = slow-changing attributes known only as of today (used if they pass the audit). activity = values that move with recent engagement or giving (they would leak in the back-test, so they are shown on the alum card but never used as inputs; supply dated history instead to use them). never_use = never a model input.",
+    "static_columns":  [
+                           "class_year",
+                           "degree",
+                           "department",
+                           "hostel",
+                           "birth_year",
+                           "multiple_iitb_degrees"
+                       ],
+    "current_state_columns":  [
+                                  "country",
+                                  "city_tier",
+                                  "employer",
+                                  "job_title",
+                                  "sector",
+                                  "seniority",
+                                  "founder_or_owner",
+                                  "investor",
+                                  "email_status",
+                                  "phone_available",
+                                  "linkedin_available",
+                                  "batch_leader",
+                                  "chapter_member",
+                                  "mentoring_preference",
+                                  "life_member"
+                              ],
+    "activity_columns":  [
+                             "email_engaged",
+                             "portal_registered",
+                             "portal_last_login",
+                             "profile_last_updated",
+                             "profile_completion"
+                         ],
+    "never_use_columns":  [
+                              "gender",
+                              "marital_status",
+                              "assigned_fundraiser"
+                          ],
+    "_audit":  "Profile columns under min_coverage are pitch-only; current-value columns filled more than max_donor_coverage_ratio times as often for donors are excluded as leakage.",
+    "audit":  {
+                  "min_coverage":  0.30,
+                  "missing_flag_below":  0.60,
+                  "max_donor_coverage_ratio":  1.25
+              },
+    "_priority":  "High propensity = top priority_top_share by likelihood to give. High capacity = in the top capacity_top_share by major-gift score AND at least capacity_min_major_score (0.05 = 5% chance). Both high = Donor Relations list.",
+    "final_feature_set":  "audited",
+    "priority_top_share":  0.20,
+    "capacity_top_share":  0.05,
+    "capacity_min_major_score":  0.05,
+    "explain_top_n":  5000
+}

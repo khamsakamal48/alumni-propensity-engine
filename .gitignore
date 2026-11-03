@@ -8,3 +8,10 @@ data/
 Additional Data Points/
 Donor-Research_*.md
 .env
+
+# Engine (engine/): settings files are code, not data. Data and results stay blocked.
+!engine/config*.json
+real_data/
+outputs/
+outputs_real/
+__pycache__/
