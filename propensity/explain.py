@@ -62,23 +62,67 @@ def importance(contrib: pd.DataFrame) -> pd.DataFrame:
     return t.sort_values("mean_abs_impact", ascending=False)
 
 
+# Plain sentences for yes/no signals: (when true, when false)
+YES_NO = {
+    "reunion_window": ("a 10/25/50-year reunion is within 2 years", "no big reunion within 2 years"),
+    "life_member": ("Life Member of IITBAA", "not a Life Member of IITBAA"),
+    "chapter_member": ("belongs to an alumni chapter", "not in an alumni chapter"),
+    "portal_registered": ("registered on the alumni portal", "not registered on the alumni portal"),
+    "nc_on_list": ("receives DRF/IITBAA emails", "not on the DRF/IITBAA email list"),
+    "nc_unsub": ("unsubscribed from DRF/IITBAA emails", "has not unsubscribed"),
+    "nc_hard_bounce": ("email address bounces", "email address works"),
+    "la_has_profile": ("has a current job profile (Live Alumni)", "no current job profile (Live Alumni)"),
+    "la_title_senior": ("holds a senior title", "not in a senior title"),
+}
+RATE_PHRASE = {
+    "batch_give_rate": "of their batch have given",
+    "hostel_give_rate": "of their hostel's alumni have given",
+    "batch_hostel_give_rate": "of their batch-and-hostel peers have given",
+    "dept_give_rate": "of their department's alumni have given",
+}
+
+
 def describe(name: str, v) -> str:
     """One fact about an alum in plain words."""
     f = BY_NAME[name]
     if v is None or (isinstance(v, float) and np.isnan(v)):
-        return f"{f.words}: not known"
-    if name.endswith("_give_rate"):
-        return f"{v:.0%} {f.words.replace('share of ', 'of ')}"
+        return {"la_log_salary": "salary not known", "la_company_size": "employer size not known",
+                "nc_click_rate": "not on the email list", "la_company_type": "employer type not known",
+                "la_industry": "employer industry not known"}.get(name, f"{f.words}: not known")
+    if name in RATE_PHRASE:
+        return f"{v:.0%} {RATE_PHRASE[name]}"
+    if name in YES_NO:
+        return YES_NO[name][0 if bool(v) else 1]
     if name == "yrs_since_grad":
         return f"{int(v)} years since graduation"
+    if name == "n_iitb_degrees":
+        return f"{int(v)} IITB degree{'s' if int(v) != 1 else ''}"
     if name == "la_log_salary":
         return f"estimated salary about USD {10 ** v:,.0f}"
     if name == "nc_click_rate":
         return f"clicked {v:.0%} of emails received"
+    if name == "nc_sent":
+        return f"received {int(v)} DRF/IITBAA emails"
+    if name == "nc_clicked":
+        return f"clicked {int(v)} emails"
     if name == "la_company_size":
         return f"employer has {int(v):,}+ staff"
-    if f.kind == "bool":
-        return f.words if bool(v) else f"not: {f.words}"
+    if name == "drf_contacts":
+        return "no earlier DRF calls or meetings" if v == 0 else f"{int(v)} earlier DRF call{'s' if v != 1 else ''} or meetings"
+    if name == "events_n":
+        return "has not registered for alumni events" if v == 0 else f"registered for {int(v)} alumni event{'s' if v != 1 else ''}"
+    if name == "reunion_events_n":
+        return "no reunion events" if v == 0 else f"registered for {int(v)} reunion event{'s' if v != 1 else ''}"
+    if name == "yrs_on_portal":
+        yrs = round(v)
+        return ("not on the alumni portal" if v == 0 else "joined the alumni portal this year" if yrs == 0
+                else f"{yrs} year{'s' if yrs != 1 else ''} on the alumni portal")
+    if name == "profile_completion":
+        return f"portal profile {v:.0f}% complete"
+    if name == "india_metro":
+        return {"Abroad/unknown": "lives abroad", "Other India": "lives in India outside the big metros"}.get(v, f"lives in {v}")
+    if name == "country_group":
+        return "lives in India" if v == "India" else "country not known" if v == "Unknown" else f"lives in {v}"
     if f.kind == "cat":
         return f"{f.words}: {v}"
     return f"{f.words}: {v:,.0f}" if float(v).is_integer() else f"{f.words}: {v:,.2f}"

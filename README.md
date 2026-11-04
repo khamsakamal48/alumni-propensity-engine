@@ -31,6 +31,16 @@ Open the notebook with the `propensity` kernel and run all cells. It needs `.env
 - **Ideas, questions, decisions:** open an issue. Open decisions are tracked as issues labelled `decision`.
 - **Changes to the docs or SQL:** open a pull request. The parameter inventory is edited only by PR, so every change is reviewed.
 
+## Signals explorer (for leadership walk-throughs)
+
+```bash
+~/.venvs/propensity/bin/python app/server.py      # then open http://127.0.0.1:8765
+```
+
+The app shows the model's top picks among non-donors, why each was picked (signal by signal), their capacity, likely cause and who could introduce them. Untick any signal and every score is recomputed instantly, so you can see who rises without it. Use ← → to step through the list in a meeting.
+
+It reads the latest run from `propensity_analytics`, and names from `re_data` (read-only), into memory. It serves this machine only and saves nothing. The page holds personal data: never publish it, host it or change its bind address. Unticking a signal removes that signal's push from the scores; it is not a retrain. To retrain without a signal, add it to `OVERRIDES` in section 4 of the notebook.
+
 ## Data rules (DPDP Act 2023)
 
 - Never commit alumni data of any kind: extracts, names, emails, CSV/XLSX files or research briefs. `.gitignore` blocks the usual formats, but you are still responsible for what you add.

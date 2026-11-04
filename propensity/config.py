@@ -73,16 +73,18 @@ EXCLUDED = {
 
 # ---- Capacity tier: written rules, not a model ------------------------------------------
 # Applied in order; the first rule that matches sets the tier. Salary is Live Alumni's
-# estimated maximum, converted to USD.
+# estimated maximum, converted to USD at market rates, then adjusted for purchasing power
+# (propensity/ppp.py, World Bank 2025): an India salary of USD 60k counts as USD 260k, because
+# a dollar buys about 4.3x as much in India. Thresholds are in US purchasing power.
 CAPACITY_RULES = [
     ("A", "founder or owner of a company with 50+ staff",
      lambda r: r.founder_ever and r.company_size_min >= 51),
-    ("A", "estimated salary above USD 250k",
-     lambda r: r.salary_max_usd >= 250_000),
+    ("A", "salary above USD 250k in US purchasing power",
+     lambda r: r.salary_ppp_usd >= 250_000),
     ("A", "senior title at a 10,000+ company and 20+ years since graduation",
      lambda r: r.senior_now and r.company_size_min >= 10_001 and r.yrs_since_grad >= 20),
-    ("B", "estimated salary USD 100k-250k",
-     lambda r: r.salary_max_usd >= 100_000),
+    ("B", "salary USD 100k-250k in US purchasing power",
+     lambda r: r.salary_ppp_usd >= 100_000),
     ("B", "senior title now or in past jobs, and 15+ years since graduation",
      lambda r: (r.senior_now or r.senior_ever) and r.yrs_since_grad >= 15),
     ("C", "has job data below the B thresholds",

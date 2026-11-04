@@ -15,6 +15,7 @@ import pandas as pd
 
 from . import config as C
 from .data import Sources, first_gift_dates, is_reunion_campaign, netcore_window
+from .ppp import ratio as ppp_ratio
 
 
 # ---- feature catalog ---------------------------------------------------------------------
@@ -307,6 +308,10 @@ def capacity_inputs(src: Sources, feats: pd.DataFrame) -> pd.DataFrame:
 
     out = pd.DataFrame(index=idx)
     out["salary_max_usd"] = pd.to_numeric(la["salary_max_usd"], errors="coerce")
+    # purchasing-power adjustment: where they work (Live Alumni), else where they live (RE)
+    out["salary_country"] = la["la_country"].where(la["la_country"].notna(),
+                                                   src.alumni["address_country"].reindex(idx))
+    out["salary_ppp_usd"] = out["salary_max_usd"] / out["salary_country"].map(ppp_ratio)
     out["senior_now"] = la["title_senior"].fillna(False).astype(bool) | now.str.contains(C.SENIOR_TITLE_REGEX, regex=True)
     out["senior_ever"] = past.str.contains(C.SENIOR_TITLE_REGEX, regex=True)
     out["founder_ever"] = (past + " " + now).str.contains(C.FOUNDER_REGEX, regex=True)

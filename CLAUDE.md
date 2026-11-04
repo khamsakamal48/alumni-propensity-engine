@@ -49,6 +49,11 @@ The pipeline:
 - **Connections layer** (Oct 13): each shortlisted alum gets a ranked list of connectors. The ties are: batch leader, same batch+hostel, overlapping employer, same batch+dept, same city, and an employer that is an IITB donor. The list is not a model input, so cultivation fields are allowed in it (issue #9).
 - **MCA directorships / shareholdings** run as a quarterly batch, never inside `donor-research`. They become a model feature only if every alum is covered. A 500-alum pilot comes first (issue #10).
 - **Scholarship received and student roles**: request them from the institute after the DPDP review (issue #11).
+- **v1 model decisions (Nov 4):**
+    - The fundraiser ranking is a fixed 50/50 average of Models H and C (`config.BLEND_WEIGHT_H`). Model C alone misses reunion and legacy donors. Revisit the weight once there are 200 or more recent donors.
+    - Leadership sees the backtest split (reunion/legacy vs other first gifts) alongside the blended number. They care most about *who* the model picked and *why*, so the signals explorer (`app/`) is the main leadership view.
+    - "Reunion events registered for" is kept. The explorer lets anyone untick a signal and see the list re-rank.
+    - Capacity salaries are adjusted for purchasing power parity (World Bank 2025, `propensity/ppp.py`). Thresholds are in US purchasing power.
 - **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
 
 ## Known data facts
