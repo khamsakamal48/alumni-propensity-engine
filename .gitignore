@@ -8,3 +8,7 @@ data/
 Additional Data Points/
 Donor-Research_*.md
 .env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

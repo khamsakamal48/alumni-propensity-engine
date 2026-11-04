@@ -21,9 +21,11 @@ The pipeline:
 - `docs/business-plan.md`: the plan, and the source of truth. A leadership copy lives in a Claude Doc: https://claude.ai/code/artifact/1e614f2b-74d9-4e96-b47e-acee7d854415
 - `docs/parameter-inventory.md`: the 44 parameters with coverage counts
 - `recon/0*.sql`: read-only recon queries
+- **v1 model:** `notebooks/propensity_v1.ipynb` calls the `propensity/` package. SQL is in `sql/` and every date, threshold and rule is in `propensity/config.py`. The venv is `~/.venvs/propensity`; it lives outside Drive because Drive can't hold symlinks.
+- **Other source databases on the server:** `netcore` (table `detailed_report`, linked by email; its `re_id` is empty) and `live_alumni` (table `data`, one row per person × education/award etc.; `Person Constituent ID` = RE lookup_id). Almabase is `re_data.almabase_raw`; its `Constituent Id` = RE `lookup_id`, not `id`. Events come from Almabase `Event Name (1..15)` and are undated.
 - GitHub (private): https://github.com/khamsakamal48/alumni-propensity-engine. Open decisions are issues labelled `decision` (#1–#7).
 - **CRM data:** Postgres in docker container `postgres` (localhost:5432, db `re_data`). Credentials are in the local `.env`, which is gitignored. Run queries with `docker exec -i postgres psql -U $PGUSER -d re_data`.
-- **Almabase extract:** `Additional Data Points/AlmaBase Data/AB_Data.csv` (103,759 profiles × 637 columns; `Constituent Id` links to RE `constituent_list.id`). It will become a Postgres table after the leadership review.
+- **Almabase extract:** `Additional Data Points/AlmaBase Data/AB_Data.csv` (103,759 profiles × 637 columns; `Constituent Id` links to RE `constituent_list.lookup_id` (not `id`)). It will become a Postgres table after the leadership review.
 - **Campaign taxonomy:** `Additional Data Points/Campaign Grouping/Level Mapping v9.xlsx`. L3 names match `campaign_list.description`.
 - **Deep research skill:** `../Alumni HNI Research/Research Process/Donor Relations/donor-research`. It estimates net worth and assigns band A/B/C/CoW.
 
@@ -55,6 +57,9 @@ The pipeline:
 - Officers update employment from LinkedIn ad hoc: before city events, after news, and after donations. There is no priority list. As a result 37% of non-donors lack an employer vs 14% of donors, so "employer missing" is donor-biased.
 - Donor rate: 20.3% for alumni abroad vs 6.2% in India. 11.0% for Life Members vs 7.7% for non-members.
 
+- About 15% of 2024–26 "first gifts" are graduating-class gifts ("Class of 2025", "Class of 2026 Legacy Project") made in the graduation year. The model leaves new graduates out of every cohort (`config.MIN_YEARS_OUT`).
+- About half of 2024–26 first gifts by alumni went to a batch legacy or reunion campaign. Report model results split by this, not only blended.
+- Gifts cluster by batch (17 of 70 first gifts in May–Nov 2026 went to one scholarship drive), so cross-validation must hold out whole batches.
 - The constituent code `Heritage Foundation` (10,198 alumni) marks Heritage Foundation donors and US residents. Ignore it as a feature. Heritage gifts are already in `gift_list`.
 
 ## Rules
