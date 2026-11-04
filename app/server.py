@@ -31,6 +31,8 @@ from propensity.features import BY_NAME  # noqa: E402
 
 HOST, PORT = "127.0.0.1", 8765
 PAGE = Path(__file__).with_name("index.html")
+ASSETS = Path(__file__).with_name("assets")
+TYPES = {".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png"}
 
 
 def _read(table: str) -> pd.DataFrame:
@@ -86,13 +88,17 @@ class Store:
             sig_meta.append({"key": s, "words": m.words, "group": m.group, "source": m.source,
                              "dated": m.dated, "mean_abs": round(float(mean_abs[s]), 4),
                              "dropped": bool(cat["dropped_by_leakage_check"].get(s, False)) if "dropped_by_leakage_check" in cat else False})
-        mt = metrics.set_index(["test", "model"])["top10_capture"]
+        mt = metrics.set_index(["test", "model"])
         self.payload = {
             "version": str(sc["model_version"].iloc[0]), "as_of": str(sc["as_of"].iloc[0])[:10],
             "computed_at": str(sc["computed_at"].iloc[0])[:16],
             "n": len(sc),
+            "kinds": {"h": _clean(sc["model_h"].iloc[0]), "c": _clean(sc["model_c"].iloc[0])},
             "signals": sig_meta,
-            "metrics": {f"{a} | {b}": round(float(v), 4) for (a, b), v in mt.items()},
+            # per test: share of that test's donors found in the top 10%, with its 95% range and counts
+            "metrics": {f"{a} | {b}": {"cap": _clean(r.top10_capture), "lo": _clean(r.top10_ci_low),
+                                       "hi": _clean(r.top10_ci_high), "n": _clean(r.n), "pos": _clean(r.positives)}
+                        for (a, b), r in mt.iterrows()},
             "ids": sc.index.astype(int).tolist(),
             "base": np.round(ct["base"].to_numpy(), 4).tolist(),
             # pushes as integers in thousandths of a log-odds unit, one array per signal
@@ -160,6 +166,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path in ("/", "/index.html"):
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif u.path.startswith("/assets/"):
+            f = (ASSETS / u.path[len("/assets/"):]).resolve()
+            if ASSETS.resolve() not in f.parents or not f.is_file() or f.suffix not in TYPES:
+                self.send_error(404)
+                return
+            self._send(f.read_bytes(), TYPES[f.suffix])
         elif u.path == "/data":
             self._send(STORE.payload_json, "application/json")
         elif u.path == "/facts":

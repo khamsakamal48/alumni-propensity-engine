@@ -4,162 +4,443 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who Might Give Next</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232a78d6%22/%3E%3Cpath d=%22M3 11h2V7H3zm4 0h2V4H7zm4 0h2V8h-2z%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230D2B4E%22/%3E%3Cpath d=%22M4 12V8m4 4V4m4 8V6%22 stroke=%22white%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style>
+@font-face { font-family: "Schibsted Grotesk"; src: url(/assets/fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url(/assets/fonts/source-serif-4.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+
 :root {
   color-scheme: light;
-  --bg: #f6f6f4; --surface: #fcfcfb; --surface-2: #f0efec; --line: #e2e1dc;
-  --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984;
-  --accent: #2a78d6; --up: #2a78d6; --down: #e34948; --mid: #f0efec;
-  --chip: #eceae5; --warn-bg: #fff4dc; --warn-ink: #6b4b00;
-  --tier-a: #1c5cab; --tier-b: #3987e5; --tier-c: #86b6ef; --tier-u: #c9c8c2;
-  --tier-a-ink: #fff; --tier-b-ink: #fff; --tier-c-ink: #0b0b0b; --tier-u-ink: #0b0b0b;
-  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  --band: #0D2B4E; --band-ink: #FFFFFF; --band-ink-2: #B9CBE0; --band-line: rgba(255,255,255,.14); --band-raise: rgba(255,255,255,.08);
+  --ground: #EEF2F7; --sheet: #FFFFFF; --raise: #F3F6FA; --raise-2: #E7EDF5;
+  --ink: #13233A; --ink-2: #44546B; --muted: #66758B;
+  --line: rgba(13,43,78,.12); --line-strong: rgba(13,43,78,.24);
+  --accent: #1565C0; --accent-ink: #FFFFFF; --accent-soft: #E3EDF9;
+  --up: #1565C0; --down: #D9622B; --neutral-bar: #8FA3BC;
+  --seq-hi: #0D2B4E;
+  --tier-a: #0D2B4E; --tier-a-ink: #FFFFFF; --tier-b: #2B6CB0; --tier-b-ink: #FFFFFF;
+  --tier-c: #A9C3DE; --tier-c-ink: #13233A; --tier-u-ink: #66758B;
+  --notice: #FFF6E6; --notice-ink: #6B4A12; --notice-line: rgba(160,110,20,.25);
+  --shadow-float: 0 12px 40px rgba(13,43,78,.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #2f2f2c;
-    --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e86;
-    --accent: #3987e5; --up: #3987e5; --down: #e66767; --mid: #383835;
-    --chip: #2a2a28; --warn-bg: #3a2f12; --warn-ink: #f3d38a;
-    --tier-a: #86b6ef; --tier-b: #3987e5; --tier-c: #1c5cab; --tier-u: #4a4a46;
-    --tier-a-ink: #0b0b0b; --tier-b-ink: #0b0b0b; --tier-c-ink: #fff; --tier-u-ink: #f0efec;
-    --shadow: none;
+    --band: #0D2B4E; --band-ink: #FFFFFF; --band-ink-2: #A9BEDA; --band-line: rgba(255,255,255,.12); --band-raise: rgba(255,255,255,.07);
+    --ground: #08111D; --sheet: #0F1A2B; --raise: #15233A; --raise-2: #1C2D47;
+    --ink: #E8EDF5; --ink-2: #AAB6C8; --muted: #8796AD;
+    --line: rgba(232,237,245,.09); --line-strong: rgba(232,237,245,.2);
+    --accent: #3D86E0; --accent-ink: #FFFFFF; --accent-soft: #16294A;
+    --up: #3D86E0; --down: #E07040; --neutral-bar: #4D6283;
+    --seq-hi: #6FA6EC;
+    --tier-a: #DCE8F7; --tier-a-ink: #0D2B4E; --tier-b: #6FA6EC; --tier-b-ink: #08111D;
+    --tier-c: #2E4C76; --tier-c-ink: #E8EDF5; --tier-u-ink: #8796AD;
+    --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2);
+    --shadow-float: 0 12px 40px rgba(0,0,0,.5);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #2f2f2c;
-  --text: #f0efec; --text-2: #c3c2b7; --muted: #8f8e86;
-  --accent: #3987e5; --up: #3987e5; --down: #e66767; --mid: #383835;
-  --chip: #2a2a28; --warn-bg: #3a2f12; --warn-ink: #f3d38a;
-  --tier-a: #86b6ef; --tier-b: #3987e5; --tier-c: #1c5cab; --tier-u: #4a4a46;
-  --tier-a-ink: #0b0b0b; --tier-b-ink: #0b0b0b; --tier-c-ink: #fff; --tier-u-ink: #f0efec;
-  --shadow: none;
+  --band: #0D2B4E; --band-ink: #FFFFFF; --band-ink-2: #A9BEDA; --band-line: rgba(255,255,255,.12); --band-raise: rgba(255,255,255,.07);
+  --ground: #08111D; --sheet: #0F1A2B; --raise: #15233A; --raise-2: #1C2D47;
+  --ink: #E8EDF5; --ink-2: #AAB6C8; --muted: #8796AD;
+  --line: rgba(232,237,245,.09); --line-strong: rgba(232,237,245,.2);
+  --accent: #3D86E0; --accent-ink: #FFFFFF; --accent-soft: #16294A;
+  --up: #3D86E0; --down: #E07040; --neutral-bar: #4D6283;
+  --seq-hi: #6FA6EC;
+  --tier-a: #DCE8F7; --tier-a-ink: #0D2B4E; --tier-b: #6FA6EC; --tier-b-ink: #08111D;
+  --tier-c: #2E4C76; --tier-c-ink: #E8EDF5; --tier-u-ink: #8796AD;
+  --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2);
+  --shadow-float: 0 12px 40px rgba(0,0,0,.5);
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-button { font: inherit; color: inherit; cursor: pointer; }
-.banner { background: var(--warn-bg); color: var(--warn-ink); padding: 6px 16px; font-size: 12.5px; text-align: center; }
-header { padding: 20px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
-h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
-.sub { color: var(--text-2); font-size: 13px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; padding: 8px 24px 16px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
-.tile .big { font-size: 28px; font-weight: 650; letter-spacing: -.02em; }
-.tile .lbl { color: var(--text-2); font-size: 12.5px; }
-.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; padding: 0 24px 32px; align-items: start; }
-@media (max-width: 1250px) { .layout { grid-template-columns: 280px minmax(0, 1fr); } .detail-col { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .layout { grid-template-columns: 1fr; padding: 0 16px 24px; } .tiles, header { padding-left: 16px; padding-right: 16px; } }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
-.panel h2 { font-size: 14px; margin: 0; padding: 14px 16px 4px; }
-.panel .hint { color: var(--text-2); font-size: 12.5px; padding: 0 16px 10px; }
-.signals { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
-.sig-actions { display: flex; gap: 6px; padding: 0 16px 10px; flex-wrap: wrap; }
-.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 4px 10px; font-size: 12.5px; }
-.btn:hover { border-color: var(--muted); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.group { border-top: 1px solid var(--line); padding: 8px 16px 10px; }
-.group-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-.sig { display: grid; grid-template-columns: 18px 1fr 46px; gap: 8px; align-items: center; padding: 3px 0; font-size: 13px; }
-.sig input, .group-head input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
-.sig.off .w { color: var(--muted); text-decoration: line-through; }
-.imp { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-.imp i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-.badge { font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: var(--chip); color: var(--text-2); margin-left: 4px; white-space: nowrap; }
-.list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px 6px; flex-wrap: wrap; }
-.list-head h2 { padding: 0; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: transparent; padding: 4px 10px; font-size: 12.5px; }
-.seg button.on { background: var(--accent); color: #fff; }
-.change { margin: 0 16px 10px; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
-.row { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); cursor: pointer; }
-.row:hover { background: var(--surface-2); }
-.row.sel { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
-.rank { font-weight: 650; font-size: 16px; color: var(--text-2); text-align: right; }
-.mv { display: block; font-size: 11px; font-weight: 500; line-height: 1.25; }
-.mv.up { color: var(--up); } .mv.down { color: var(--down); } .mv.new { color: var(--up); }
-.nm { font-weight: 600; }
-.meta { color: var(--text-2); font-size: 12.5px; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.chip { background: var(--chip); border-radius: 6px; padding: 1px 7px; font-size: 12px; color: var(--text-2); }
-.chip b { font-weight: 600; }
-.chip .u { color: var(--up); } .chip .d { color: var(--down); }
-.score { text-align: right; min-width: 70px; }
-.score .pct { font-size: 18px; font-weight: 650; }
-.tier { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; color: #fff; margin-top: 3px; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--sans); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; }
+.cap-val, .pc, .rk, .big, .fact .v, .cell, .wf-v, .matrix td { font-variant-numeric: tabular-nums; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ---- shell ---- */
+.band { background: var(--band); color: var(--band-ink); }
+.band-in { max-width: 1504px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 24px; }
+.logo { width: 252px; height: 40px; background: var(--band-ink); -webkit-mask: url(/assets/iitb-logo.svg) left center / contain no-repeat; mask: url(/assets/iitb-logo.svg) left center / contain no-repeat; flex: none; }
+.band-title { padding-left: 24px; border-left: 1px solid var(--band-line); min-width: 0; }
+.band-title b { display: block; font: 500 20px/1.2 var(--serif); }
+.band-title span { color: var(--band-ink-2); font-size: 13px; }
+.band-tools { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.tool { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--band-line); background: transparent; color: var(--band-ink); font-size: 14px;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.tool:active { transform: scale(0.97); }
+.tool[aria-pressed="true"] { background: var(--band-ink); color: var(--band); border-color: var(--band-ink); }
+.tool .count { font-size: 12px; padding: 0 6px; border-radius: 4px; background: var(--notice); color: var(--notice-ink); }
+kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .tool:hover:not([aria-pressed="true"]) { background: var(--band-raise); } }
+
+.notice { max-width: 1504px; margin: 0 auto; padding: 12px 32px 0; display: flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.whatif { position: sticky; top: 0; z-index: 5; background: var(--notice); color: var(--notice-ink); border-bottom: 1px solid var(--notice-line); }
+.whatif[hidden] { display: none; }
+.whatif-in { max-width: 1504px; margin: 0 auto; padding: 10px 32px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.whatif-in p { margin: 0; flex: 1; }
+.link { border: 0; background: none; padding: 4px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; display: inline-flex; gap: 6px; align-items: center; }
+
+.paper { max-width: 1504px; margin: 0 auto; padding: 16px 32px 64px; }
+.exhibit { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 32px; margin-top: 16px; }
+/* the one authored moment: Exhibit 1 bars draw out from zero, whiskers settle after */
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes settle { from { opacity: 0; } }
+.ex-head { display: block; }
+.exn { color: var(--muted); font-weight: 400; }
+.ex-head h2 { margin: 0; font: 500 30px/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; max-width: 46ch; }
+.dek { margin: 8px 0 0; color: var(--ink-2); max-width: 70ch; }
+.ex-body { margin-top: 32px; }
+.source { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.source b { font-weight: 500; color: var(--ink-2); }
+
+/* ---- exhibit 1: proof ---- */
+.proof { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
+.cap-chart { position: relative; }
+.cap-row { display: grid; grid-template-columns: 240px minmax(0, 1fr) 132px; gap: 16px; align-items: center; min-height: 48px; }
+.cap-row + .cap-row { border-top: 1px solid var(--line); }
+.cap-row.gap-above { border-top: 1px solid var(--line-strong); margin-top: 12px; padding-top: 12px; }
+.cap-label { font-size: 14px; line-height: 1.3; }
+.cap-label small { display: block; color: var(--muted); font-size: 12.5px; }
+.track { position: relative; height: 20px; }
+.bar { position: absolute; left: 0; top: 2px; height: 16px; border-radius: 0 4px 4px 0; background: var(--neutral-bar); transform-origin: left center; animation: draw 720ms var(--ease) both; }
+.bar.lead { background: var(--accent); }
+.whisk { position: absolute; top: 9px; height: 2px; background: var(--ink); opacity: .55; animation: settle 240ms var(--ease) 640ms both; }
+.whisk::before, .whisk::after { content: ""; position: absolute; top: -4px; width: 2px; height: 10px; background: inherit; }
+.whisk::before { left: 0; } .whisk::after { right: 0; }
+.cap-val { font: 500 22px/1 var(--serif); }
+.cap-val small { display: block; font: 400 12.5px/1.4 var(--sans); color: var(--muted); margin-top: 4px; }
+.rand-line { position: absolute; top: 0; bottom: 28px; border-left: 1.5px dashed var(--ink-2); opacity: .7; pointer-events: none; }
+.rand-tag { position: absolute; top: -22px; transform: translateX(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.axis { display: grid; grid-template-columns: 240px minmax(0, 1fr) 132px; gap: 16px; margin-top: 8px; }
+.axis-in { position: relative; height: 18px; color: var(--muted); font-size: 12px; }
+.axis-in span { position: absolute; transform: translateX(-50%); }
+.how { border-left: 1px solid var(--line); padding-left: 32px; }
+.how h3 { margin: 0 0 12px; font: 500 17px/1.3 var(--serif); }
+.how ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.how li::before { content: counter(s); font: 500 14px/1.45 var(--serif); color: var(--ink); }
+.how li b { color: var(--ink); font-weight: 500; }
+
+/* ---- exhibit 2: pipeline ---- */
+.pipe { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: start; }
+.matrix-wrap { overflow-x: auto; overflow-y: hidden; }
+.matrix { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.matrix col.c { width: 17%; } .matrix col.t { width: 10%; }
+.matrix th { font-weight: 500; font-size: 13px; color: var(--ink-2); text-align: left; padding: 0 8px 4px; vertical-align: bottom; }
+.matrix th.col { text-align: right; }
+.matrix th.col small, .matrix th.row small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.matrix th.row { padding: 8px 12px 8px 0; vertical-align: middle; }
+.matrix th.row .tl { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; }
+.cell { width: 100%; height: 56px; border: 0; border-radius: 6px; text-align: right; padding: 0 12px; font: 500 18px/1 var(--serif); font-variant-numeric: tabular-nums;
+  transition: box-shadow 150ms var(--ease), transform 120ms var(--ease); }
+.cell:active { transform: scale(0.98); }
+.cell.on { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--accent); }
+@media (hover: hover) and (pointer: fine) { .cell:hover { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px var(--line-strong); } .cell.on:hover { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--accent); } }
+.matrix td.tot { text-align: right; padding: 0 12px; color: var(--ink-2); font: 400 15px/1 var(--serif); }
+.matrix tr.tot td { padding-top: 8px; text-align: right; color: var(--ink-2); font: 400 15px/1 var(--serif); padding-right: 12px; }
+.pipe-notes { display: grid; gap: 16px; font-size: 14px; color: var(--ink-2); }
+.pipe-notes p { margin: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+.pipe-notes b { color: var(--ink); font-weight: 600; }
+.key { width: 20px; height: 14px; border-radius: 3px; margin-top: 3px; }
+.key.focus { background: color-mix(in oklab, var(--seq-hi) 82%, var(--sheet)); }
+.key.ask { background: var(--notice); outline: 1.5px dashed var(--notice-ink); outline-offset: -2px; }
+.key.none { background: transparent; }
+.cell.ask { outline: 1.5px dashed var(--notice-ink); outline-offset: -5px; }
+.colophon { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+.colophon kbd { opacity: 1; color: var(--ink-2); border-color: var(--line-strong); }
+
+.tier { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 600 13px/1 var(--sans); flex: none; }
 .tier.A { background: var(--tier-a); color: var(--tier-a-ink); } .tier.B { background: var(--tier-b); color: var(--tier-b-ink); }
-.tier.C { background: var(--tier-c); color: var(--tier-c-ink); } .tier.U { background: var(--tier-u); color: var(--tier-u-ink); }
-.detail { position: sticky; top: 12px; }
-.detail-body { padding: 4px 16px 16px; }
-.nav { display: flex; gap: 6px; align-items: center; }
-.dname { font-size: 19px; font-weight: 650; margin: 2px 0; }
-.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
-.kv div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
-.kv small { display: block; color: var(--text-2); font-size: 11.5px; }
-.kv b { font-size: 14px; }
-svg text { fill: var(--text-2); font-size: 12px; }
-svg .val { fill: var(--text); font-weight: 600; }
-.tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 6px 8px; border-radius: 6px; max-width: 280px; opacity: 0; transition: opacity .08s; z-index: 10; }
-.section-t { font-weight: 600; font-size: 13px; margin: 14px 0 4px; }
-.note { color: var(--text-2); font-size: 12.5px; }
-.conn { font-size: 13px; padding: 3px 0; }
-.drivers { margin-top: 16px; }
-.empty { padding: 30px 16px; color: var(--text-2); text-align: center; }
-.theme-toggle { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: 12.5px; }
+.tier.C { background: var(--tier-c); color: var(--tier-c-ink); } .tier.U { background: transparent; color: var(--tier-u-ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+
+/* ---- exhibits 3 + 4 ---- */
+.pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.pair .exhibit { margin-top: 0; }
+.pair .ex-head h2 { font-size: 26px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-top: 24px; }
+.fl { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--raise); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: transparent; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: var(--ink-2);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px var(--line), 0 0 0 1px var(--line-strong); }
+select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); padding: 0 32px 0 12px; font-size: 14px; color: var(--ink); appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+.chipf { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); border: 0; font-size: 14px; }
+.chipf[hidden] { display: none; }
+.sigopen { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); padding: 0 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.sigopen:active { transform: scale(0.97); }
+.sigopen.off { background: var(--notice); color: var(--notice-ink); border-color: var(--notice-line); }
+@media (hover: hover) and (pointer: fine) { .sigopen:not(.off):hover { background: var(--raise); } }
+
+.list { margin-top: 24px; }
+.lr { display: grid; grid-template-columns: 64px minmax(0, 1.25fr) minmax(0, 1fr) 96px 72px; gap: 16px; padding: 14px 12px; border-bottom: 1px solid var(--line); align-items: start; }
+.lr.h { padding-top: 0; padding-bottom: 8px; border-bottom-color: var(--line-strong); font-size: 12.5px; color: var(--muted); font-weight: 500; align-items: end; }
+.lr .r { text-align: right; justify-self: end; }
+.list [data-i] { cursor: pointer; border-radius: 6px; transition: background-color 120ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .list [data-i]:hover { background: var(--raise); } }
+.list [data-i][aria-selected="true"] { background: var(--accent-soft); }
+.rk { font: 500 18px/1.2 var(--serif); }
+.place { color: var(--muted); font-size: 13px; }
+.mv { display: flex; align-items: center; gap: 2px; font: 500 12px/1.3 var(--sans); color: var(--ink-2); margin-top: 2px; white-space: nowrap; }
+.mv .i { width: 12px; height: 12px; stroke-width: 2.2; }
+.mv.up .i { color: var(--up); } .mv.down .i { color: var(--down); }
+.nm { font-weight: 500; }
+.meta { color: var(--ink-2); font-size: 13px; }
+.why { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.why span { display: flex; gap: 6px; align-items: baseline; }
+.why .i { width: 12px; height: 12px; stroke-width: 2.2; transform: translateY(1px); }
+.pc { font: 500 20px/1.2 var(--serif); white-space: nowrap; }
+.empty { padding: 40px 12px; text-align: center; color: var(--ink-2); }
+
+.detail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.whatif:not([hidden]) ~ .paper .detail { top: 64px; max-height: calc(100vh - 80px); }
+.d-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.stepper { display: flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12.5px; }
+.iconbtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); color: var(--ink-2);
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.iconbtn:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .iconbtn:hover { background: var(--raise); } }
+.d-name { margin: 8px 0 4px; font: 500 28px/1.2 var(--serif); letter-spacing: -0.01em; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 24px 0 0; border-top: 1px solid var(--line); }
+.fact { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); }
+.fact:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+.fact dt { color: var(--muted); font-size: 12.5px; }
+.fact dd { margin: 4px 0 0; }
+.fact .v { font: 500 26px/1.15 var(--serif); display: flex; align-items: center; gap: 10px; }
+.fact .s { color: var(--ink-2); font-size: 13px; margin-top: 4px; display: block; }
+.d-sec { margin-top: 32px; }
+.d-sec h3 { margin: 0 0 4px; font: 500 18px/1.3 var(--serif); }
+.d-sec > p { margin: 0 0 16px; color: var(--ink-2); font-size: 13.5px; }
+.wf { display: grid; grid-template-columns: minmax(0, 1fr) 176px 52px; column-gap: 12px; align-items: center; }
+.wf-head { color: var(--muted); font-size: 12px; padding-bottom: 6px; }
+.wf-head.c { display: flex; justify-content: space-between; }
+.wf-l { font-size: 13.5px; line-height: 1.35; padding: 6px 0; }
+.wf-l.other { color: var(--muted); }
+.wf-t { position: relative; height: 100%; min-height: 28px; }
+.wf-t::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
+.wf-b { position: absolute; top: 50%; height: 14px; margin-top: -7px; }
+.wf-b.up { left: 50%; background: var(--up); border-radius: 0 3px 3px 0; }
+.wf-b.down { right: 50%; background: var(--down); border-radius: 3px 0 0 3px; }
+.wf-b.other { opacity: .5; }
+.wf-b.clip::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--sheet); }
+.wf-b.up.clip::after { right: 6px; } .wf-b.down.clip::after { left: 6px; }
+.wf-v { font: 500 15px/1 var(--serif); text-align: right; }
+.wf-sum { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.wf-sum b { font: 500 18px/1 var(--serif); color: var(--ink); }
+.offnote { margin-top: 12px; font-size: 13px; color: var(--ink-2); padding: 10px 12px; border-radius: 8px; background: var(--notice); color: var(--notice-ink); }
+.conn { list-style: none; margin: 0; padding: 0; }
+.conn li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.conn li:last-child { border-bottom: 0; }
+.conn .ties { color: var(--ink-2); font-size: 13px; text-align: right; }
+.note { color: var(--ink-2); font-size: 13.5px; }
+
+/* ---- signals drawer ---- */
+.scrim { position: fixed; inset: 0; background: rgba(8,17,29,.36); opacity: 0; pointer-events: none; transition: opacity 240ms var(--ease); z-index: 20; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--sheet); z-index: 21; box-shadow: var(--shadow-float);
+  transform: translateX(104%); transition: transform 280ms var(--ease-drawer); display: flex; flex-direction: column; visibility: hidden; }
+.drawer.open { transform: none; visibility: visible; }
+.drawer.closing { visibility: visible; }
+.dr-head { padding: 24px 24px 16px; border-bottom: 1px solid var(--line); }
+.dr-head .d-top h2 { margin: 0; font: 500 24px/1.2 var(--serif); }
+.dr-head p { margin: 8px 0 16px; color: var(--ink-2); font-size: 14px; }
+.dr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14px; display: inline-flex; gap: 6px; align-items: center;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--raise); } }
+.dr-body { overflow: auto; padding: 8px 24px 32px; flex: 1; }
+.grp { padding: 16px 0 8px; border-bottom: 1px solid var(--line); }
+.grp-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.grp-h b { font-weight: 500; font-size: 14px; }
+.grp-h button { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 4px 0; }
+.sg { display: grid; grid-template-columns: 36px minmax(0, 1fr) 64px; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.sg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sg > span:first-child { position: relative; display: block; }
+.sw { display: block; width: 32px; height: 20px; border-radius: 10px; background: var(--raise-2); position: relative; transition: background-color 160ms var(--ease); box-shadow: inset 0 0 0 1px var(--line); }
+.sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform 160ms var(--ease); }
+.sg input:checked + .sw { background: var(--accent); }
+.sg input:checked + .sw::after { transform: translateX(12px); }
+.sg input:focus-visible + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sg .w { line-height: 1.35; }
+.sg.off .w { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.tag { display: inline-block; margin-left: 6px; font-size: 11.5px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; text-decoration: none; vertical-align: 1px; }
+.imp { height: 4px; border-radius: 2px; background: var(--raise-2); overflow: hidden; }
+.imp i { display: block; height: 100%; background: var(--ink-2); border-radius: 2px; }
+.lean { margin-top: 24px; }
+.lean h3 { margin: 0 0 4px; font: 500 17px/1.3 var(--serif); }
+.lean p { margin: 0 0 12px; color: var(--ink-2); font-size: 13px; }
+.lean-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; align-items: center; font-size: 13px; padding: 4px 0; }
+.lean-row .t { position: relative; height: 10px; }
+.lean-row .t i { position: absolute; top: 0; height: 10px; border-radius: 0 3px 3px 0; left: 0; background: var(--up); }
+.lean-row .t i.neg { background: var(--down); }
+
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--sheet); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; max-width: 300px; opacity: 0; transition: opacity 120ms var(--ease); z-index: 30; }
+.loading { padding: 96px 0; text-align: center; color: var(--ink-2); }
+.loading b { display: block; font: 500 24px/1.3 var(--serif); color: var(--ink); margin-bottom: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 1240px) {
+  .proof, .pipe { grid-template-columns: 1fr; gap: 32px; }
+  .how { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+  .pipe-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .pair { grid-template-columns: 1fr; }
+  .detail { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .band-in { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
+  .logo { width: 160px; height: 26px; }
+  .band-title { order: 3; flex-basis: 100%; border-left: 0; padding-left: 0; }
+  .tool .lbl, .tool kbd { display: none; }
+  .tool { padding: 0 10px; }
+  .notice, .whatif-in { padding-left: 16px; padding-right: 16px; }
+  .paper { padding: 8px 16px 48px; }
+  .exhibit { padding: 20px 16px; }
+  .ex-head h2, .pair .ex-head h2 { font-size: 22px; }
+  .cap-row, .axis { grid-template-columns: minmax(0, 1fr) 76px; row-gap: 6px; padding: 8px 0; }
+  .cap-label { grid-column: 1 / -1; }
+  .axis > :first-child { display: none; }
+  .cap-val { font-size: 18px; }
+  .rand-line { display: none; }
+  .track::after { content: ""; position: absolute; left: 10%; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--ink-2); opacity: .7; }
+  .axis::after { content: "Dashed line: random pick, 10%"; grid-column: 1 / -1; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+  .pipe-notes { grid-template-columns: 1fr; }
+  .matrix th.row { width: auto; } .matrix th.row small, .matrix th.col small { display: none; }
+  .cell { height: 44px; font-size: 14px; padding: 0 6px; }
+  .cell.ask { padding: 0 10px; outline-offset: -4px; }
+  .lr { grid-template-columns: 40px minmax(0, 1fr) 64px; gap: 10px; padding: 12px 6px; }
+  .lr .hide-s { display: none; }
+  .lr .pc, .lr .capc { grid-column: 3; grid-row: 1; }
+  .lr .capc { align-self: end; }
+  .matrix { min-width: 0; border-spacing: 3px; } .matrix col.t { width: 0; }
+  .matrix th, .matrix td.tot, .matrix tr.tot td:last-child { font-size: 12px; }
+  .matrix td.tot, .matrix tr.tot td:last-child, .matrix th.col:last-child { display: none; }
+  .matrix th.row .tl { font-size: 13px; gap: 6px; } .matrix th.row .tn { display: none; } .matrix col:first-child { width: 36px; }
+  .matrix col.c { width: auto; }
+  .pc { font-size: 17px; }
+  .wf { grid-template-columns: minmax(0, 1fr) 96px 44px; }
+  .facts { grid-template-columns: 1fr; }
+  .fact:nth-child(even) { padding-left: 0; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar, .whisk { animation: none; }
+  .drawer { transition: visibility 0s, opacity 160ms; transform: none; opacity: 0; }
+  .drawer.open { opacity: 1; }
+}
 </style>
 </head>
 <body>
-<div class="banner">Personal data of IIT Bombay alumni. It runs on this computer only, and nothing is saved. Do not share screenshots outside DRF.</div>
-<header>
-  <div>
-    <h1>Who might give next</h1>
-    <div class="sub" id="sub">Loading the latest model run…</div>
+<header class="band">
+  <div class="band-in">
+    <div class="logo" role="img" aria-label="IIT Bombay"></div>
+    <div class="band-title"><b>Who might give next</b><span id="runmeta">Development &amp; Relations Foundation · loading the latest model run</span></div>
+    <div class="band-tools">
+      <button class="tool" id="maskBtn" aria-pressed="false" title="Hide names (M)"><span id="maskIcon"></span><span class="lbl">Hide names</span><kbd>M</kbd></button>
+      <button class="tool" id="sigBtn" title="Switch signals off (S)"><span id="sigIcon"></span><span class="lbl">Signals</span><span class="count" id="offCount" hidden></span><kbd>S</kbd></button>
+      <button class="tool" id="themeBtn" title="Light or dark"><span id="themeIcon"></span><span class="sr">Switch light or dark</span></button>
+    </div>
   </div>
-  <button class="theme-toggle" id="theme">Dark / light</button>
 </header>
-<div class="tiles" id="tiles"></div>
-<div class="layout">
-  <aside class="panel signals">
-    <h2>Signals the model uses</h2>
-    <div class="hint">Untick a signal to see the list without it. Every alum's score is recomputed instantly. The bar shows how much each signal moves scores on average.</div>
-    <div class="sig-actions">
-      <button class="btn" id="allOn">All on</button>
-      <button class="btn" id="histOnly">History only</button>
-    </div>
-    <div id="sigList"></div>
-  </aside>
-  <main class="panel">
-    <div class="list-head">
-      <h2 id="listTitle">Top picks</h2>
-      <div class="seg" id="topN"></div>
-    </div>
-    <div class="change" id="change"></div>
-    <div id="rows"></div>
-  </main>
-  <section class="detail-col">
-    <div class="panel detail" id="detail"><div class="empty">Pick an alum to see why the model chose them.</div></div>
-  </section>
-</div>
-<div class="tip" id="tip"></div>
+<div class="notice"><span id="lockIcon"></span>Personal data of IIT Bombay alumni. It runs on this computer only and nothing is saved. Do not share screenshots outside DRF.</div>
+<div class="whatif" id="whatif" hidden><div class="whatif-in"><span id="wiIcon"></span><p id="wiText"></p><button class="link" id="wiReset"></button></div></div>
+
+<main class="paper" id="paper">
+  <div class="loading" id="loading"><b>Loading the latest model run</b>Reading about 65,000 scores. This takes a few seconds.</div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+  <div class="dr-head">
+    <div class="d-top"><h2 id="drTitle">Signals</h2><button class="iconbtn" id="drClose" aria-label="Close signals"></button></div>
+    <p>Switch a signal off to see the ranking without it. Every score is recomputed at once. This removes the signal's push; it is not a retrained model.</p>
+    <div class="dr-actions"><button class="btn" id="allOn">All on</button><button class="btn" id="histOnly">History only</button></div>
+  </div>
+  <div class="dr-body"><div id="sigList"></div><div class="lean" id="lean"></div></div>
+</aside>
+<div class="tip" id="tip" role="tooltip"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const pct = (p, d = 1) => (p * 100).toFixed(p < 0.01 ? 2 : d) + "%";
-const sig = z => 1 / (1 + Math.exp(-z));
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let D, N = 0, on = new Set(), rank0 = null, order = [], probs = null, topN = 10, selected = null;
-const facts = new Map();
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const fmt = n => Math.round(n).toLocaleString("en-IN");
+const pct = (p, d = 1) => (p * 100).toFixed(p > 0 && p < 0.01 ? 2 : d) + "%";
+const sig = z => 1 / (1 + Math.exp(-z));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// theme toggle: OS setting by default, button overrides
-$("#theme").onclick = () => {
-  const cur = document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+// lucide icons (ISC), drawn inline at one size and stroke
+const P = {
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/>',
+  sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 };
+const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+$("#sigIcon").outerHTML = ic("sliders"); $("#lockIcon").outerHTML = ic("lock"); $("#wiIcon").outerHTML = ic("info");
+$("#drClose").innerHTML = ic("x");
 
+// ---- state ----
+let D, N = 0, on = new Set(), rank0, rankNow, order = [], probs, base0, SCALE = 1.5;
+let topN = 25, selected = null, masked = store.get("mask") === "1";
+const F = { tier: "", cause: "", where: "", cell: null };
+const facts = new Map();
+const KIND = { trees: "gradient-boosted trees (LightGBM)", logit: "logistic regression" };
+const TIERS = {
+  A: ["Tier A", "Founder of a 50+ staff firm, salary above US$250k in US buying power, or senior at a 10,000+ firm with 20+ years out"],
+  B: ["Tier B", "Salary US$100k–250k in US buying power, or a senior title with 15+ years out"],
+  C: ["Tier C", "Has job data below the B thresholds"],
+  U: ["Not known", "No job or salary data yet: enrichment candidates"],
+};
+const BANDS = ["Top 1%", "Next 9%", "Next 15%", "Remaining 75%"];
+const BAND_SUB = ["ranks 1 to {a}", "to {b}", "to {c}", "the rest"];
+let cut = [];
+const bandOf = r => r <= cut[0] ? 0 : r <= cut[1] ? 1 : r <= cut[2] ? 2 : 3;
+const nameOf = i => masked ? "Name hidden" : D.name[i];
+const where = i => [D.city[i], D.country[i] && D.country[i] !== "India" ? D.country[i] : ""].filter(Boolean).join(", ") || (D.country[i] || "—");
+const metaOf = i => [D.degree[i] && D.batch[i] !== "<NA>" ? `${D.degree[i]} ${D.batch[i]}` : D.degree[i], D.dept[i], D.hostel[i]].filter(Boolean).map(esc).join(" · ");
+
+// ---- theme / mask ----
+function paintTheme() {
+  const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  $("#themeIcon").innerHTML = ic(dark ? "sun" : "moon");
+}
+{ const t = store.get("theme"); if (t) document.documentElement.dataset.theme = t; paintTheme(); }
+$("#themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = next; store.set("theme", next); paintTheme();
+};
+function paintMask() {
+  $("#maskBtn").setAttribute("aria-pressed", masked); $("#maskIcon").innerHTML = ic(masked ? "eyeOff" : "eye");
+  $("#maskBtn .lbl").textContent = masked ? "Names hidden" : "Hide names";
+}
+paintMask();
+function toggleMask() { masked = !masked; store.set("mask", masked ? "1" : "0"); paintMask(); if (D) { renderList(); renderDetail(); } }
+$("#maskBtn").onclick = toggleMask;
+
+// ---- scoring ----
 function compute() {
   const z = Float64Array.from(D.base);
   for (const s of on) { const p = D.pushes[s]; for (let i = 0; i < N; i++) z[i] += p[i] / 1000; }
@@ -169,220 +450,373 @@ function compute() {
   const r = new Int32Array(N); order.forEach((i, k) => r[i] = k + 1);
   return r;
 }
-let rankNow;
 
-function tiles() {
-  const m = D.metrics;
-  const get = k => m[k];
-  const H = get("Model H backtest (2024-26) | trees") ?? get("Model H backtest (2024-26) | logit");
-  const reu = get("Model H backtest by kind of first gift | reunion / batch legacy");
-  const oth = get("Model H backtest by kind of first gift | other cause");
-  const B = get("Model C check (2026-05-01 on) | Blend (H + C)");
-  const t = [
-    [pct(H, 0), "of alumni who first gave in 2024–26 were in the model's top 10%. Random picking finds 10%."],
-    reu != null ? [`${pct(reu, 0)} · ${pct(oth, 0)}`, "the same, split: reunion & batch-legacy first gifts · first gifts to other causes"] : null,
-    B != null ? [pct(B, 0), "of the 70 alumni who first gave since May 2026 were in the top 10% of this ranking"] : null,
-    [N.toLocaleString("en-IN"), "living non-donor alumni scored, each with the reasons behind the score"],
+// ---- exhibit 1: does it work ----
+function exhibitProof() {
+  const m = D.metrics, h = D.kinds.h, c = D.kinds.c;
+  const H = m[`Model H backtest (2024-26) | ${h}`];
+  const reu = m["Model H backtest by kind of first gift | reunion / batch legacy"];
+  const oth = m["Model H backtest by kind of first gift | other cause"];
+  const M1 = m["Major gift backtest | major_1l, logit"], M10 = m["Major gift backtest | major_10l, logit"];
+  const B = m["Model C check (2026-05-01 on) | Blend (H + C)"];
+  const rows = [
+    H && { lead: true, label: "All first gifts, 2024–26", sub: `${fmt(H.pos)} alumni`, ...H },
+    reu && { label: "Reunion and batch-legacy first gifts", sub: `${fmt(reu.pos)} alumni`, ...reu },
+    oth && { label: "First gifts to other causes", sub: `${fmt(oth.pos)} alumni`, ...oth },
+    M1 && { label: "Gave ₹1 lakh or more", sub: `${fmt(M1.pos)} alumni · separate major-gift score`, ...M1 },
+    M10 && { label: "Gave ₹10 lakh or more", sub: `${fmt(M10.pos)} alumni · separate major-gift score`, ...M10 },
+    B && { gap: true, label: "Live check: first gifts since May 2026", sub: `${fmt(B.pos)} alumni · this ranking`, ...B },
   ].filter(Boolean);
-  $("#tiles").innerHTML = t.map(([b, l]) => `<div class="tile"><div class="big">${b}</div><div class="lbl">${l}</div></div>`).join("");
+  const tip = r => `${r.label}: ${fmt(r.pos)} alumni gave; about ${fmt(r.pos * r.cap)} of them were in the top 10%` + (r.lo != null ? `. 95% range ${pct(r.lo, 0)} to ${pct(r.hi, 0)}.` : ".");
+  const chart = rows.map((r, k) => `
+    <div class="cap-row${r.gap ? " gap-above" : ""}" data-tip="${esc(tip(r))}">
+      <div class="cap-label">${esc(r.label)}<small>${esc(r.sub)}</small></div>
+      <div class="track"><div class="bar${r.lead ? " lead" : ""}" style="width:${r.cap * 100}%;animation-delay:${k * 50}ms"></div>
+        ${r.lo != null ? `<div class="whisk" style="left:${r.lo * 100}%;width:${(r.hi - r.lo) * 100}%"></div>` : ""}</div>
+      <div class="cap-val num">${pct(r.cap, 0)}<small>${(r.cap / 0.1).toFixed(1)}× random</small></div>
+    </div>`).join("");
+  const head = H ? `${Math.round(H.cap * 100) >= 50 ? "Half" : pct(H.cap, 0)} of the alumni who made a first gift in 2024–26 were already in the model's top 10%` : "How well the model found new donors";
+  return `<section class="exhibit" aria-labelledby="e1">
+    <div class="ex-head"><div>
+      <h2 id="e1"><span class="exn">Exhibit 1 · </span>${head}</h2>
+      <p class="dek">The model learned only from gifts up to 2023, then ranked every non-donor. Each bar is the share of a group of real first-time donors it had placed in its top 10%. Picking at random finds 10%.</p></div></div>
+    <div class="ex-body proof">
+      <div>
+        <div class="cap-chart" id="capChart">${chart}
+          <div class="rand-line" id="randLine"><span class="rand-tag">Random pick: 10%</span></div></div>
+        <div class="axis"><div></div><div class="axis-in">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("")}</div><div></div></div>
+      </div>
+      <aside class="how">
+        <h3>How a score is built</h3>
+        <ol>
+          <li><span><b>History model</b>, ${KIND[h] || h}: batch, hostel, department, reunion timing, membership and past DRF contact, as they stood before each gift.</span></li>
+          <li><span><b>Current model</b>, ${KIND[c] || c}: what we know today, such as email clicks, the alumni portal, job and events.</span></li>
+          <li><span><b>The ranking</b> averages the two equally. Each score splits exactly into named reasons, shown for any alum in Exhibit 4.</span></li>
+        </ol>
+      </aside>
+    </div>
+    <div class="source"><b>Source:</b> backtest on ${H ? fmt(H.n) : "—"} non-donor alumni, first gifts Jan 2024 to ${esc(D.as_of)}. Whiskers show the 95% range. Model ${esc(D.version)}, run ${esc(D.computed_at)} UTC.</div>
+  </section>`;
+}
+function placeRandLine() {
+  const t = document.querySelector("#capChart .track"), ch = $("#capChart"), line = $("#randLine");
+  if (!t || !line) return;
+  const a = t.getBoundingClientRect(), b = ch.getBoundingClientRect();
+  line.style.left = (a.left - b.left + a.width * 0.1) + "px"; line.style.top = "0px"; line.style.bottom = "0px";
 }
 
+// ---- exhibit 2: pipeline ----
+function exhibitPipeline() {
+  return `<section class="exhibit" aria-labelledby="e2">
+    <div class="ex-head"><div>
+      <h2 id="e2"></h2>
+      <p class="dek">Every non-donor, by chance of a first gift (columns) and capacity to give (rows). Capacity comes from written rules on job and salary data, not from the model. Click a cell to list those alumni in Exhibit 3.</p></div></div>
+    <div class="ex-body pipe"><div class="matrix-wrap"><table class="matrix" id="matrix"></table></div><div class="pipe-notes" id="pipeNotes"></div></div>
+    <div class="source"><b>Source:</b> capacity tiers from Live Alumni salary estimates and job titles, with salaries adjusted for purchasing power (World Bank 2025). Columns follow the ranking as it stands, so they move when signals are switched off.</div>
+  </section>`;
+}
+function renderPipeline() {
+  const cnt = { A: [0, 0, 0, 0], B: [0, 0, 0, 0], C: [0, 0, 0, 0], U: [0, 0, 0, 0] };
+  for (let i = 0; i < N; i++) { const t = cnt[D.tier[i]] ? D.tier[i] : "U"; cnt[t][bandOf(rankNow[i])]++; }
+  const max = Math.max(...Object.values(cnt).flat());
+  const colTot = [0, 1, 2, 3].map(b => Object.values(cnt).reduce((a, r) => a + r[b], 0));
+  // emphasis follows the finding: top 10% x Tier A/B in navy (darker = more), top 10% x unknown as the
+  // enrichment ask, everything else a quiet neutral step by count
+  const kind = (t, b) => b <= 1 && (t === "A" || t === "B") ? "focus" : b <= 1 && t === "U" ? "ask" : "";
+  const shade = (n, t, b) => { const k = Math.log(n + 1) / Math.log(max + 1), c = kind(t, b);
+    return c === "focus" ? [`color-mix(in oklab, var(--seq-hi) ${Math.round(62 + k * 30)}%, var(--sheet))`, "var(--sheet)"]
+         : c === "ask" ? ["var(--notice)", "var(--notice-ink)"]
+         : [`color-mix(in oklab, var(--neutral-bar) ${Math.round(8 + k * 22)}%, var(--sheet))`, "var(--ink)"]; };
+  const sub = BAND_SUB.map(s => s.replace("{a}", fmt(cut[0])).replace("{b}", fmt(cut[1])).replace("{c}", fmt(cut[2])));
+  $("#matrix").innerHTML = `<colgroup><col><col class="c"><col class="c"><col class="c"><col class="c"><col class="t"></colgroup><thead><tr><th></th>${BANDS.map((b, k) => `<th class="col">${b}<small>${sub[k]}</small></th>`).join("")}<th class="col">All</th></tr></thead>
+    <tbody>${Object.entries(cnt).map(([t, r]) => `<tr><th class="row" scope="row"><span class="tl"><span class="tier ${t}">${t}</span><span class="tn">${TIERS[t][0]}</span></span><small>${esc(TIERS[t][1])}</small></th>
+      ${r.map((n, b) => { const [bg, fg] = shade(n, t, b); const isOn = F.cell && F.cell.tier === t && F.cell.band === b;
+        return `<td><button class="cell num ${kind(t, b)}${isOn ? " on" : ""}" data-t="${t}" data-b="${b}" style="background:${bg};color:${fg}" aria-pressed="${isOn}" data-tip="${esc(`${fmt(n)} alumni: ${TIERS[t][0]}, ${BANDS[b].toLowerCase()} of the ranking. Click to list them.`)}">${fmt(n)}</button></td>`; }).join("")}
+      <td class="tot num">${fmt(r.reduce((a, b) => a + b, 0))}</td></tr>`).join("")}
+      <tr class="tot"><td></td>${colTot.map(n => `<td class="num">${fmt(n)}</td>`).join("")}<td class="num">${fmt(N)}</td></tr></tbody>`;
+  const top10 = colTot[0] + colTot[1], a10 = cnt.A[0] + cnt.A[1], b10 = cnt.B[0] + cnt.B[1], u10 = cnt.U[0] + cnt.U[1];
+  const uAll = cnt.U.reduce((a, b) => a + b, 0);
+  $("#e2").innerHTML = `<span class="exn">Exhibit 2 · </span>Of the ${fmt(top10)} alumni most likely to give, ${fmt(a10 + b10)} have Tier&nbsp;A or&nbsp;B capacity`;
+  $("#pipeNotes").innerHTML = `
+    <p><span class="key focus"></span><span><b>${fmt(a10 + b10)} to approach first.</b> The top 10% with Tier A or B capacity. ${fmt(cnt.A[0] + cnt.B[0])} of them are in the top 1%.</span></p>
+    <p><span class="key ask"></span><span><b>${fmt(u10)} to size first.</b> The top 10% with no job or salary data. Enrichment would place them in a tier. Across everyone, ${fmt(uAll)} (${pct(uAll / N, 0)}) are not known.</span></p>
+    <p><span class="key none"></span><span><b>${fmt(a10)} Tier A</b> alumni are in the top 10%, ${pct(a10 / Math.max(1, cnt.A.reduce((a, b) => a + b, 0)), 0)} of all Tier A non-donors.</span></p>`;
+}
+
+// ---- exhibits 3 + 4 ----
+function exhibitPair() {
+  const causes = [...new Set(D.cause.filter(Boolean))].sort();
+  return `<div class="pair">
+    <section class="exhibit" aria-labelledby="e3" id="ex3">
+      <div class="ex-head"><div><h2 id="e3"></h2>
+        <p class="dek" id="e3dek"></p></div></div>
+      <div class="filters">
+        <div class="fl">Show<div class="seg" id="topN">${[10, 25, 50, 100].map(n => `<button data-n="${n}" aria-pressed="${n === topN}">Top ${n}</button>`).join("")}</div></div>
+        <div class="fl">Capacity<div class="seg" id="tierF">${["", "A", "B", "C", "U"].map(t => `<button data-t="${t}" aria-pressed="${t === F.tier}">${t || "Any"}</button>`).join("")}</div></div>
+        <label class="fl">Likely cause<select id="causeF"><option value="">Any cause</option>${causes.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+        <div class="fl">Lives<div class="seg" id="whereF">${[["", "Anywhere"], ["in", "In India"], ["out", "Abroad"]].map(([v, l]) => `<button data-w="${v}" aria-pressed="${v === F.where}">${l}</button>`).join("")}</div></div>
+        <div class="fl">Signals<button class="sigopen" id="sigOpen2" aria-haspopup="dialog"></button></div>
+        <button class="chipf" id="cellChip" hidden></button>
+      </div>
+      <div class="list" role="listbox" aria-label="Ranked alumni"><div class="lr h" aria-hidden="true"><span>Rank</span><span>Alum</span><span class="hide-s">Strongest reasons</span><span class="r">Chance in 3 years</span><span class="r hide-s">Capacity</span></div>
+        <div id="rows"></div></div>
+      <div class="source" id="src3"></div>
+    </section>
+    <section class="exhibit detail" aria-labelledby="e4" id="detail"></section>
+  </div>`;
+}
+
+function filtered() {
+  const out = [];
+  for (const i of order) {
+    if (F.tier && D.tier[i] !== F.tier) continue;
+    if (F.cause && D.cause[i] !== F.cause) continue;
+    if (F.where === "in" && D.country[i] !== "India") continue;
+    if (F.where === "out" && (!D.country[i] || D.country[i] === "India")) continue;
+    if (F.cell && (D.tier[i] !== F.cell.tier || bandOf(rankNow[i]) !== F.cell.band)) continue;
+    out.push(i); if (out.length >= topN) break;
+  }
+  return out;
+}
+
+async function loadFacts(idx) {
+  const need = idx.map(i => D.ids[i]).filter(id => !facts.has(id));
+  for (let k = 0; k < need.length; k += 100) {
+    const r = await fetch("/facts?ids=" + need.slice(k, k + 100).join(","));
+    for (const [id, v] of Object.entries(await r.json())) facts.set(+id, v);
+  }
+}
+function topPushes(i, n) {
+  return [...on].map(s => [s, D.pushes[s][i]]).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n);
+}
+const factText = (i, s) => facts.get(D.ids[i])?.facts?.[s] || D.signals.find(x => x.key === s)?.words || s;
+
+let shown = [];
+async function renderList() {
+  shown = filtered();
+  await loadFacts(shown.concat(selected != null ? [selected] : []));
+  const allOn = on.size === D.signals.length;
+  const nA = shown.filter(i => D.tier[i] === "A" || D.tier[i] === "B").length, abroad = shown.filter(i => D.country[i] && D.country[i] !== "India").length;
+  const filt = F.tier || F.cause || F.where || F.cell;
+  const offN = D.signals.length - on.size;
+  $("#src3").innerHTML = `<b>Source:</b> ranking from model ${esc(D.version)}, the history and current models averaged, data to ${esc(D.as_of)}. `
+    + (offN ? `${offN} signal${offN > 1 ? "s" : ""} switched off. ` : "All signals on. ")
+    + (filt ? "Filtered: " + [F.cell && `${TIERS[F.cell.tier][0]} in the ${BANDS[F.cell.band].toLowerCase()}`, F.tier && `Tier ${F.tier}`, F.cause, F.where === "in" ? "in India" : F.where === "out" ? "abroad" : ""].filter(Boolean).join(", ") + "." : "No filters.");
+  $("#e3").innerHTML = '<span class="exn">Exhibit 3 · </span>' + esc(shown.length ? `The top ${shown.length}${filt ? " that match" : ""}: ${[nA && `${nA} with Tier A or B capacity`, `${abroad} living abroad`].filter(Boolean).join(", ")}` : "No alumni match these filters");
+  $("#e3dek").textContent = "Ranked by chance of a first gift in the next three years. Click a row, or use the arrow keys, to see why."
+    + (allOn ? "" : " Ranks reflect the signals switched off.");
+  const ch = $("#cellChip");
+  if (F.cell) { ch.hidden = false; ch.innerHTML = `${TIERS[F.cell.tier][0]} · ${BANDS[F.cell.band]} ${ic("x")}`; ch.setAttribute("aria-label", "Clear the pipeline cell filter"); }
+  else ch.hidden = true;
+  if (!shown.length) { $("#rows").innerHTML = `<div class="empty">No alumni in the ranking match these filters. <button class="link" id="clearF">Clear the filters</button></div>`; renderDetail(); return; }
+  if (selected == null || !shown.includes(selected)) selected = shown[0];
+  $("#rows").innerHTML = shown.map(i => {
+    const r = rankNow[i], d = rank0[i] - r;
+    const mv = allOn ? "" : rank0[i] > Math.max(topN, r + 50) ? `<span class="mv up">${ic("up")}was ${fmt(rank0[i])}</span>`
+      : d > 0 ? `<span class="mv up">${ic("up")}${d}</span>` : d < 0 ? `<span class="mv down">${ic("down")}${-d}</span>` : `<span class="mv">no change</span>`;
+    const why = topPushes(i, 2).map(([s, v]) => `<span>${ic(v > 0 ? "up" : "down", v > 0 ? "u" : "d")}<span>${esc(factText(i, s))}</span></span>`).join("");
+    return `<div class="lr" data-i="${i}" role="option" tabindex="0" aria-selected="${i === selected}">
+      <div class="rk num">${fmt(r)}${mv}</div>
+      <div><div class="nm">${esc(nameOf(i))}</div><div class="meta">${metaOf(i)}</div><div class="place">${esc(where(i))}</div></div>
+      <div class="hide-s"><div class="why">${why}</div></div>
+      <div class="r pc num">${pct(probs[i])}</div>
+      <div class="r capc"><span class="tier ${D.tier[i]}" title="${esc(TIERS[D.tier[i]]?.[1] || "")}">${D.tier[i]}</span></div></div>`;
+  }).join("");
+  document.querySelectorAll(".why .u").forEach(e => e.style.color = "var(--up)");
+  document.querySelectorAll(".why .d").forEach(e => e.style.color = "var(--down)");
+  renderDetail();
+}
+
+function renderDetail() {
+  const el = $("#detail");
+  if (!shown.length || selected == null) { el.innerHTML = `<div class="ex-head"><div><h2 id="e4"><span class="exn">Exhibit 4 · </span>Why this alum</h2><p class="dek">Pick an alum in Exhibit 3.</p></div></div>`; return; }
+  const i = selected, x = facts.get(D.ids[i]) || {}, k = shown.indexOf(i);
+  const p0 = sig(D.base[i]), p1 = probs[i];
+  const steps = [...on].map(s => [s, D.pushes[s][i] / 1000]).filter(([, v]) => Math.abs(v) > 1e-3).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const K = 10, rows = steps.slice(0, K).map(([s, v]) => ({ label: factText(i, s), v }));
+  if (steps.length > K) rows.push({ label: `${steps.length - K} smaller signals together`, v: steps.slice(K).reduce((a, [, v]) => a + v, 0), other: true });
+  const mult = v => v >= 0 ? `×${Math.exp(v).toFixed(1)}` : `÷${Math.exp(-v).toFixed(1)}`;
+  const wf = rows.map(r => {
+    const w = Math.min(1, Math.abs(r.v) / SCALE) * 50, up = r.v > 0, clip = Math.abs(r.v) > SCALE;
+    const t = `${r.label}: makes a first gift about ${Math.exp(Math.abs(r.v)).toFixed(1)} times ${up ? "more" : "less"} likely than for the average non-donor`;
+    return `<div class="wf-l${r.other ? " other" : ""}" data-tip="${esc(t)}">${esc(r.label)}</div>
+      <div class="wf-t" data-tip="${esc(t)}"><div class="wf-b ${up ? "up" : "down"}${r.other ? " other" : ""}${clip ? " clip" : ""}" style="width:${w}%"></div></div>
+      <div class="wf-v num">${mult(r.v)}</div>`;
+  }).join("");
+  const off = D.signals.filter(s => !on.has(s.key));
+  const sal = x.salary_usd ? `US$${fmt(x.salary_usd / 1000)}k${x.salary_country && x.salary_country !== "United States" ? ` in ${esc(x.salary_country)}, about US$${fmt(x.salary_ppp_usd / 1000)}k in US buying power` : ""}` : "";
+  const tier = D.tier[i];
+  el.innerHTML = `
+    <div class="d-top"><span></span>
+      <div class="stepper"><span class="num">${k + 1} of ${shown.length}</span>
+        <button class="iconbtn" id="prev" aria-label="Previous alum" ${k <= 0 ? "disabled" : ""}>${ic("left")}</button>
+        <button class="iconbtn" id="next" aria-label="Next alum" ${k >= shown.length - 1 ? "disabled" : ""}>${ic("right")}</button></div></div>
+    <h2 class="d-name" id="e4"><span class="exn">Exhibit 4 · </span>${esc(nameOf(i))}</h2>
+    <div class="meta">${metaOf(i)} · ${esc(where(i))}${masked ? "" : ` · RE ${esc(D.lookup[i])}`}</div>
+    <dl class="facts">
+      <div class="fact"><dt>Chance of a first gift in 3 years</dt><dd><span class="v num">${pct(p1)}</span><span class="s">${(p1 / p0).toFixed(0)}× the average non-donor (${pct(p0)}) · rank ${fmt(rankNow[i])}</span></dd></div>
+      <div class="fact"><dt>Capacity</dt><dd><span class="v"><span class="tier ${tier}">${tier}</span>${TIERS[tier]?.[0] || tier}</span><span class="s">${esc(cap1(x.capacity_rule || ""))}${sal ? `. Salary ${sal}` : ""}</span></dd></div>
+      <div class="fact"><dt>Likely cause</dt><dd><span class="v" style="font-size:20px">${esc(D.cause[i] || "Not known")}</span><span class="s">${x.affinity_basis ? `${pct(x.affinity_share, 0)} of gifts by their ${esc(x.affinity_basis)} peers` : "Too few gifts by peers to tell"}</span></dd></div>
+      <div class="fact"><dt>Chance of giving ₹1 lakh or more</dt><dd><span class="v num">${x.p_major_1l != null ? pct(x.p_major_1l) : "—"}</span><span class="s">Separate major-gift score, outside reunion and batch-legacy campaigns</span></dd></div>
+    </dl>
+    <div class="d-sec">
+      <h3 style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">Why the model picked them<button class="link" id="sigOpen4" style="font:400 13px/1.4 var(--sans);color:var(--ink-2)">Switch signals on or off</button></h3>
+      <p>Each fact makes a first gift more likely (blue) or less likely (orange) than for the average non-donor. Bars share one scale for every alum, so they can be compared.</p>
+      <div class="wf-sum"><span>Average non-donor <b class="num">${pct(p0)}</b></span><span>This alum <b class="num">${pct(p1)}</b></span></div>
+      <div class="wf"><div class="wf-head">Fact</div><div class="wf-head c"><span>less likely</span><span>more likely</span></div><div class="wf-head" style="text-align:right">Effect</div>${wf}</div>
+      ${off.length ? `<div class="offnote">Switched off and not counted: ${off.map(s => esc(s.words)).join("; ")}.</div>` : ""}
+    </div>
+    <div class="d-sec">
+      <h3>Who could introduce them</h3>
+      ${x.connectors?.length ? `<p>Ranked by how many ties they share.</p><ul class="conn">${x.connectors.map(c => `<li><span>${esc(masked ? "Name hidden" : c.name)}</span><span class="ties">${esc(c.ties)}</span></li>`).join("")}</ul>`
+        : `<p class="note">Connectors were worked out for the model's own top 500 only.</p>`}
+    </div>
+    <div class="source"><b>Source:</b> each reason is that signal's SHAP contribution to the log-odds score from the history and current models, weighted equally, so the reasons add up exactly to the score. Connectors come from shared batch, hostel, department, city and employer in RE. Model ${esc(D.version)}.</div>`;
+  $("#prev")?.addEventListener("click", () => step(-1));
+  $("#next")?.addEventListener("click", () => step(1));
+}
+async function step(d) {
+  const k = shown.indexOf(selected), n = Math.max(0, Math.min(shown.length - 1, k + d));
+  if (n === k) return; selected = shown[n];
+  document.querySelectorAll("#rows [data-i]").forEach(tr => tr.setAttribute("aria-selected", +tr.dataset.i === selected));
+  await loadFacts([selected]); renderDetail();
+  document.querySelector(`#rows [data-i="${selected}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+// ---- signals drawer ----
 function signalPanel() {
   const groups = {};
   D.signals.forEach(s => (groups[s.group] ??= []).push(s));
   const max = Math.max(...D.signals.map(s => s.mean_abs));
   $("#sigList").innerHTML = Object.entries(groups).map(([g, list]) => `
-    <div class="group">
-      <label class="group-head"><input type="checkbox" data-group="${esc(g)}"> ${esc(g)}</label>
+    <div class="grp"><div class="grp-h"><b>${esc(g)}</b><button data-group="${esc(g)}"></button></div>
       ${list.sort((a, b) => b.mean_abs - a.mean_abs).map(s => `
-        <label class="sig" data-sig="${s.key}" title="${esc(s.source)}${s.dated ? "" : " · today's value, not dated"}">
-          <input type="checkbox" data-key="${s.key}">
-          <span class="w">${esc(s.words)}${s.dated ? "" : '<span class="badge">undated</span>'}</span>
-          <span class="imp"><i style="width:${(100 * s.mean_abs / max).toFixed(0)}%"></i></span>
+        <label class="sg" data-sig="${s.key}" title="${esc(s.source)}${s.dated ? "" : ". Today's value, not dated"}">
+          <span><input type="checkbox" data-key="${s.key}"><span class="sw"></span></span>
+          <span class="w">${esc(s.words)}${s.dated ? "" : '<span class="tag">undated</span>'}</span>
+          <span class="imp" title="Average influence on a score"><i style="width:${(100 * s.mean_abs / max).toFixed(0)}%"></i></span>
         </label>`).join("")}
     </div>`).join("");
-  $("#sigList").addEventListener("change", e => {
-    const k = e.target.dataset.key, g = e.target.dataset.group;
-    if (k) e.target.checked ? on.add(k) : on.delete(k);
-    if (g) D.signals.filter(s => s.group === g).forEach(s => e.target.checked ? on.add(s.key) : on.delete(s.key));
-    refresh();
+  $("#sigList").addEventListener("change", e => { const k = e.target.dataset.key; if (!k) return; e.target.checked ? on.add(k) : on.delete(k); refresh(); });
+  $("#sigList").addEventListener("click", e => {
+    const g = e.target.closest("button[data-group]")?.dataset.group; if (!g) return;
+    const ks = D.signals.filter(s => s.group === g).map(s => s.key), all = ks.every(k => on.has(k));
+    ks.forEach(k => all ? on.delete(k) : on.add(k)); refresh();
   });
 }
-function syncChecks() {
-  document.querySelectorAll("#sigList input[data-key]").forEach(i => {
-    i.checked = on.has(i.dataset.key); i.closest(".sig").classList.toggle("off", !i.checked);
+function syncSignals() {
+  document.querySelectorAll("#sigList input[data-key]").forEach(i => { i.checked = on.has(i.dataset.key); i.closest(".sg").classList.toggle("off", !i.checked); });
+  document.querySelectorAll("#sigList button[data-group]").forEach(b => {
+    const ks = D.signals.filter(s => s.group === b.dataset.group).map(s => s.key);
+    b.textContent = ks.every(k => on.has(k)) ? "Switch group off" : "Switch group on";
   });
-  document.querySelectorAll("#sigList input[data-group]").forEach(i => {
-    const ks = D.signals.filter(s => s.group === i.dataset.group).map(s => s.key);
-    const n = ks.filter(k => on.has(k)).length;
-    i.checked = n === ks.length; i.indeterminate = n > 0 && n < ks.length;
-  });
+  const offN = D.signals.length - on.size;
+  $("#offCount").hidden = !offN; $("#offCount").textContent = `${offN} off`;
+  const so = $("#sigOpen2");
+  if (so) { so.innerHTML = `${ic("sliders")}${offN ? `${on.size} of ${D.signals.length} on` : `All ${D.signals.length} on`}`; so.classList.toggle("off", !!offN); }
+  const wi = $("#whatif"); wi.hidden = !offN;
+  if (offN) {
+    const own = order.slice(0, 100), kept = own.filter(i => rank0[i] <= 100).length;
+    const names = D.signals.filter(s => !on.has(s.key)).map(s => s.words);
+    $("#wiText").innerHTML = `<b>${offN} signal${offN > 1 ? "s" : ""} switched off</b> (${esc(names.slice(0, 3).join("; "))}${names.length > 3 ? `; ${names.length - 3} more` : ""}). ${kept} of the model's own top 100 are still in the top 100.`;
+    $("#wiReset").innerHTML = `${ic("reset")}Switch all back on`;
+  }
+  // what the current top 100 lean on
+  const top = order.slice(0, 100), words = Object.fromEntries(D.signals.map(s => [s.key, s.words]));
+  const rows = [...on].map(s => [s, top.reduce((a, i) => a + D.pushes[s][i], 0) / top.length / 1000]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
+  const mx = Math.max(...rows.map(r => Math.abs(r[1])), 1e-6);
+  $("#lean").innerHTML = `<h3>What the current top 100 lean on</h3><p>Average push of each signal across the top 100. Switch one off to see who rises without it.</p>
+    ${rows.map(([s, v]) => `<div class="lean-row"><span>${esc(words[s])}</span><span class="t"><i class="${v < 0 ? "neg" : ""}" style="width:${(100 * Math.abs(v) / mx).toFixed(0)}%"></i></span></div>`).join("")}`;
 }
 $("#allOn").onclick = () => { on = new Set(D.signals.map(s => s.key)); refresh(); };
+$("#wiReset").onclick = () => { on = new Set(D.signals.map(s => s.key)); refresh(); };
 // "History only": the long-standing facts Model H uses (no email, portal profile, job or event data)
 $("#histOnly").onclick = () => {
-  const current = new Set(["Communication", "Career"]);
-  const cOnly = new Set(["chapter_member", "events_n", "reunion_events_n", "profile_completion"]);
+  const current = new Set(["Communication", "Career"]), cOnly = new Set(["chapter_member", "events_n", "reunion_events_n", "profile_completion"]);
   on = new Set(D.signals.filter(s => !current.has(s.group) && !cOnly.has(s.key)).map(s => s.key)); refresh();
 };
-
-$("#topN").innerHTML = [10, 25, 50, 100].map(n => `<button data-n="${n}" class="${n === topN ? "on" : ""}">Top ${n}</button>`).join("");
-$("#topN").onclick = e => { const n = +e.target.dataset.n; if (!n) return; topN = n;
-  document.querySelectorAll("#topN button").forEach(b => b.classList.toggle("on", +b.dataset.n === n)); refresh(); };
-
-async function loadFacts(idx) {
-  const need = idx.map(i => D.ids[i]).filter(id => !facts.has(id));
-  for (let k = 0; k < need.length; k += 100) {
-    const part = need.slice(k, k + 100);
-    const r = await fetch("/facts?ids=" + part.join(","));
-    const j = await r.json();
-    for (const [id, v] of Object.entries(j)) facts.set(+id, v);
-  }
+let lastFocus = null;
+function openDrawer() { lastFocus = document.activeElement; $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); $("#sigBtn").setAttribute("aria-expanded", "true"); $("#drClose").focus(); }
+function closeDrawer() {
+  const d = $("#drawer"); if (!d.classList.contains("open")) return;
+  d.classList.remove("open"); d.classList.add("closing"); $("#scrim").classList.remove("open"); $("#sigBtn").setAttribute("aria-expanded", "false");
+  setTimeout(() => d.classList.remove("closing"), 300); lastFocus?.focus?.();
 }
+$("#sigBtn").onclick = () => $("#drawer").classList.contains("open") ? closeDrawer() : openDrawer();
+$("#drClose").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
 
-function reasons(i, n = 3) {
-  const f = facts.get(D.ids[i])?.facts || {};
-  return [...on].map(s => [s, D.pushes[s][i]]).filter(([, v]) => v !== 0)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n)
-    .map(([s, v]) => `<span class="chip"><b class="${v > 0 ? "u" : "d"}">${v > 0 ? "▲" : "▼"}</b> ${esc(f[s] || s)}</span>`).join("");
+// ---- events ----
+function bindPaper() {
+  $("#paper").addEventListener("click", e => {
+    const c = e.target.closest(".cell");
+    if (c) {
+      const t = c.dataset.t, b = +c.dataset.b;
+      F.cell = F.cell && F.cell.tier === t && F.cell.band === b ? null : { tier: t, band: b };
+      renderPipeline(); renderList();
+      if (F.cell) $("#ex3").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (e.target.closest("#sigOpen2, #sigOpen4")) { openDrawer(); return; }
+    if (e.target.closest("#cellChip")) { F.cell = null; renderPipeline(); renderList(); return; }
+    if (e.target.closest("#clearF")) { Object.assign(F, { tier: "", cause: "", where: "", cell: null }); $("#causeF").value = ""; syncFilters(); renderPipeline(); renderList(); return; }
+    const tn = e.target.closest("#topN button"); if (tn) { topN = +tn.dataset.n; syncFilters(); renderList(); return; }
+    const tf = e.target.closest("#tierF button"); if (tf) { F.tier = tf.dataset.t; syncFilters(); renderList(); return; }
+    const wf = e.target.closest("#whereF button"); if (wf) { F.where = wf.dataset.w; syncFilters(); renderList(); return; }
+    const tr = e.target.closest("#rows [data-i]"); if (tr) { selected = +tr.dataset.i; document.querySelectorAll("#rows [data-i]").forEach(r => r.setAttribute("aria-selected", +r.dataset.i === selected)); loadFacts([selected]).then(renderDetail); }
+  });
+  $("#paper").addEventListener("change", e => { if (e.target.id === "causeF") { F.cause = e.target.value; renderList(); } });
+  $("#paper").addEventListener("keydown", e => { const tr = e.target.closest?.("#rows [data-i]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tr.click(); } });
 }
-
-async function refresh() {
-  syncChecks();
-  rankNow = compute();
-  const top = order.slice(0, topN);
-  await loadFacts(top.concat(selected != null ? [selected] : []));
-  const allOn = on.size === D.signals.length;
-  const kept = top.filter(i => rank0[i] <= topN).length;
-  $("#listTitle").textContent = `Top ${topN} picks among ${N.toLocaleString("en-IN")} non-donors`;
-  $("#change").innerHTML = allOn
-    ? `All ${D.signals.length} signals on. This is the model's own ranking.`
-    : `${D.signals.length - on.size} signal${D.signals.length - on.size > 1 ? "s" : ""} off. <b>${kept} of ${topN}</b> of the model's own top ${topN} are still here; ${topN - kept} new names came in.`;
-  $("#rows").innerHTML = top.map((i, k) => {
-    const mv = rank0[i] - (k + 1);
-    const mvt = allOn ? "" : rank0[i] > topN ? `<span class="mv new">new · was #${rank0[i].toLocaleString("en-IN")}</span>`
-      : mv > 0 ? `<span class="mv up">▲${mv}</span>` : mv < 0 ? `<span class="mv down">▼${-mv}</span>` : `<span class="mv">–</span>`;
-    const where = [D.city[i], D.country[i] !== "India" ? D.country[i] : ""].filter(Boolean).join(", ");
-    return `<div class="row ${i === selected ? "sel" : ""}" data-i="${i}">
-      <div class="rank">${k + 1}${mvt}</div>
-      <div><div class="nm">${esc(D.name[i])}</div>
-        <div class="meta">${esc(D.degree[i])} ${esc(D.batch[i])} · ${esc(D.dept[i])} · ${esc(D.hostel[i])}${where ? " · " + esc(where) : ""}</div>
-        <div class="chips">${reasons(i)}</div></div>
-      <div class="score"><div class="pct">${pct(probs[i])}</div><div class="meta">chance in 3 yrs</div><span class="tier ${D.tier[i]}">Capacity ${D.tier[i]}</span></div>
-    </div>`;
-  }).join("");
-  if (selected == null) selected = top[0];
-  detail(selected);
+function syncFilters() {
+  document.querySelectorAll("#topN button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === topN));
+  document.querySelectorAll("#tierF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === F.tier));
+  document.querySelectorAll("#whereF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === F.where));
 }
-$("#rows").onclick = e => { const r = e.target.closest(".row"); if (!r) return; selected = +r.dataset.i; refresh(); };
-
-// keyboard walk-through: left/right arrows step through the current top list
 document.addEventListener("keydown", e => {
-  if (!["ArrowRight", "ArrowLeft"].includes(e.key) || selected == null) return;
-  const top = order.slice(0, topN); let k = top.indexOf(selected);
-  k = e.key === "ArrowRight" ? Math.min(top.length - 1, k + 1) : Math.max(0, k - 1);
-  selected = top[k]; refresh();
+  if (e.target.matches?.("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape") return closeDrawer();
+  if (!D) return;
+  if (e.key === "m" || e.key === "M") return toggleMask();
+  if (e.key === "s" || e.key === "S") return $("#sigBtn").click();
+  if (e.key === "ArrowRight" || e.key === "ArrowDown" && e.target.closest?.("#rows")) { e.preventDefault(); step(1); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp" && e.target.closest?.("#rows")) { e.preventDefault(); step(-1); }
+});
+// tooltips: one element, delegated
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest?.("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 316) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
 });
 
-function waterfall(i) {
-  // Each signal as "how many times more (or less) likely" it makes a first gift, compared with the
-  // average alum. These multiply together, and unlike percentage points they do not depend on order.
-  const f = facts.get(D.ids[i])?.facts || {};
-  const steps = [...on].map(s => [s, D.pushes[s][i] / 1000]).filter(([, v]) => Math.abs(v) > 1e-3)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-  const K = 10, shown = steps.slice(0, K), rest = steps.slice(K).reduce((a, [, v]) => a + v, 0);
-  const rows = shown.map(([s, v]) => ({ label: f[s] || s, v }));
-  if (steps.length > K) rows.push({ label: `${steps.length - K} smaller signals together`, v: rest, other: true });
-  const p0 = sig(D.base[i]), p1 = probs[i];
-  const mult = v => v >= 0 ? `×${Math.exp(v).toFixed(Math.exp(v) < 10 ? 1 : 0)}` : `÷${Math.exp(-v).toFixed(Math.exp(-v) < 10 ? 1 : 0)}`;
-  const W = 560, L = 260, rowH = 27, H = rows.length * rowH + 30, mid = L + (W - L) / 2, half = (W - L) / 2 - 44;
-  const maxA = Math.max(...rows.map(r => Math.abs(r.v)), 0.1);
-  const g = rows.map((r, k) => {
-    const y = 26 + k * rowH, w = Math.max(2, half * Math.abs(r.v) / maxA), up = r.v > 0;
-    const lab = (up ? "▲ " : "▼ ") + r.label;
-    const t = `${r.label}: makes a first gift about ${Math.exp(Math.abs(r.v)).toFixed(1)} times ${up ? "more" : "less"} likely`;
-    return `<g class="hit" data-tip="${esc(t)}">
-      <rect x="0" y="${y - 3}" width="${W}" height="${rowH}" fill="transparent"></rect>
-      <text x="${L - 10}" y="${y + 13}" text-anchor="end">${esc(lab.length > 40 ? lab.slice(0, 39) + "…" : lab)}</text>
-      <rect x="${up ? mid : mid - w}" y="${y + 2}" width="${w}" height="${rowH - 11}" rx="4" fill="${up ? "var(--up)" : "var(--down)"}" ${r.other ? 'opacity=".55"' : ""}></rect>
-      <text class="val" x="${up ? mid + w + 6 : mid - w - 6}" y="${y + 13}" text-anchor="${up ? "start" : "end"}">${mult(r.v)}</text></g>`;
-  }).join("");
-  return `<div class="kv" style="grid-template-columns:1fr auto 1fr;align-items:center">
-      <div><small>Average non-donor</small><b>${pct(p0)}</b></div><div class="note">→</div>
-      <div><small>This alum</small><b>${pct(p1)}</b></div></div>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="How each signal changes this alum's chance of a first gift">
-      <text x="${mid - 8}" y="12" text-anchor="end">less likely</text><text x="${mid + 8}" y="12">more likely</text>
-      <line x1="${mid}" x2="${mid}" y1="18" y2="${H}" stroke="var(--line)"></line>${g}</svg>`;
-}
-
-function detail(i) {
-  const id = D.ids[i], x = facts.get(id) || {};
-  const k = order.indexOf(i) + 1;
-  const off = D.signals.filter(s => !on.has(s.key));
-  const sal = x.salary_usd ? `USD ${Math.round(x.salary_usd / 1000)}k${x.salary_country && x.salary_country !== "United States"
-    ? ` in ${esc(x.salary_country)} ≈ USD ${Math.round(x.salary_ppp_usd / 1000)}k in US purchasing power` : ""}` : "not known";
-  $("#detail").innerHTML = `
-    <div class="list-head"><h2>Why this alum</h2>
-      <div class="nav"><span class="note">← → to step through</span></div></div>
-    <div class="detail-body">
-      <div class="note">#${k.toLocaleString("en-IN")} of ${N.toLocaleString("en-IN")} · RE lookup ${esc(D.lookup[i])}</div>
-      <div class="dname">${esc(D.name[i])}</div>
-      <div class="meta">${esc(D.degree[i])} ${esc(D.batch[i])} · ${esc(D.dept[i])} · ${esc(D.hostel[i])} · ${esc(D.city[i])} ${esc(D.country[i])}</div>
-      <div class="kv">
-        <div><small>Chance of a first gift in 3 years</small><b>${pct(probs[i])}</b></div>
-        <div><small>Capacity</small><b>Tier ${D.tier[i]}</b><small>${esc(x.capacity_rule || "")}</small></div>
-        <div><small>Likely cause (from peers' gifts)</small><b>${esc(D.cause[i] || "—")}</b><small>${x.affinity_basis ? `${pct(x.affinity_share, 0)} of ${esc(x.affinity_basis)} gifts` : ""}</small></div>
-        <div><small>Estimated salary</small><b style="font-size:13px">${sal}</b></div>
-      </div>
-      <div class="section-t">Why the model picked them</div>
-      <div class="note">Each fact makes a first gift more likely (blue) or less likely (red) than for the average non-donor. "×2.0" means twice as likely. Hover a bar for the detail.</div>
-      ${waterfall(i)}
-      ${off.length ? `<div class="note">Switched off and not counted: ${off.map(s => esc(s.words)).join("; ")}.</div>` : ""}
-      <div class="section-t">Who could introduce them</div>
-      ${x.connectors?.length ? x.connectors.map(c => `<div class="conn">${esc(c.name)} <span class="note">· ${esc(c.ties)}</span></div>`).join("")
-        : `<div class="note">Connectors were computed for the model's original top 500 only.</div>`}
-      <div class="drivers">${drivers()}</div>
-    </div>`;
-  bindTips();
-}
-
-function drivers() {
-  // average push of each switched-on signal across the current top 100: what the list leans on
-  const top = order.slice(0, 100);
-  const rows = [...on].map(s => [s, top.reduce((a, i) => a + D.pushes[s][i], 0) / top.length / 1000])
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 10);
-  const words = Object.fromEntries(D.signals.map(s => [s.key, s.words]));
-  const max = Math.max(...rows.map(r => Math.abs(r[1])), 1e-6);
-  const W = 560, L = 250, rowH = 24, H = rows.length * rowH + 10, mid = L + (W - L) / 2, half = (W - L) / 2 - 10;
-  const g = rows.map(([s, v], k) => {
-    const w = Math.max(2, half * Math.abs(v) / max), y = k * rowH + 4;
-    return `<g class="hit" data-tip="${esc(words[s])}: average push ${v > 0 ? "+" : ""}${v.toFixed(2)} (log-odds) across the top 100">
-      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"></rect>
-      <text x="${L - 10}" y="${y + 15}" text-anchor="end">${esc(words[s].length > 38 ? words[s].slice(0, 37) + "…" : words[s])}</text>
-      <rect x="${v > 0 ? mid : mid - w}" y="${y + 5}" width="${w}" height="${rowH - 10}" rx="4" fill="${v > 0 ? "var(--up)" : "var(--down)"}"></rect></g>`;
-  }).join("");
-  return `<div class="section-t">What the current top 100 lean on</div>
-    <div class="note">The signals that lift this list most. Untick one to see who rises without it.</div>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average push of each signal across the top 100">
-      <line x1="${mid}" x2="${mid}" y1="0" y2="${H}" stroke="var(--line)"></line>${g}</svg>`;
-}
-
-function bindTips() {
-  const tip = $("#tip");
-  document.querySelectorAll(".hit").forEach(el => {
-    el.onmousemove = e => { tip.textContent = el.dataset.tip; tip.style.opacity = 1;
-      tip.style.left = Math.min(e.clientX + 12, innerWidth - 290) + "px"; tip.style.top = e.clientY + 12 + "px"; };
-    el.onmouseleave = () => tip.style.opacity = 0;
-  });
+async function refresh() {
+  rankNow = compute();
+  syncSignals(); renderPipeline(); await renderList();
 }
 
 (async () => {
-  D = await (await fetch("/data")).json();
+  try {
+    D = await (await fetch("/data")).json();
+  } catch (err) {
+    $("#loading").innerHTML = `<b>The model run could not be loaded</b>Check that the server is running: <code>~/.venvs/propensity/bin/python app/server.py</code>, then reload this page.`;
+    return;
+  }
   N = D.ids.length;
+  cut = [Math.ceil(N * 0.01), Math.ceil(N * 0.10), Math.ceil(N * 0.25)];
   on = new Set(D.signals.map(s => s.key));
-  $("#sub").textContent = `Model ${D.version} · data to ${D.as_of} · run ${D.computed_at} UTC · ${D.signals.length} signals`;
-  rank0 = compute();
-  tiles(); signalPanel(); refresh();
+  const asOf = new Date(D.as_of + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  $("#runmeta").textContent = `${fmt(N)} non-donor alumni · data to ${asOf} · model ${D.version}`;
+  rank0 = compute(); rankNow = rank0;
+  // one waterfall scale for every alum: each of the model's top 1,000 has a largest push; take the
+  // 95th percentile of those (rounded up to a quarter) so a rare outlier does not flatten everyone else
+  const big = order.slice(0, 1000).map(i => Math.max(...D.signals.map(s => Math.abs(D.pushes[s.key][i]) / 1000))).sort((a, b) => a - b);
+  SCALE = Math.max(0.5, Math.ceil(big[Math.floor(big.length * 0.95)] * 4) / 4);
+  $("#paper").innerHTML = exhibitProof() + exhibitPipeline() + exhibitPair()
+    + `<footer class="colophon"><span>Prepared by DRF Operations from the alumni propensity engine · model ${esc(D.version)}: history model ${esc(KIND[D.kinds.h] || D.kinds.h)}, current model ${esc(KIND[D.kinds.c] || D.kinds.c)}, averaged equally · run ${esc(D.computed_at)} UTC · Confidential: personal data of IIT Bombay alumni (DPDP Act 2023)</span>
+       <span><kbd>M</kbd> hide names · <kbd>S</kbd> signals · <kbd>←</kbd> <kbd>→</kbd> step through alumni</span></footer>`;
+  placeRandLine(); addEventListener("resize", placeRandLine);
+  bindPaper(); signalPanel(); refresh();
 })();
 </script>
 </body>

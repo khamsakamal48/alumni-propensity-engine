@@ -12,3 +12,7 @@ Donor-Research_*.md
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+# Design review screenshots show real alumni names
+.impeccable/review/
+.impeccable/*.local.json
