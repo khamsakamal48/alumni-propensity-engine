@@ -32,7 +32,12 @@ The pipeline:
     1. Any gift.
     2. ₹1L+ lifetime, outside reunion and batch-legacy campaigns. The threshold is still open (issue #5).
     - Reunion timing is a feature, not a label. First gifts spike 25–29 years after graduation.
-- **Alumni definition:** constituent code `Alumni`, not deceased. That gives 75,320 alumni, of whom 6,877 are donors (have any row in `gift_list`).
+- **Alumni definition:** constituent code `Alumni`, not deceased. That gives 75,320 alumni.
+- **Donor definition (Nov 4):** at least one `gift_list` row of type `Donation`, `PledgePayment`, `GiftInKind` or `Other`. RE pledge rows (`Pledge`, `MatchingGiftPledge`) are ignored because they are inaccurate. That gives 6,128 alumni donors (752 pledge-only alumni are not donors). A separate pledge dataset from Kamal is not needed for v1.
+- **Analytics storage (Nov 4):** derived values, features and scores live in a separate database `propensity_analytics` (schema `analytics`) on the 10.199.4.221 server, so they are not recomputed each run. Login `analytics_user` (`ANALYTICS_*` in `.env`) owns the schema and has no access to `re_data`. The CRM login stays read-only. Because they are separate databases, SQL cannot join across them: the notebook reads from `re_data`, joins in Python, and writes to `propensity_analytics`.
+- **Almabase load is accepted as is (Nov 4):** the rows and columns missing versus the CSV were dummy data.
+- **Live Alumni profiles with no RE match** may be used with whatever they contain (Nov 4).
+- **Notebooks may be committed to GitHub,** with outputs stripped.
 - **Enrichment** is a separate lightweight `alumni-enrichment` skill that outputs structured fields. `donor-research` runs only on the top N. Enrichment is prioritised by score uncertainty × value.
 - **Derived and imputed values** (for example, birth year from the median graduation age) live in a Postgres `analytics` schema with provenance columns (value, is_imputed, method, source, confidence, computed_at). They are never written to the CRM by default. Enrichment output goes to `analytics.enrichment`, and only human-approved fields are written back to the CRM.
 - **Leakage:** notes, opportunities, assigned fundraiser and marital status are excluded from training. Actions can be used only if dated before the first gift. Almabase gift totals are for reconciliation only.

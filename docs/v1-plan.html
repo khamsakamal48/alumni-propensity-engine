@@ -1,0 +1,472 @@
+<title>Propensity Engine v1 Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (~70ch) with wide breakout panels for diagrams and mock-ups. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#152033; --muted:#5a6578; --line:#dde2ea;
+  --accent:#1d4e89; --accent-soft:#e6eef8; --pos:#1f7a52; --neg:#b4472f; --warn:#9a6a00; --warn-soft:#fbf1d9;
+  --chip:#eef1f5;
+  --f-display:"Literata", Georgia, "Times New Roman", serif;
+  --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --surface:#161d28; --ink:#e4e9f1; --muted:#9aa5b6; --line:#2a3443;
+  --accent:#7fb0ea; --accent-soft:#1b2a3f; --pos:#5cc492; --neg:#ee8a71; --warn:#e2b348; --warn-soft:#2c2414; --chip:#1f2835; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#161d28; --ink:#e4e9f1; --muted:#9aa5b6; --line:#2a3443;
+  --accent:#7fb0ea; --accent-soft:#1b2a3f; --pos:#5cc492; --neg:#ee8a71; --warn:#e2b348; --warn-soft:#2c2414; --chip:#1f2835; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+.col{max-width:72ch}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,4.5vw,44px)}
+h2{font-size:clamp(23px,3vw,29px)}
+h3{font-size:18px;font-family:var(--f-body);font-weight:700}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:18px}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.meta{color:var(--muted);font-size:14px}
+.lede{font-size:18px;max-width:68ch}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+strong{font-weight:650}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+.num{font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font:600 11.5px/1 var(--f-body);letter-spacing:.04em;padding:5px 8px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.chip.core{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ex{background:var(--warn-soft);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.stat .k{font:650 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat .l{font-size:13.5px;color:var(--muted)}
+.stat .s{font:600 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.flags{display:flex;flex-direction:column;gap:12px}
+.flag{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:14px 16px}
+.flag .n{font:600 13px/1.5 var(--f-mono);color:var(--warn)}
+.flag div{min-width:0}
+.flag p+p{margin-top:6px}
+.flag .was{color:var(--muted);font-size:14.5px}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0;overflow-x:auto;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2>*{min-width:0}
+.cap{font-size:13.5px;color:var(--muted)}
+svg text{font-family:var(--f-body)}
+.timeline-svg{width:100%;min-width:640px;height:auto;display:block}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline}
+.score{font:650 34px/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.decide td:first-child{font-family:var(--f-mono);font-size:13px;color:var(--muted);white-space:nowrap}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:520px){th,td{padding:8px}}
+</style>
+
+<div class="wrap">
+
+<header class="col" style="display:flex;flex-direction:column;gap:14px">
+  <span class="eyebrow">IIT Bombay DRF · Alumni Propensity &amp; Affinity Engine</span>
+  <h1>Propensity Engine v1 Plan</h1>
+  <p class="meta">Draft for senior management · Nov 3, 2026 · Prepared by Kamal with Claude · Supersedes the data assumptions in the Oct 13 plan</p>
+  <p class="lede"><strong>We can build a working first model now from the four data sources already on our server, without waiting for new data.</strong> It will rank all 68,432 non-donor alumni on how likely they are to give, estimate how much they could give, and explain every score in plain words. Leadership feedback on the Oct 13 plan is still pending, so v1 is an internal prototype. Nothing is written to the CRM and no external lookups run until Legal completes the DPDP review.</p>
+</header>
+
+<section>
+  <span class="eyebrow">What we have</span>
+  <h2 class="col">Four sources, now linked into one record per alum</h2>
+  <div class="stats">
+    <div class="stat"><span class="s">Raiser's Edge</span><span class="k">75,312</span><span class="l">living alumni; 6,880 have given. Gifts from 1994 to Oct 2026. Events attended since 2022.</span></div>
+    <div class="stat"><span class="s">Almabase</span><span class="k">92%</span><span class="l">of alumni linked by ID (69,216). Portal profile, academic and career fields.</span></div>
+    <div class="stat"><span class="s">Netcore email</span><span class="k">56,936</span><span class="l">alumni reached in Oct 2025 – Oct 2026. 2.18M sends across 227 campaigns, matched by email.</span></div>
+    <div class="stat"><span class="s">Live Alumni</span><span class="k">35,999</span><span class="l">alumni (48%) with a current job, estimated salary, company size and industry.</span></div>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Source</th><th>What it adds</th><th>Time covered</th><th>Linked to RE by</th><th>Role in v1</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Raiser's Edge</strong></td><td>Gifts and their campaigns, class year, degree, department, hostel, address, Life Membership, events attended (6,663 alumni, 172 events), chapter, volunteering</td><td>Gifts 1994–2026; events May 2022 onwards</td><td>It is the master record</td><td><span class="chip core">Targets + core features</span></td></tr>
+        <tr><td><strong>Almabase</strong></td><td>Portal registration and activity, profile completeness, education and past jobs. 103,021 profiles, 577 columns.</td><td>Snapshot, 2026</td><td>RE lookup ID (stored as <code>103035.0</code>)</td><td><span class="chip core">Features</span></td></tr>
+        <tr><td><strong>Netcore</strong></td><td>Every DRF/IITBAA email: sent, opened, clicked, bounced, unsubscribed. Includes the Benevity matching-gift sends by employer.</td><td>Oct 3, 2025 – Oct 30, 2026 only</td><td>Email. 96.5% of addresses match exactly one alum; 1.5% are shared and set aside.</td><td><span class="chip warn">Current-state feature</span></td></tr>
+        <tr><td><strong>Live Alumni</strong></td><td>Current employer and title, estimated salary range, seniority flag, company size, type and industry (309 LinkedIn categories), city and country, job-change flags</td><td>Snapshot, Oct 2026. Current job only.</td><td>RE lookup ID for 35,210; email for 4,956 more. 18,853 profiles do not match any RE record.</td><td><span class="chip warn">Capacity + current-state feature</span></td></tr>
+        <tr><td><strong>Level Mapping v9</strong></td><td>Campaign → cause category</td><td>All campaigns</td><td>Campaign name</td><td><span class="chip">Affinity at L1 only</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">How it works</span>
+  <h2 class="col">The workflow, from raw data to a fundraiser's call list</h2>
+  <p class="col">Read left to right. Each box is one step in the notebook. Raw tables are never edited. Everything the engine derives lives in a separate <code>analytics</code> schema with its source and method recorded.</p>
+<pre class="mermaid">
+flowchart LR
+  subgraph IN["Inputs"]
+    direction TB
+    RE["Raiser's Edge<br/>gifts, academics, address,<br/>membership, events"]
+    AB["Almabase<br/>portal activity, profile"]
+    NC["Netcore<br/>email sends, opens, clicks"]
+    LA["Live Alumni<br/>current job, salary estimate,<br/>company, location"]
+    LM["Level Mapping v9<br/>campaign to cause"]
+  end
+  subgraph S1["1. Link"]
+    ID["One row per alum<br/>RE ID + Almabase ID<br/>+ email match"]
+  end
+  subgraph S2["2. Clean and derive"]
+    direction TB
+    LK["Leakage filter<br/>drops notes, opportunities,<br/>assigned fundraiser,<br/>gift amounts in emails"]
+    FE["Feature table<br/>life stage, geography,<br/>membership, engagement,<br/>career, capacity"]
+  end
+  subgraph S3["3. Score"]
+    direction TB
+    MH["Model H<br/>history only<br/>tested on 2024-26 donors"]
+    MC["Model C<br/>history + current data<br/>tested on May-Oct 2026 donors"]
+    CP["Capacity tier<br/>rules on salary,<br/>seniority, company"]
+    AF["Affinity<br/>cause of past gifts<br/>in batch and hostel"]
+  end
+  subgraph S4["4. Explain"]
+    SH["Top 5 reasons per alum<br/>SHAP drivers in plain words"]
+  end
+  subgraph OUT["5. Outputs"]
+    direction TB
+    L1["Ranked shortlist"]
+    L2["Alum card"]
+    L3["Leadership dashboard"]
+  end
+  FR(["Fundraisers ask"])
+  RE & AB & NC & LA --> ID
+  LM --> AF
+  ID --> LK --> FE
+  FE --> MH & MC & CP & AF
+  MH & MC --> SH
+  SH & CP & AF --> L1 & L2 & L3
+  L1 --> FR
+  FR -. "outcomes feed retraining" .-> MC
+</pre>
+</section>
+
+<section>
+  <span class="eyebrow">The main change from Oct 13</span>
+  <h2 class="col">Two clocks: what we can prove now, and what we can only prove later</h2>
+  <div class="col" style="display:flex;flex-direction:column;gap:12px">
+    <p>The Oct 13 plan said every feature would be tested the same way: train on data up to 2023, then check whether the model picks out the alumni who first gave in 2024–26. That test is still the most persuasive number for a CEO or CFO. But three of our four richest sources only describe <em>today</em>. Netcore starts in Oct 2025. Live Alumni and Almabase are 2026 snapshots. We cannot know what someone's job or inbox looked like in 2023, so those features cannot enter that test.</p>
+    <p><strong>So v1 is two models, reported side by side.</strong></p>
+    <ul>
+      <li><strong>Model H (history)</strong> uses only facts that were true before 2024: class year, degree, hostel, gift history, events, Life Membership. It is backtested on 1,144 alumni who first gave in 2024–26.</li>
+      <li><strong>Model C (current)</strong> adds job, salary, location and email clicks. It is checked on the 98 alumni who first gave between May and Oct 2026, using email activity from before May. That is enough to show direction, not to prove it. It firms up as each month of new gifts arrives.</li>
+    </ul>
+    <p>Fundraisers get Model C's ranking. Leadership sees Model H's proof plus the gain Model C adds.</p>
+  </div>
+  <div class="panel scroll">
+    <svg class="timeline-svg" id="clock" viewBox="0 0 900 300" role="img" aria-label="Timeline showing which data covers which years, against the training and test windows"></svg>
+  </div>
+  <p class="cap">Bars show the period each source covers. Gifts go back to 1994, so that bar is cut at 2018.</p>
+</section>
+
+<section>
+  <span class="eyebrow">What changed, and what I'm flagging</span>
+  <h2 class="col">Contradictions between the Oct 13 plan, our discussions and the data</h2>
+  <div class="flags">
+    <div class="flag"><span class="n">01</span><div><p><strong>Validation must split in two (see above).</strong></p><p class="was">Oct 13 plan: a single train-to-2023, test-on-2024–26 split for every feature.</p></div></div>
+    <div class="flag"><span class="n">02</span><div><p><strong>Live Alumni has the current job only, not career history.</strong> Each of its 59,019 profiles has exactly one job. The whole-career capacity features (years at VP level, ever a founder, likely retired) must still come from RE employer rows and Almabase's five past jobs. Live Alumni sharpens the current picture.</p><p class="was">Oct 13 plan assumed a full career history for capacity.</p></div></div>
+    <div class="flag"><span class="n">03</span><div><p><strong>The LLM employer classification can wait.</strong> Live Alumni already gives industry for 43,068 profiles and company size and type for about 42,500. v1 uses those. The LLM pass (#7) is only needed for the employers Live Alumni does not cover, and moves to v1.1.</p><p class="was">Oct 13 plan: classify all ~40,000 employers with an LLM before modelling.</p></div></div>
+    <div class="flag"><span class="n">04</span><div><p><strong>Live Alumni is lopsided towards donors.</strong> It covers 61.1% of donors but 46.5% of non-donors. "Not in Live Alumni" would partly re-find donors, the same trap as "employer missing". The model gets a "no Live Alumni profile" flag only if the backtest shows it does not simply track donor status.</p></div></div>
+    <div class="flag"><span class="n">05</span><div><p><strong>Live Alumni's own scores are not used as inputs.</strong> Its star rating (6,557 profiles), "incredible prospect" flag and AI donation probability (96 profiles) are a vendor black box we cannot explain to leadership. We report how our ranking compares with theirs instead. Its "total donation" field is empty, so it does not leak our gift data.</p></div></div>
+    <div class="flag"><span class="n">06</span><div><p><strong>Opens are unreliable; clicks are the signal.</strong> Mail apps that pre-load images count as opens, so 84% of non-donors appear to have opened at least one email. Clicks separate the groups better: 36.1% of donors clicked at least once vs 19.4% of non-donors. Part of that gap exists because donors already feel close to DRF, which is why Netcore stays in Model C only.</p></div></div>
+    <div class="flag"><span class="n">07</span><div><p><strong>Netcore holds gift amounts in mail-merge fields.</strong> <code>pledged_amount</code>, <code>received_amount</code>, <code>balance_amount</code> and <code>ask_sentence</code> are excluded. They would hand the model the answer.</p></div></div>
+    <div class="flag"><span class="n">08</span><div><p><strong>Events start in 2022 and many of them are reunions.</strong> Model H sees only about 18 months of events before its 2023 cut-off. Reunion events also overlap with the reunion effect we keep out of the major-gift target. Events are tested with and without reunions.</p></div></div>
+    <div class="flag"><span class="n">09</span><div><p><strong>Do unpaid pledges count as giving?</strong> 2,453 constituents have pledge rows. CLAUDE.md defines a donor as "any row in <code>gift_list</code>", which counts a pledge never paid. I suggest counting pledges only once a payment arrives. This needs your call (see decisions).</p></div></div>
+    <div class="flag"><span class="n">10</span><div><p><strong>Almabase is already loaded, but not in full.</strong> The table on the server has 103,021 rows and 577 columns. The CSV had 103,759 rows and 637 columns. 738 profiles and 60 columns are missing. Issue #1 is mostly done, but we should confirm what was dropped.</p></div></div>
+    <div class="flag"><span class="n">11</span><div><p><strong>Almabase does not need email matching.</strong> Its "Constituent Id" is the RE lookup ID, which links 92% of alumni. Email matching is needed only for Netcore and the 4,956 Live Alumni profiles without an RE ID.</p><p class="was">Our discussion: email was the only link across all three.</p></div></div>
+    <div class="flag"><span class="n">12</span><div><p><strong>The local copy of the database has been emptied,</strong> so the server at 10.199.4.221 is the only full copy. Our login there is read-only, so the <code>analytics</code> schema has no home yet (see decisions).</p></div></div>
+    <div class="flag"><span class="n">13</span><div><p><strong>No MacBook copy is needed.</strong> 75,000 rows train in minutes on the current machine. A full copy of alumni data on a laptop that travels is a DPDP risk with no computing gain.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The model</span>
+  <h2 class="col">What we predict and from what</h2>
+  <div class="grid2">
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Three scores per alum</h3>
+      <ul>
+        <li><strong>Will give</strong> (propensity): the chance of a first gift. Models H and C.</li>
+        <li><strong>Major-gift potential</strong>: built at both ₹1 lakh and ₹10 lakh lifetime, outside reunion and batch-legacy campaigns, so leadership can choose the threshold by seeing both (#5).</li>
+        <li><strong>Capacity tier</strong> (A / B / C): rules, not a trained model, based on salary estimate, seniority, company size and career length. The rules are written down, so anyone can check them.</li>
+      </ul>
+      <p class="cap">Affinity is shown at L1 only (scholarship, hostel, research, infrastructure) until the Standalone campaigns are re-classified (#3).</p>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Method</h3>
+      <ul>
+        <li>Logistic regression as the baseline everyone can read, then gradient-boosted trees if they rank clearly better.</li>
+        <li>SHAP to turn every score into its top reasons.</li>
+        <li>Success measure: the share of real first-time donors found in our top 10%. Picking at random would find 10%.</li>
+        <li>Features grouped by the CASE engagement modes (philanthropic, volunteer, experiential, communication), so results match a framework peers use.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Feature group</th><th>Examples</th><th>Source</th><th>Model H</th><th>Model C</th></tr></thead>
+      <tbody>
+        <tr><td>Life stage</td><td>Years since graduation, reunion within 2 years, degree, birth year (imputed where missing, flagged)</td><td>RE, Almabase</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Belonging</td><td>Hostel, department, giving rate of their batch and hostel peers</td><td>RE</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Membership</td><td>Life Member, chapter, volunteering</td><td>RE</td><td>✓ <span class="cap">if dated</span></td><td>✓</td></tr>
+        <tr><td>Experiential</td><td>Events attended, reunions vs other events</td><td>RE</td><td>✓ <span class="cap">2022–23</span></td><td>✓</td></tr>
+        <tr><td>Geography</td><td>Country, metro city</td><td>RE, Live Alumni</td><td>RE address</td><td>✓</td></tr>
+        <tr><td>Communication</td><td>Emails clicked, unsubscribed, bounced, never on the list</td><td>Netcore</td><td>—</td><td>✓</td></tr>
+        <tr><td>Portal</td><td>Registered, last login, profile completeness</td><td>Almabase</td><td>—</td><td>✓</td></tr>
+        <tr><td>Career and capacity</td><td>Salary band, senior title, company size and type, industry, years worked, matching-gift employer</td><td>Live Alumni, RE, Almabase</td><td>—</td><td>✓</td></tr>
+        <tr><td>Excluded</td><td colspan="4">Notes, opportunities, assigned fundraiser, marital status, gift amounts in Netcore, Almabase gift totals, Live Alumni's own scores</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">How leadership sees inside the model</span>
+  <h2 class="col">Four views that make the model's reasoning visible</h2>
+  <p class="col">The mock-ups below use made-up numbers to show the format. Real figures come from the backtest.</p>
+
+  <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card-head">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span class="chip ex" style="align-self:flex-start">Example · not a real alum</span>
+        <h3>1. Why this alum: B.Tech 1999, Hostel 4, lives in the US</h3>
+      </div>
+      <div style="text-align:right"><div class="score" id="wf-score">38%</div><div class="cap">chance of a first gift · capacity tier A</div></div>
+    </div>
+    <p class="cap">Every alum starts at the average first-gift rate. Each bar shows how one fact moved this person's score up or down. These are the same reasons a fundraiser sees on the alum card.</p>
+    <div class="scroll"><svg id="waterfall" viewBox="0 0 760 360" style="width:100%;min-width:560px;height:auto" role="img" aria-label="Example waterfall chart of factors raising and lowering one alum's score"></svg></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <span class="chip ex" style="align-self:flex-start">Example shape</span>
+      <h3>2. Has it been right before?</h3>
+      <p class="cap">Of the alumni who really gave for the first time in 2024–26, the share found by calling down the model's list, compared with picking people at random.</p>
+      <svg id="lift" viewBox="0 0 420 300" style="width:100%;height:auto" role="img" aria-label="Example gains chart comparing model ranking with random selection"></svg>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <span class="chip ex" style="align-self:flex-start">Example shape</span>
+      <h3>3. Who goes to whom</h3>
+      <p class="cap">Will they give (propensity) against how much they could give (capacity). Top right goes to Donor Relations; top left goes to annual giving.</p>
+      <svg id="quad" viewBox="0 0 420 300" style="width:100%;height:auto" role="img" aria-label="Example propensity versus capacity quadrant"></svg>
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <h3>4. How one alum's data travels to a score</h3>
+    <p class="cap">The same diagram, filled with one real alum's values, is generated for any name on the shortlist. It shows leadership which records were joined and which facts were used.</p>
+<pre class="mermaid">
+flowchart LR
+  A["RE record<br/>B.Tech 1999, Hostel 4<br/>Life Member, US address"] --> J["Linked profile"]
+  B["Almabase<br/>matched on RE ID<br/>portal login 2026"] --> J
+  C["Netcore<br/>matched on email<br/>clicked 4 of 31 emails"] --> J
+  D["Live Alumni<br/>matched on RE ID<br/>Director, 10,001+ staff"] --> J
+  J --> F["Features<br/>27 years out, reunion 2026<br/>batch giving rate 14%"]
+  F --> M["Model C"]
+  M --> S["Score 38%<br/>top 5 reasons"]
+  F --> T["Capacity tier A"]
+  S & T --> K["Alum card"]
+</pre>
+    <p class="cap">Example values. In the real version every box shows the source row's date, so stale data is visible.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">What gets built</span>
+  <h2 class="col">One notebook, in the order a reviewer would read it</h2>
+  <div class="col" style="display:flex;flex-direction:column;gap:12px">
+    <p><code>notebooks/propensity_v1.ipynb</code>. Each section opens with a plain-English note and ends with a chart or table, so any cell can be shown in a meeting. The SQL behind each feature sits in reviewed files under <code>sql/</code>. The notebook reads from the server and never holds a copy of the data on disk.</p>
+  </div>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Section</th><th>What it does</th><th>What you see</th></tr></thead>
+      <tbody>
+        <tr><td>1. Population</td><td>Living alumni, donors, first-gift year; pledge rule applied</td><td>Funnel and first gifts by year</td></tr>
+        <tr><td>2. Link</td><td>Joins RE, Almabase, Netcore and Live Alumni; reports match rates and shared emails</td><td>Coverage diagram of each source</td></tr>
+        <tr><td>3. Features</td><td>Builds every feature with its source, coverage among donors vs non-donors, and an "imputed" flag</td><td>Coverage table; giving rate by feature</td></tr>
+        <tr><td>4. Leakage checks</td><td>Tests each feature for donor-only coverage before it is allowed in</td><td>List of features kept and dropped, with reasons</td></tr>
+        <tr><td>5. Model H</td><td>Train up to 2023, test on 2024–26 first gifts</td><td>Gains chart, top-decile capture</td></tr>
+        <tr><td>6. Model C</td><td>Adds current data; forward test on May–Oct 2026</td><td>Gain over Model H; comparison with Live Alumni's ratings</td></tr>
+        <tr><td>7. Major gifts and capacity</td><td>₹1L and ₹10L versions; capacity tier rules</td><td>Side-by-side for the threshold decision; quadrant</td></tr>
+        <tr><td>8. Explain</td><td>SHAP drivers overall and per alum, translated into plain words</td><td>"What drives giving" chart; example alum cards</td></tr>
+        <tr><td>9. Shortlist</td><td>Ranks non-donors, adds affinity at L1 and top connectors; writes scores with provenance</td><td>Top 500 with reasons</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Expected outcome</h3>
+      <ul>
+        <li>A ranked list of 68,432 non-donor alumni with three scores and the top five reasons for each.</li>
+        <li>One backtest number leadership can trust: the share of 2024–26 first-time donors in the top 10%.</li>
+        <li>A threshold comparison for the major-gift target.</li>
+        <li>A list of the data gaps that limit the model, ranked, to drive enrichment.</li>
+      </ul>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <h3>Order of work</h3>
+      <ol class="steps">
+        <li>Linking and feature table, sections 1–4</li>
+        <li>Models H and C with backtests, sections 5–7</li>
+        <li>Explanations and shortlist, sections 8–9</li>
+        <li>Leadership dashboard built from the notebook's outputs</li>
+      </ol>
+      <p class="cap">About three weeks of working time, as an estimate. Step 1 is the most uncertain, because data cleaning decides how long it takes.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Unchanged from Oct 13, and out of scope for v1</span>
+  <div class="col">
+    <ul>
+      <li>Enrichment, outside philanthropy, MCA directorships and institute records (#4, #8, #10, #11) all wait for the DPDP review. None of them is a v1 input.</li>
+      <li>The connections layer (#9) is built from RE in section 9, since it needs no new data.</li>
+      <li>Salesforce (#6): prototype outside, port later.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Decisions needed</span>
+  <h2 class="col">What I need from you before building</h2>
+  <div class="panel scroll">
+    <table class="decide">
+      <thead><tr><th>#</th><th>Decision</th><th>My suggestion</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>Where does the <code>analytics</code> schema live?</td><td><strong>Decided Nov 4:</strong> a separate database <code>propensity_analytics</code> (schema <code>analytics</code>) on 10.199.4.221, with its own login in <code>.env</code>. Joins across the two databases happen in Python.</td></tr>
+        <tr><td>D2</td><td>Do unpaid pledges count as giving?</td><td><strong>Decided Nov 4:</strong> RE pledge rows are ignored (inaccurate). Pledge payments count. 6,128 alumni donors.</td></tr>
+        <tr><td>D3</td><td>Can the 18,853 Live Alumni profiles with no RE match be used?</td><td><strong>Decided Nov 4:</strong> use them with whatever they hold.</td></tr>
+        <tr><td>D4</td><td>What was dropped in the Almabase load (60 columns, 738 rows)?</td><td><strong>Decided Nov 4:</strong> the dropped rows and columns were dummy data. Use the table as loaded.</td></tr>
+        <tr><td>D5</td><td>May the notebook be committed to GitHub?</td><td><strong>Decided Nov 4:</strong> yes, with outputs stripped automatically.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+
+  function draw(){
+    const ink = css('--ink'), muted = css('--muted'), line = css('--line'), acc = css('--accent'), pos = css('--pos'), neg = css('--neg'), warn = css('--warn'), accSoft = css('--accent-soft');
+
+    /* Timeline: which data exists when */
+    const tl = document.getElementById('clock'); tl.replaceChildren();
+    const x0 = 190, x1 = 880, y0 = 2018, y1 = 2027;
+    const X = y => x0 + (y - y0) / (y1 - y0) * (x1 - x0);
+    for (let y = 2018; y <= 2027; y++) {
+      tl.append(el('line', {x1: X(y), x2: X(y), y1: 20, y2: 262, stroke: line, 'stroke-width': 1}));
+      tl.append(el('text', {x: X(y), y: 282, 'text-anchor': 'middle', 'font-size': 12, fill: muted}, y));
+    }
+    tl.append(el('rect', {x: X(2018), y: 14, width: X(2024) - X(2018), height: 26, fill: accSoft}));
+    tl.append(el('text', {x: X(2021), y: 32, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: acc}, 'Model H trains on data up to 2023'));
+    tl.append(el('rect', {x: X(2024), y: 14, width: X(2026.83) - X(2024), height: 26, fill: pos, opacity: .18}));
+    tl.append(el('text', {x: X(2025.4), y: 32, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: pos}, 'Tested on 2024–26'));
+    const rows = [
+      ['RE gifts', 2018, 2026.83, acc, '1994 →'],
+      ['RE events attended', 2022.36, 2026.74, acc],
+      ['Netcore email', 2025.75, 2026.83, warn],
+      ['Almabase snapshot', 2026.5, 2026.83, warn],
+      ['Live Alumni snapshot', 2026.7, 2026.83, warn],
+    ];
+    rows.forEach((r, i) => {
+      const y = 70 + i * 38;
+      tl.append(el('text', {x: 0, y: y + 14, 'font-size': 13, fill: ink}, r[0]));
+      tl.append(el('rect', {x: X(r[1]), y: y, width: Math.max(6, X(r[2]) - X(r[1])), height: 18, rx: 3, fill: r[3]}));
+      if (r[4]) tl.append(el('text', {x: X(r[1]) + 6, y: y + 13, 'font-size': 11, fill: css('--surface'), 'font-weight': 600}, r[4]));
+    });
+    tl.append(el('text', {x: X(2026.83) - 4, y: 70 + 4 * 38 + 36, 'text-anchor': 'end', 'font-size': 11.5, fill: warn}, 'Current-state data: only Model C can use it'));
+
+    /* Waterfall */
+    const wf = document.getElementById('waterfall'); wf.replaceChildren();
+    const steps = [
+      ['Average first-gift rate', 9.1, 'base'],
+      ['Lives in the US', 9.0],
+      ['Clicked 4 DRF emails this year', 6.5],
+      ['Director at a 10,001+ company', 5.5],
+      ['Reunion year is 2026 (27 years out)', 4.0],
+      ['Batch and hostel peers give at 14%', 3.3],
+      ['Life Member', 3.0],
+      ['No events attended', -2.4],
+      ['Score', 38.0, 'total'],
+    ];
+    const lx = 270, rx = 730, max = 40, S = v => lx + v / max * (rx - lx);
+    [0, 10, 20, 30, 40].forEach(v => {
+      wf.append(el('line', {x1: S(v), x2: S(v), y1: 8, y2: 330, stroke: line}));
+      wf.append(el('text', {x: S(v), y: 350, 'text-anchor': 'middle', 'font-size': 12, fill: muted}, v + '%'));
+    });
+    let run = 0;
+    steps.forEach((s, i) => {
+      const y = 14 + i * 35, h = 22;
+      let a, b, col, lab;
+      if (s[2] === 'base') { a = 0; b = s[1]; run = s[1]; col = muted; lab = s[1].toFixed(1) + '%'; }
+      else if (s[2] === 'total') { a = 0; b = run; col = acc; lab = run.toFixed(1) + '%'; }
+      else { a = run; b = run + s[1]; run = b; col = s[1] >= 0 ? pos : neg; lab = (s[1] >= 0 ? '+' : '−') + Math.abs(s[1]).toFixed(1); }
+      const left = Math.min(a, b), w = Math.abs(b - a);
+      wf.append(el('text', {x: lx - 12, y: y + 15, 'text-anchor': 'end', 'font-size': 13, fill: ink, 'font-weight': s[2] ? 650 : 400}, s[0]));
+      wf.append(el('rect', {x: S(left), y: y, width: Math.max(2, S(left + w) - S(left)), height: h, rx: 2, fill: col}));
+      wf.append(el('text', {x: S(Math.max(a, b)) + 6, y: y + 15, 'font-size': 12.5, fill: ink, class: 'num'}, lab));
+    });
+    document.getElementById('wf-score').textContent = run.toFixed(0) + '%';
+
+    /* Gains chart */
+    const lf = document.getElementById('lift'); lf.replaceChildren();
+    const gx0 = 50, gx1 = 400, gy0 = 260, gy1 = 20;
+    const GX = p => gx0 + p / 100 * (gx1 - gx0), GY = p => gy0 - p / 100 * (gy0 - gy1);
+    [0, 25, 50, 75, 100].forEach(p => {
+      lf.append(el('line', {x1: gx0, x2: gx1, y1: GY(p), y2: GY(p), stroke: line}));
+      lf.append(el('text', {x: gx0 - 8, y: GY(p) + 4, 'text-anchor': 'end', 'font-size': 11, fill: muted}, p + '%'));
+    });
+    [0, 20, 40, 60, 80, 100].forEach(p => lf.append(el('text', {x: GX(p), y: gy0 + 18, 'text-anchor': 'middle', 'font-size': 11, fill: muted}, p + '%')));
+    lf.append(el('text', {x: (gx0 + gx1) / 2, y: 296, 'text-anchor': 'middle', 'font-size': 11.5, fill: muted}, 'Share of alumni contacted, best scores first'));
+    lf.append(el('line', {x1: GX(0), y1: GY(0), x2: GX(100), y2: GY(100), stroke: muted, 'stroke-dasharray': '4 4'}));
+    const curve = [[0,0],[10,38],[20,57],[30,69],[40,78],[50,85],[60,90],[70,94],[80,97],[90,99],[100,100]];
+    lf.append(el('path', {d: 'M' + curve.map(c => GX(c[0]) + ' ' + GY(c[1])).join(' L'), fill: 'none', stroke: acc, 'stroke-width': 2.5}));
+    lf.append(el('circle', {cx: GX(10), cy: GY(38), r: 4.5, fill: acc}));
+    lf.append(el('text', {x: GX(10) + 8, y: GY(38) - 6, 'font-size': 12, fill: ink, 'font-weight': 600}, 'Top 10% finds 38% of donors'));
+    lf.append(el('text', {x: GX(62), y: GY(52), 'font-size': 11.5, fill: muted}, 'Random: 10% finds 10%'));
+
+    /* Quadrant */
+    const qd = document.getElementById('quad'); qd.replaceChildren();
+    const qx0 = 40, qx1 = 410, qy0 = 260, qy1 = 14, mx = (qx0 + qx1) / 2, my = (qy0 + qy1) / 2;
+    qd.append(el('rect', {x: mx, y: qy1, width: qx1 - mx, height: my - qy1, fill: accSoft}));
+    qd.append(el('line', {x1: mx, x2: mx, y1: qy1, y2: qy0, stroke: line}));
+    qd.append(el('line', {x1: qx0, x2: qx1, y1: my, y2: my, stroke: line}));
+    qd.append(el('rect', {x: qx0, y: qy1, width: qx1 - qx0, height: qy0 - qy1, fill: 'none', stroke: line}));
+    const lbl = (x, y, t, c, w) => qd.append(el('text', {x, y, 'font-size': 12, fill: c, 'font-weight': w || 500}, t));
+    lbl(mx + 10, qy1 + 18, 'Donor Relations', acc, 700);
+    lbl(qx0 + 10, qy1 + 18, 'Annual giving', ink);
+    lbl(mx + 10, qy0 - 10, 'Cultivate first', ink);
+    lbl(qx0 + 10, qy0 - 10, 'Newsletter only', muted);
+    qd.append(el('text', {x: (qx0 + qx1) / 2, y: 290, 'text-anchor': 'middle', 'font-size': 11.5, fill: muted}, 'Capacity →'));
+    const rt = el('text', {x: 14, y: (qy0 + qy1) / 2, 'text-anchor': 'middle', 'font-size': 11.5, fill: muted, transform: `rotate(-90 14 ${(qy0 + qy1) / 2})`}, 'Propensity →'); qd.append(rt);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 140; i++) {
+      const c = Math.pow(rnd(), 1.6), p = Math.min(.98, Math.pow(rnd(), 2.2) + c * .25 * rnd());
+      const hot = c > .5 && p > .5;
+      qd.append(el('circle', {cx: qx0 + 6 + c * (qx1 - qx0 - 12), cy: qy0 - 6 - p * (qy0 - qy1 - 12), r: hot ? 3.6 : 2.6, fill: hot ? acc : muted, opacity: hot ? .95 : .45}));
+    }
+  }
+  draw();
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); } catch (e) {}
+  try { new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']}); } catch (e) {}
+})();
+</script>
