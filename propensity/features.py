@@ -29,6 +29,7 @@ class Feature:
     dated: bool         # True when the value is known to be as of the snapshot
     kind: str           # "num", "bool" or "cat"
     words: str          # plain-English label for reasons
+    since: str = "v1"   # "v2" = added for the v2 stacked model; v1 never offers it
 
 
 CATALOG = [
@@ -72,6 +73,20 @@ CATALOG = [
     Feature("la_company_size", "Career", "Live Alumni", "C", False, "num", "employer headcount"),
     Feature("la_company_type", "Career", "Live Alumni", "C", False, "cat", "employer type"),
     Feature("la_industry", "Career", "Live Alumni", "C", False, "cat", "employer industry"),
+    # v2: peer giving over the last PEER_WINDOW_YEARS only, so an old one-off campaign fades out
+    Feature("batch_give_rate_5y", "Belonging", "RE gifts", "H", True, "num", "share of their batch who gave in the last 5 years", "v2"),
+    Feature("hostel_give_rate_5y", "Belonging", "RE gifts", "H", True, "num", "share of their hostel's alumni who gave in the last 5 years", "v2"),
+    Feature("batch_hostel_give_rate_5y", "Belonging", "RE gifts", "H", True, "num", "share of their batch-and-hostel peers who gave in the last 5 years", "v2"),
+    Feature("dept_give_rate_5y", "Belonging", "RE gifts", "H", True, "num", "share of their department's alumni who gave in the last 5 years", "v2"),
+    # v2: Prominent Companies 2026 research (current job, 12 Nov 2026; undated, so leakage-checked)
+    Feature("pc_in_research", "Career", "Prominent Companies 2026", "H", False, "bool", "found by the Prominent Companies research", "v2"),
+    Feature("pc_company_tier", "Career", "Prominent Companies 2026", "H", False, "cat", "employer on the wealth-creating company watchlist", "v2"),
+    Feature("pc_category", "Career", "Prominent Companies 2026", "H", False, "cat", "employer category", "v2"),
+    Feature("pc_seniority_band", "Career", "Prominent Companies 2026", "H", False, "cat", "seniority", "v2"),
+    Feature("pc_founder", "Career", "Prominent Companies 2026", "H", False, "bool", "founder or co-founder", "v2"),
+    Feature("pc_investor", "Career", "Prominent Companies 2026", "H", False, "bool", "investor (VC / angel)", "v2"),
+    Feature("pc_tenure_yrs", "Career", "Prominent Companies 2026", "H", False, "num", "years at current company", "v2"),
+    Feature("pc_log_comp", "Career", "Prominent Companies 2026", "H", False, "num", "estimated total pay", "v2"),
     # Stored for provenance and capacity, never modelled
     Feature("birth_year", "Life stage", "RE / imputed", "-", False, "num", "birth year"),
 ]
@@ -82,10 +97,18 @@ def catalog_frame() -> pd.DataFrame:
     return pd.DataFrame([f.__dict__ for f in CATALOG])
 
 
-def model_features(model: str, dropped: set[str] = frozenset()) -> list[str]:
-    """Features offered to Model 'H' or 'C', minus any dropped by the leakage check."""
+def model_features(model: str, dropped: set[str] = frozenset(), v2: bool = False) -> list[str]:
+    """Features offered to Model 'H' or 'C', minus any dropped by the leakage check.
+
+    v2=False keeps the v1 feature set exactly (the v1 notebook stays reproducible)."""
     allowed = {"H": {"H"}, "C": {"H", "C"}}[model]
-    return [f.name for f in CATALOG if f.models in allowed and f.name not in dropped]
+    return [f.name for f in CATALOG if f.models in allowed and f.name not in dropped
+            and (v2 or f.since == "v1")]
+
+
+V2_PEER_5Y = ["batch_give_rate_5y", "hostel_give_rate_5y", "batch_hostel_give_rate_5y", "dept_give_rate_5y"]
+V1_PEER = ["batch_give_rate", "hostel_give_rate", "batch_hostel_give_rate", "dept_give_rate"]
+RESEARCH = [f.name for f in CATALOG if f.source == "Prominent Companies 2026"]
 
 
 # ---- helpers -----------------------------------------------------------------------------
@@ -195,6 +218,14 @@ def build_features(src: Sources, as_of: date, population: str = "non_donors",
     f["hostel_give_rate"] = _smoothed_rate(f["hostel"], y, C.SMOOTHING_PRIOR)
     f["batch_hostel_give_rate"] = _smoothed_rate(f["class_of"].astype(str) + "|" + f["hostel"], y, C.SMOOTHING_PRIOR)
     f["dept_give_rate"] = _smoothed_rate(f["department"], y, C.SMOOTHING_PRIOR)
+    # same rates over the last PEER_WINDOW_YEARS only (v2)
+    lo = T - pd.DateOffset(years=C.PEER_WINDOW_YEARS)
+    fgd = al.index.to_series().map(fg)
+    y5 = (fgd.ge(lo) & fgd.lt(T)).astype(float)
+    f["batch_give_rate_5y"] = _smoothed_rate(f["class_of"], y5, C.SMOOTHING_PRIOR)
+    f["hostel_give_rate_5y"] = _smoothed_rate(f["hostel"], y5, C.SMOOTHING_PRIOR)
+    f["batch_hostel_give_rate_5y"] = _smoothed_rate(f["class_of"].astype(str) + "|" + f["hostel"], y5, C.SMOOTHING_PRIOR)
+    f["dept_give_rate_5y"] = _smoothed_rate(f["department"], y5, C.SMOOTHING_PRIOR)
 
     f["life_member"] = al["life_member"].astype(bool)
 
@@ -215,6 +246,9 @@ def build_features(src: Sources, as_of: date, population: str = "non_donors",
     grad_age = (al["class_of"] - by).groupby(f["degree_group"]).median()
     f["birth_year"] = by.fillna(al["class_of"] - f["degree_group"].map(grad_age))
     f["birth_year_imputed"] = by.isna()
+
+    if src.prominent is not None:
+        f = f.join(research_features(src.prominent, f.index))
 
     if current:
         ev = ab["events"].map(lambda e: e if isinstance(e, list) else [])
@@ -256,6 +290,28 @@ def build_features(src: Sources, as_of: date, population: str = "non_donors",
     if population == "non_donors":
         f = f[~f["gave_before"]]
     return f
+
+
+def research_features(pc: pd.DataFrame, idx: pd.Index) -> pd.DataFrame:
+    """Prominent Companies 2026 signals. Someone not in the research gets 'Not in research'
+    (categories), False (flags) or blank (numbers); nothing is imputed."""
+    from .prominent import log_comp
+    r = pc.reindex(idx)
+    inr = r["pc_seniority_band"].notna()
+    out = pd.DataFrame(index=idx)
+    out["pc_in_research"] = inr
+    tier = r["pc_company_tier"].map({1.0: "Tier 1 watchlist", 2.0: "Tier 2 watchlist"})
+    out["pc_company_tier"] = tier.where(tier.notna(), np.where(inr, "Not on watchlist", "Not in research"))
+    cat = r["pc_category"].astype(object)
+    out["pc_category"] = cat.where(cat.notna(), np.where(inr, "Not on watchlist", "Not in research"))
+    sen = r["pc_seniority_band"].astype(object)
+    out["pc_seniority_band"] = sen.where(inr, "Not in research")
+    out["pc_founder"] = (r["pc_founder"].fillna(False).astype(bool) | r["pc_stealth"].fillna(False).astype(bool))
+    out["pc_investor"] = r["pc_investor"].fillna(False).astype(bool)
+    out["pc_tenure_yrs"] = pd.to_numeric(r["pc_tenure_yrs"], errors="coerce")
+    out["pc_log_comp"] = log_comp(r["pc_comp_usd"])
+    out["pc_match_method"] = r["pc_match_method"]          # not a feature: for the leakage split
+    return out
 
 
 # ---- labels ------------------------------------------------------------------------------
@@ -311,12 +367,26 @@ def capacity_inputs(src: Sources, feats: pd.DataFrame) -> pd.DataFrame:
     # purchasing-power adjustment: where they work (Live Alumni), else where they live (RE)
     out["salary_country"] = la["la_country"].where(la["la_country"].notna(),
                                                    src.alumni["address_country"].reindex(idx))
-    out["salary_ppp_usd"] = out["salary_max_usd"] / out["salary_country"].map(ppp_ratio)
+    out["salary_source"] = np.where(out["salary_max_usd"].notna(), "Live Alumni", None)
     out["senior_now"] = la["title_senior"].fillna(False).astype(bool) | now.str.contains(C.SENIOR_TITLE_REGEX, regex=True)
     out["senior_ever"] = past.str.contains(C.SENIOR_TITLE_REGEX, regex=True)
     out["founder_ever"] = (past + " " + now).str.contains(C.FOUNDER_REGEX, regex=True)
     out["company_size_min"] = _size_min(la["company_size"])
+    if src.prominent is not None:
+        # v2: the research's compensation estimate (role x company x location benchmark) fills a
+        # missing Live Alumni salary; its seniority band and founder flag add to the title rules.
+        pc = src.prominent.reindex(idx)
+        fill = out["salary_max_usd"].isna() & pc["pc_comp_usd"].notna()
+        out.loc[fill, "salary_max_usd"] = pc.loc[fill, "pc_comp_usd"].astype(float)
+        out.loc[fill, "salary_source"] = "Prominent Companies estimate"
+        out["salary_country"] = out["salary_country"].where(out["salary_country"].notna(), pc["pc_country"])
+        out["senior_now"] |= pc["pc_seniority_band"].isin(["Owner / CXO / Partner", "VP / Director / Head"])
+        out["founder_ever"] |= pc["pc_founder"].fillna(False).astype(bool)
+        out["company_size_min"] = out["company_size_min"].fillna(_size_min(pc["pc_company_size"]))
+        out["has_job_data"] = pc["pc_seniority_band"].notna()
+    out["salary_ppp_usd"] = out["salary_max_usd"] / out["salary_country"].map(ppp_ratio)
     out["yrs_since_grad"] = feats["yrs_since_grad"]
     out["career_years"] = (pd.Timestamp.today().year - first_job).where(first_job > 1940)
-    out["has_job_data"] = la["la_id"].notna() | past.str.strip(" |").ne("")
+    out["has_job_data"] = (la["la_id"].notna() | past.str.strip(" |").ne("")
+                           | out.get("has_job_data", pd.Series(False, index=idx)).fillna(False).astype(bool))
     return out

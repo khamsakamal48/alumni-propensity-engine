@@ -29,6 +29,7 @@ class Sources:
     email_map: pd.DataFrame       # email -> constituent_id (unique addresses only)
     netcore_range: tuple
     link_report: pd.DataFrame = field(default=None)
+    prominent: pd.DataFrame = field(default=None)   # Prominent Companies 2026, index constituent_id
     _netcore_cache: dict = field(default_factory=dict, repr=False)
 
     def netcore(self, start: date, end: date) -> pd.DataFrame:
@@ -51,7 +52,9 @@ def _dedupe_almabase(ab: pd.DataFrame) -> pd.DataFrame:
     return ab.drop_duplicates("constituent_id").drop(columns=["_reg", "_n_ev"]).set_index("constituent_id")
 
 
-def load_sources(verbose: bool = True) -> Sources:
+def load_sources(verbose: bool = True, prominent: str | None = None) -> Sources:
+    """prominent: None (v1), "analytics" (read analytics.prominent_alums) or "workbook" (read
+    the research xlsx directly, e.g. before the one-off analytics load)."""
     say = print if verbose else (lambda *a, **k: None)
 
     alumni = query("alumni.sql")
@@ -120,10 +123,18 @@ def load_sources(verbose: bool = True) -> Sources:
         ("Email addresses usable for matching", len(email_map), None,
          f"{len(shared):,} shared addresses set aside"),
     ], columns=["source", "alumni", "share", "link"])
+    pc = None
+    if prominent:
+        from . import prominent as P
+        pc = P.read_from_analytics() if prominent == "analytics" else P.read_workbook()[0]
+        pc["lookup_id"] = pc["lookup_id"].astype(str)
+        pc = pc.merge(lk, on="lookup_id", how="inner").drop_duplicates("constituent_id").set_index("constituent_id")
+        report.loc[len(report)] = ("Prominent Companies 2026 research", len(pc), len(pc) / n,
+                                   "RE lookup_id from the research's own RE link")
     say(report.to_string(index=False))
 
     return Sources(alumni, school, gifts, actions, rel, almabase, la_all, la_unmatched,
-                   email_map, nc_range, report)
+                   email_map, nc_range, report, pc)
 
 
 # ---- giving facts used by labels and features ---------------------------------------------

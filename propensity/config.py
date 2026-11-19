@@ -96,3 +96,27 @@ CAPACITY_RULES = [
 # ---- Output ------------------------------------------------------------------------------
 SHORTLIST_SIZE = 500
 N_REASONS = 5
+
+# ==== v2: next year's new donors (Nov 17 leadership ask) ====================================
+# Leadership asked for "this year's" likely first-time donors, learnt from every year of RE
+# giving, and to see how the ranking changes when only recent years are used (a hostel signal
+# looked driven by an old hostel campaign). v2 stacks one cohort per year: at each snapshot T,
+# alumni who had not given yet, labelled by a first gift in the next HORIZON_MONTHS.
+V2_VERSION = "v2.0"
+HORIZON_MONTHS = 12
+STACK_DAY = (11, 4)                   # snapshots on 4 Nov each year, the same day as DATA_END
+STACK_FIRST_YEAR = 2007               # earliest snapshot year: 2005-06 had only 66 alumni first gifts each, 2007+ 138 or more
+HOLDOUT_YEAR = 2025                   # cohort 2025-11-04 .. 2026-11-04 is the held-out check
+# Training windows leadership can switch between: the N most recent yearly cohorts.
+# "all" = every cohort from STACK_FIRST_YEAR.
+TRAIN_WINDOWS = {"1y": 1, "2y": 2, "3y": 3, "5y": 5, "all": None}
+DEFAULT_WINDOW = "all"                # replaced by the window with the best holdout capture
+# Peer giving rates over a recent window, so an old one-off campaign fades out of the signal.
+PEER_WINDOW_YEARS = 5
+
+# Prominent Companies 2026 research (separate project, current job as of 12 Nov 2026).
+PROMINENT_XLSX = ("/home/kamal/OneDrive/Analytics/Alums working in Prominent Companies 2026/"
+                  "outputs/IITB_Prominent_Alums_2026.xlsx")
+PROMINENT_SHEET = "All Included (A-C)"
+PROMINENT_AS_OF = date(2026, 11, 12)
+PROMINENT_TABLE = "prominent_alums"

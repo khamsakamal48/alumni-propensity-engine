@@ -64,4 +64,7 @@ Where to find the numbers:
 | 49 | Other degrees (IIM, foreign graduate schools) | Academic | RE `school_list` | 2,434 / 548 / 1,886 | Pitch only | Use |
 | 50 | Connectors: batch leader, same batch and hostel, same employer in overlapping years, same batch and department, same city, employer that is an IITB donor | Connection | Derived from RE | Batch leader link 39,482 / 5,665 / 33,817; 1,631 non-donors work or worked at one of 174 donor organisations | Connection layer, not a model feature | Derive in the monthly rescan |
 
+| 51 | Prominent Companies 2026: watchlist company tier and category, seniority band, founder / investor, years at company, estimated pay | Career | Prominent Companies research (Live Alumni + Sales Navigator, 12 Nov 2026) | 28,180 RE lookup IDs (6,239 at a watchlist company) | Feature (v2, leakage-checked) + capacity | Use; refresh with the research |
+| 52 | Peer giving over the last 5 years (batch, hostel, batch+hostel, department) | Belonging | Derived from RE gifts | all alumni | Feature (v2) | Derive |
+
 The counts come from read-only SQL on the CRM extract as of the date above. The queries are in the project repository under `recon/`.

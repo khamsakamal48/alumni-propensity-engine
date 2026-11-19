@@ -55,6 +55,14 @@ The pipeline:
     - Leadership sees the backtest split (reunion/legacy vs other first gifts) alongside the blended number. They care most about *who* the model picked and *why*, so the signals explorer (`app/`) is the main leadership view.
     - "Reunion events registered for" is kept. The explorer lets anyone untick a signal and see the list re-rank.
     - Capacity salaries are adjusted for purchasing power parity (World Bank 2025, `propensity/ppp.py`). Thresholds are in US purchasing power.
+- **v2 model decisions (Nov 17, after the leadership review):**
+    - The question is now "who among never-donors makes a first gift in the **next 12 months**" (`config.HORIZON_MONTHS`). The 2024–26 backtest was a check; v2 ranks today's non-donors.
+    - Training stacks one cohort per year (4 Nov, from `STACK_FIRST_YEAR`). The 2025-11-04 cohort is the held-out check (`HOLDOUT_YEAR`).
+    - Leadership wants to switch the training window and watch the list re-rank. Windows are pre-built (last 1, 2, 3, 5 years and all years, `TRAIN_WINDOWS`), each tested on the held-out year. There is no live retraining. The default is the window with the best held-out capture.
+    - One hostel looked strong because of an old hostel campaign. Kamal did not name it. `propensity/stability.py` finds campaign-driven signals from the data. Peer giving rates also come in a last-5-years form (`*_give_rate_5y`).
+    - The **Prominent Companies 2026 research** (`~/OneDrive/Analytics/Alums working in Prominent Companies 2026`) is loaded into `analytics.prominent_alums`. Its job facts are model signals (`pc_*`, leakage-checked) and feed capacity. Its score/tier are never used, because they include past-giving points.
+    - **Model type (Nov 19 bake-off):** a 50/50 log-odds blend of logistic regression and shallow LightGBM (depth 3), `modeling.fit(kind="blend")`. 13 model types were tested on two held-out years (2024, 2025). Deeper trees, CatBoost, random forest, EBM and neural networks were no better or worse; neural nets were worst. The blend was never below logistic regression, and it kept logistic's strength on other-cause donors, which trees alone lost in 2025. Its reasons still add up exactly. Model type and default window are chosen on the average of both held-out years, never one.
+    - Notebook: `notebooks/propensity_v2_new_donors.ipynb`. The default window fills the tables the app already reads. All windows also go to `*_by_window` tables.
 - **Salesforce:** prototype outside Salesforce, port later. Claudeforce/Agentforce could host the enrichment agents.
 
 ## Known data facts

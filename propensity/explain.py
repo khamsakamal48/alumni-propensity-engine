@@ -17,6 +17,8 @@ from .modeling import Fitted, split_kinds
 
 def contributions(f: Fitted, X: pd.DataFrame, background: pd.DataFrame | None = None) -> pd.DataFrame:
     """Per-alum, per-feature contribution to the log-odds score. Columns = f.cols + ['_base']."""
+    if getattr(f, "kind", None) == "blend":
+        return blend([(w, contributions(part, X, background)) for w, part in zip(f.weights, f.parts)])
     M = f.matrix(X)
     if f.kind == "trees":
         c = f.model.booster_.predict(M, pred_contrib=True)
@@ -73,12 +75,19 @@ YES_NO = {
     "nc_hard_bounce": ("email address bounces", "email address works"),
     "la_has_profile": ("has a current job profile (Live Alumni)", "no current job profile (Live Alumni)"),
     "la_title_senior": ("holds a senior title", "not in a senior title"),
+    "pc_in_research": ("found by the Prominent Companies research", "not in the Prominent Companies research"),
+    "pc_founder": ("founder or co-founder", "not a founder"),
+    "pc_investor": ("investor (VC / angel)", "not an investor"),
 }
 RATE_PHRASE = {
     "batch_give_rate": "of their batch have given",
     "hostel_give_rate": "of their hostel's alumni have given",
     "batch_hostel_give_rate": "of their batch-and-hostel peers have given",
     "dept_give_rate": "of their department's alumni have given",
+    "batch_give_rate_5y": "of their batch gave in the last 5 years",
+    "hostel_give_rate_5y": "of their hostel's alumni gave in the last 5 years",
+    "batch_hostel_give_rate_5y": "of their batch-and-hostel peers gave in the last 5 years",
+    "dept_give_rate_5y": "of their department's alumni gave in the last 5 years",
 }
 
 
@@ -88,7 +97,19 @@ def describe(name: str, v) -> str:
     if v is None or (isinstance(v, float) and np.isnan(v)):
         return {"la_log_salary": "salary not known", "la_company_size": "employer size not known",
                 "nc_click_rate": "not on the email list", "la_company_type": "employer type not known",
-                "la_industry": "employer industry not known"}.get(name, f"{f.words}: not known")
+                "la_industry": "employer industry not known", "pc_log_comp": "pay not estimated",
+                "pc_tenure_yrs": "time at current company not known"}.get(name, f"{f.words}: not known")
+    if name in ("pc_company_tier", "pc_category", "pc_seniority_band") and v == "Not in research":
+        return "not in the Prominent Companies research"
+    if name == "pc_company_tier":
+        return "employer not on the wealth-creating company watchlist" if v == "Not on watchlist" \
+            else f"works at a {v.lower()} company"
+    if name == "pc_category":
+        return "employer not on the watchlist" if v == "Not on watchlist" else f"works in {v}"
+    if name == "pc_log_comp":
+        return f"estimated total pay about USD {10 ** v:,.0f}"
+    if name == "pc_tenure_yrs":
+        return f"{v:.0f} year{'s' if round(v) != 1 else ''} at current company"
     if name in RATE_PHRASE:
         return f"{v:.0%} {RATE_PHRASE[name]}"
     if name in YES_NO:

@@ -162,7 +162,8 @@ def stamp(df: pd.DataFrame, **cols) -> pd.DataFrame:
     df = df.copy()
     for k, v in cols.items():
         df[k] = v
-    df["model_version"] = C.VERSION
+    if "model_version" not in cols:
+        df["model_version"] = C.VERSION
     df["computed_at"] = datetime.now(timezone.utc)
     return df
 

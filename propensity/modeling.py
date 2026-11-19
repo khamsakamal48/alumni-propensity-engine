@@ -37,6 +37,14 @@ LOGIT_C = 0.1
 LGBM_PARAMS = dict(n_estimators=400, learning_rate=0.03, num_leaves=15, min_child_samples=50,
                    subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0,
                    random_state=SEED, verbose=-1)
+# v2: shallow trees (depth 3). In the Nov 2026 bake-off (13 model types, two held-out years) shallow
+# LightGBM beat deeper trees, CatBoost, random forest, EBM and neural networks on average.
+SHALLOW_PARAMS = {**LGBM_PARAMS, "n_estimators": 800, "learning_rate": 0.02, "num_leaves": 7, "max_depth": 3,
+                  "min_child_samples": 200}
+# v2 default: 50/50 log-odds average of logistic regression and shallow trees. Trees find more
+# reunion/legacy donors; logistic regression holds up better on first gifts to other causes; the
+# blend kept both (bake-off, Nov 2026). Contributions of both parts add up, so reasons stay exact.
+KINDS = ("logit", "trees", "trees_shallow", "blend")
 
 
 def split_kinds(cols: list[str]) -> tuple[list[str], list[str]]:
@@ -69,7 +77,22 @@ class Fitted:
         return self.model.predict_proba(self.matrix(X))[:, 1]
 
 
-def fit(X: pd.DataFrame, y: pd.Series, cols: list[str], kind: str = "logit") -> Fitted:
+@dataclass
+class Blended:
+    """Weighted log-odds average of fitted models; predicts and explains like one model."""
+    parts: list
+    weights: list
+    cols: list[str]
+    kind: str = "blend"
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        z = sum(w * logit(f.predict(X)) for w, f in zip(self.weights, self.parts))
+        return 1 / (1 + np.exp(-z))
+
+
+def fit(X: pd.DataFrame, y: pd.Series, cols: list[str], kind: str = "logit"):
+    if kind == "blend":
+        return Blended([fit(X, y, cols, "logit"), fit(X, y, cols, "trees_shallow")], [0.5, 0.5], cols)
     num, cat = split_kinds(cols)
     y = y.astype(int).to_numpy()
     if kind == "logit":
@@ -84,7 +107,8 @@ def fit(X: pd.DataFrame, y: pd.Series, cols: list[str], kind: str = "logit") -> 
         model.fit(f.matrix(X), y)
         return f
     cats = {c: sorted(X[c].astype("string").fillna("Unknown").unique().tolist()) for c in cat}
-    f = Fitted("trees", cols, LGBMClassifier(**LGBM_PARAMS), cats)
+    params = SHALLOW_PARAMS if kind == "trees_shallow" else LGBM_PARAMS
+    f = Fitted("trees", cols, LGBMClassifier(**params), cats)
     f.model.fit(f.matrix(X), y, categorical_feature=cat or "auto")
     return f
 
