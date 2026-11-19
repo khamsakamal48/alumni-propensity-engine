@@ -58,7 +58,15 @@ def query(sql_file: str, db: str = "re", **params) -> pd.DataFrame:
 
 
 def write(df: pd.DataFrame, table: str, if_exists: str = "replace", index: bool = False) -> int:
-    """Write a frame to analytics.<table>. Returns the row count written."""
+    """Write a frame to analytics.<table>. Returns the row count written.
+
+    Column names with characters other than letters, digits and _ (e.g. "top10: other cause")
+    break the driver's parameter names, so they are written in snake_case."""
+    import re
+    df = df.rename(columns=lambda c: re.sub(r"[^0-9A-Za-z_]+", "_", str(c)).strip("_").lower()
+                   if re.search(r"[^0-9A-Za-z_]", str(c)) else c)
+    # numbers held in object columns (e.g. a transposed metrics dict) would be sent as text
+    df = df.infer_objects()
     eng = analytics_engine()
     with eng.begin() as conn:
         df.to_sql(table, conn, schema=ANALYTICS_SCHEMA, if_exists=if_exists, index=index,
