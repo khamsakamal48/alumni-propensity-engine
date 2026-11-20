@@ -197,7 +197,7 @@ components:
 
 **Creative North Star: "The Board Pack"**
 
-The system is an investment-committee paper you can interrogate. An IIT Bombay navy shell band carries the institute's single-line logo, the title and the run's metadata; below it, white exhibit sheets sit on a cool paper ground, each numbered, each headed by its finding written as one full sentence, each owning one chart, each closed by a small source line under a hairline rule. Reading order is the argument: proof, then pipeline, then the list, then one person's reasons.
+The system is an investment-committee paper you can interrogate. An IIT Bombay navy shell band carries the institute's single-line logo, the title and the run's metadata; below it, white exhibit sheets sit on a cool paper ground, each numbered, each headed by its finding written as one full sentence, each owning one chart, each closed by a small source line under a hairline rule. Since the v2 redesign (Nov 20 2026) the paper is split into four tabs in the navy band, so it reads without a presenter: **1 What this is** (the question, three headline numbers, a reading guide, the data-to-outreach flow, a timeline and the sources), **2 How it was built and tested** (held-out accuracy, model choice, training-window switch, hostel stability heatmap, a step-through of one score), **3 The signals** (ranked weights and what each signal rewards), **4 Who to approach** (pipeline matrix, the full paged list, one person's reasons and talking points, Excel export). Exhibit numbers run on across the tabs (1–12). Reading order within the paper is still the argument: what and why, then proof, then the signals, then the people.
 
 Density is that of a well-set report, not a dashboard. Large serif figures with tabular numerals carry the numbers so they read on a projector; a quiet grotesk carries every control and label. Colour is almost entirely navy-and-paper. Only two hues carry meaning in the data: blue raises the chance, orange lowers it. Capacity is a single navy sequential ramp. Interaction is calm: short eased state changes, one authored motion (the Exhibit 1 bars drawing out from zero), and a side drawer for the signals.
 
@@ -271,12 +271,16 @@ A cool navy-and-paper palette with exactly one directional pair (blue and orange
 
 A single reading column at max 1504px, 32px side padding (16px on phones), 16px between sheets, 64px at the foot. Each exhibit sheet has 32px padding (20px 16px on phones); the head sits above a body offset by 32px; the source line closes it 24px below, with 12px padding above its hairline.
 
-Exhibits 1 and 2 are full width with a main chart and a narrow note column (320px and 280px, 48px gutter, the note column divided by a hairline). Exhibits 3 and 4 pair at 1.5fr : 1fr with a 16px gap; the detail sheet is sticky. Spacing steps on 4, 8, 12, 16, 24, 32, 48.
+Full-width exhibits pair a main chart with a 340px note column (48px gutter, divided by a hairline). The signal list and its detail, and the ranked list and one alum's detail, pair at about 1.4fr : 1fr with a 16px gap; the detail sheet is sticky. The list pages 50 alumni at a time. Spacing steps on 4, 8, 12, 16, 24, 32, 48.
 
 Breakpoints: at 1240px the note columns drop below their charts and the pair stacks; at 760px the band wraps (title on its own line, tool labels and key hints hidden), chart labels move above their bars, and the matrix and list shed secondary columns.
 
 ### Named Rules
 **The One Chart Rule.** Each exhibit owns exactly one chart; supporting text sits in a note column or below, never a second chart.
+
+**The Plain Words Rule.** No "AUC", "SHAP", "log-odds" or model-type jargon on screen. Say "share of real donors in the top 10%", "push", "weighted checklist", "shallow decision trees". Every chart mark carries a `data-tip` sentence.
+
+**The Window Banner Rule.** Any view that is not the default (a different training window or switched-off signals) shows the amber banner with a one-click way back. Exports state the window, filters and signals used.
 
 **The Source Line Rule.** Every exhibit ends with a muted grotesk source line under a hairline: what data, what date range, what model run.
 

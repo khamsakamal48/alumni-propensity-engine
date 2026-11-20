@@ -16,3 +16,7 @@ __pycache__/
 # Design review screenshots show real alumni names
 .impeccable/review/
 .impeccable/*.local.json
+
+# Playwright MCP snapshots and console logs (may contain page text)
+.playwright-mcp/
+notebooks/_run_tmp.ipynb

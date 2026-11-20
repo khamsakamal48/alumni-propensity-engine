@@ -20,11 +20,12 @@
   --seq-hi: #0D2B4E;
   --tier-a: #0D2B4E; --tier-a-ink: #FFFFFF; --tier-b: #2B6CB0; --tier-b-ink: #FFFFFF;
   --tier-c: #A9C3DE; --tier-c-ink: #13233A; --tier-u-ink: #66758B;
-  --notice: #FFF6E6; --notice-ink: #6B4A12; --notice-line: rgba(160,110,20,.25);
+  --notice: #FFF6E6; --notice-ink: #6B4A12; --notice-line: rgba(160,110,20,.25); --flag: #B7791F;
   --shadow-float: 0 12px 40px rgba(13,43,78,.18);
   --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --serif: "Source Serif 4", Georgia, serif;
   --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gut: clamp(16px, 2.2vw, 48px);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -38,7 +39,7 @@
     --seq-hi: #6FA6EC;
     --tier-a: #DCE8F7; --tier-a-ink: #0D2B4E; --tier-b: #6FA6EC; --tier-b-ink: #08111D;
     --tier-c: #2E4C76; --tier-c-ink: #E8EDF5; --tier-u-ink: #8796AD;
-    --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2);
+    --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2); --flag: #E0B060;
     --shadow-float: 0 12px 40px rgba(0,0,0,.5);
   }
 }
@@ -53,7 +54,7 @@
   --seq-hi: #6FA6EC;
   --tier-a: #DCE8F7; --tier-a-ink: #0D2B4E; --tier-b: #6FA6EC; --tier-b-ink: #08111D;
   --tier-c: #2E4C76; --tier-c-ink: #E8EDF5; --tier-u-ink: #8796AD;
-  --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2);
+  --notice: #2A2110; --notice-ink: #F0D49A; --notice-line: rgba(240,212,154,.2); --flag: #E0B060;
   --shadow-float: 0 12px 40px rgba(0,0,0,.5);
 }
 
@@ -61,17 +62,18 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--sans); }
 ::selection { background: var(--accent); color: var(--accent-ink); }
-button, select { font: inherit; color: inherit; }
+button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .4; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.num { font-variant-numeric: tabular-nums; }
-.cap-val, .pc, .rk, .big, .fact .v, .cell, .wf-v, .matrix td { font-variant-numeric: tabular-nums; }
+.num, .cap-val, .pc, .rk, .fact .v, .cell, .wf-v, .matrix td, .big { font-variant-numeric: tabular-nums; }
 * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+[hidden] { display: none !important; }
 
 /* ---- shell ---- */
 .band { background: var(--band); color: var(--band-ink); }
-.band-in { max-width: 1504px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 24px; }
+.band-in { margin: 0 auto; padding: 16px var(--gut) 0; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .logo { width: 252px; height: 40px; background: var(--band-ink); -webkit-mask: url(/assets/iitb-logo.svg) left center / contain no-repeat; mask: url(/assets/iitb-logo.svg) left center / contain no-repeat; flex: none; }
 .band-title { padding-left: 24px; border-left: 1px solid var(--band-line); min-width: 0; }
 .band-title b { display: block; font: 500 20px/1.2 var(--serif); }
@@ -84,31 +86,98 @@ svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
 .tool .count { font-size: 12px; padding: 0 6px; border-radius: 4px; background: var(--notice); color: var(--notice-ink); }
 kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: .6; }
 @media (hover: hover) and (pointer: fine) { .tool:hover:not([aria-pressed="true"]) { background: var(--band-raise); } }
+.tabs { flex-basis: 100%; display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+.tab { border: 0; background: none; color: var(--band-ink-2); padding: 10px 14px 12px; font-size: 15px; display: inline-flex; gap: 10px; align-items: baseline; border-bottom: 3px solid transparent; white-space: nowrap;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease); }
+.tab .tn { font: 500 13px/1 var(--serif); opacity: .7; }
+.tab[aria-selected="true"] { color: var(--band-ink); border-bottom-color: var(--band-ink); }
+@media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--band-ink); } }
 
-.notice { max-width: 1504px; margin: 0 auto; padding: 12px 32px 0; display: flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.notice { margin: 0 auto; padding: 12px var(--gut) 0; display: flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: 13px; }
 .whatif { position: sticky; top: 0; z-index: 5; background: var(--notice); color: var(--notice-ink); border-bottom: 1px solid var(--notice-line); }
-.whatif[hidden] { display: none; }
-.whatif-in { max-width: 1504px; margin: 0 auto; padding: 10px 32px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.whatif-in p { margin: 0; flex: 1; }
+.whatif-in { margin: 0 auto; padding: 10px var(--gut); display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+.whatif-in p { margin: 0; flex: 1; min-width: 240px; }
 .link { border: 0; background: none; padding: 4px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; display: inline-flex; gap: 6px; align-items: center; }
+.link.acc { color: var(--accent); }
 
-.paper { max-width: 1504px; margin: 0 auto; padding: 16px 32px 64px; }
+.paper { margin: 0 auto; padding: 16px var(--gut) 64px; }
+.view[hidden] { display: none; }
 .exhibit { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 32px; margin-top: 16px; }
-/* the one authored moment: Exhibit 1 bars draw out from zero, whiskers settle after */
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes settle { from { opacity: 0; } }
-.ex-head { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .exn { color: var(--muted); font-weight: 400; }
 .ex-head h2 { margin: 0; font: 500 30px/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; max-width: 46ch; }
-.dek { margin: 8px 0 0; color: var(--ink-2); max-width: 70ch; }
+.ex-head h2.lead { font-size: 38px; max-width: 34ch; }
+.dek { margin: 8px 0 0; color: var(--ink-2); max-width: 74ch; }
 .ex-body { margin-top: 32px; }
 .source { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .source b { font-weight: 500; color: var(--ink-2); }
+.kicker { font-size: 12.5px; color: var(--muted); letter-spacing: .02em; margin-bottom: 8px; display: block; }
+h3.sub { margin: 0 0 6px; font: 500 18px/1.3 var(--serif); }
+p.sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 22vw, 420px); gap: 48px; align-items: start; }
+.aside { border-left: 1px solid var(--line); padding-left: 32px; font-size: 14px; color: var(--ink-2); }
+.aside h3 { margin: 0 0 12px; font: 500 17px/1.3 var(--serif); color: var(--ink); }
+.aside p { margin: 0 0 12px; }
+.aside b { color: var(--ink); font-weight: 500; }
 
-/* ---- exhibit 1: proof ---- */
-.proof { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
+/* ---- tab 1: story ---- */
+.hero-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; border-top: 1px solid var(--line); }
+.hero-nums > div { padding: 20px 24px 4px 0; }
+.hero-nums > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.big { font: 500 40px/1.05 var(--serif); letter-spacing: -0.01em; }
+.hero-nums p { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; max-width: 36ch; }
+.guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.guide button { text-align: left; border: 1px solid var(--line); background: var(--raise); border-radius: 6px; padding: 16px; display: grid; gap: 6px; align-content: start;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
+.guide button:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .guide button:hover { border-color: var(--accent); background: var(--accent-soft); } }
+.guide .gn { font: 500 14px/1 var(--serif); color: var(--muted); }
+.guide b { font: 500 18px/1.25 var(--serif); }
+.guide span:last-child { color: var(--ink-2); font-size: 13.5px; }
+
+.flow { display: grid; grid-template-columns: 1.15fr 24px 1fr 24px 1.1fr 24px 1fr 24px 0.95fr; align-items: stretch; }
+.flow .arrow { display: grid; place-items: center; color: var(--muted); }
+.node { border: 1px solid var(--line); border-radius: 6px; padding: 16px; background: var(--raise); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.node .kicker { margin: 0; }
+.node h4 { margin: 0; font: 500 17px/1.25 var(--serif); }
+.node p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.node ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.node li { display: flex; justify-content: space-between; gap: 8px; }
+.node li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.node.model { background: var(--accent-soft); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+.node .mini { display: grid; gap: 6px; }
+.node .mini div { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font-size: 12.5px; }
+.node .go { margin-top: auto; align-self: flex-start; font-size: 13px; }
+.loop { margin-top: 12px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 13px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 6px; }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+.timeline li { padding: 0 20px 0 0; position: relative; }
+.timeline li::before { content: ""; display: block; height: 2px; background: var(--line-strong); margin: 7px 0 16px; }
+.timeline li::after { content: ""; position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--neutral-bar); }
+.timeline li.now::after { background: var(--accent); border-color: var(--accent); }
+.timeline li.now::before { background: linear-gradient(90deg, var(--line-strong), var(--accent)); }
+.timeline time { font-size: 12.5px; color: var(--muted); }
+.timeline b { display: block; font: 500 16px/1.3 var(--serif); margin: 2px 0 6px; }
+.timeline p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+.srcrow { display: grid; grid-template-columns: 220px minmax(0, 1fr) 84px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.srcrow:last-child { border-bottom: 0; }
+.srcrow .lb { font-size: 14px; line-height: 1.3; }
+.srcrow .lb small { display: block; color: var(--muted); font-size: 12.5px; }
+.srcrow .v { text-align: right; font: 500 18px/1 var(--serif); }
+.srcrow .v small { display: block; font: 400 12px/1.4 var(--sans); color: var(--muted); }
+.hbar { position: relative; height: 14px; background: var(--raise-2); border-radius: 0 3px 3px 0; overflow: hidden; }
+.hbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 3px 3px 0; transform-origin: left; animation: draw 640ms var(--ease) both; }
+.never { margin-top: 24px; padding: 16px; border-radius: 6px; background: var(--raise); }
+.never b { font-weight: 500; }
+.never ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.never li { font-size: 13px; padding: 3px 10px; border-radius: 4px; background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--muted); }
+
+/* ---- tab 2: tested ---- */
 .cap-chart { position: relative; }
-.cap-row { display: grid; grid-template-columns: 240px minmax(0, 1fr) 132px; gap: 16px; align-items: center; min-height: 48px; }
+.cap-row { display: grid; grid-template-columns: 260px minmax(0, 1fr) 132px; gap: 16px; align-items: center; min-height: 48px; }
 .cap-row + .cap-row { border-top: 1px solid var(--line); }
 .cap-row.gap-above { border-top: 1px solid var(--line-strong); margin-top: 12px; padding-top: 12px; }
 .cap-label { font-size: 14px; line-height: 1.3; }
@@ -119,21 +188,126 @@ kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border
 .whisk { position: absolute; top: 9px; height: 2px; background: var(--ink); opacity: .55; animation: settle 240ms var(--ease) 640ms both; }
 .whisk::before, .whisk::after { content: ""; position: absolute; top: -4px; width: 2px; height: 10px; background: inherit; }
 .whisk::before { left: 0; } .whisk::after { right: 0; }
+.tick { position: absolute; top: -1px; width: 3px; height: 22px; border-radius: 1px; background: var(--ink); opacity: .75; animation: settle 240ms var(--ease) 640ms both; }
 .cap-val { font: 500 22px/1 var(--serif); }
 .cap-val small { display: block; font: 400 12.5px/1.4 var(--sans); color: var(--muted); margin-top: 4px; }
-.rand-line { position: absolute; top: 0; bottom: 28px; border-left: 1.5px dashed var(--ink-2); opacity: .7; pointer-events: none; }
+.rand-line { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--ink-2); opacity: .7; pointer-events: none; }
 .rand-tag { position: absolute; top: -22px; transform: translateX(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.axis { display: grid; grid-template-columns: 240px minmax(0, 1fr) 132px; gap: 16px; margin-top: 8px; }
+.axis { display: grid; grid-template-columns: 260px minmax(0, 1fr) 132px; gap: 16px; margin-top: 8px; }
 .axis-in { position: relative; height: 18px; color: var(--muted); font-size: 12px; }
 .axis-in span { position: absolute; transform: translateX(-50%); }
-.how { border-left: 1px solid var(--line); padding-left: 32px; }
-.how h3 { margin: 0 0 12px; font: 500 17px/1.3 var(--serif); }
-.how ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
-.how li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 14px; color: var(--ink-2); }
-.how li::before { content: counter(s); font: 500 14px/1.45 var(--serif); color: var(--ink); }
-.how li b { color: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12.5px; color: var(--ink-2); margin-top: 16px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw-bar { width: 18px; height: 10px; border-radius: 0 2px 2px 0; background: var(--accent); }
+.sw-bar.n { background: var(--neutral-bar); }
+.sw-tick { width: 3px; height: 14px; background: var(--ink); opacity: .75; }
+.sw-dash { width: 0; height: 14px; border-left: 1.5px dashed var(--ink-2); }
 
-/* ---- exhibit 2: pipeline ---- */
+.win-row { cursor: pointer; border-radius: 6px; padding-left: 8px; margin-left: -8px; transition: background-color 120ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .win-row:hover { background: var(--raise); } }
+.win-row[aria-checked="true"] { background: var(--accent-soft); }
+.win-row .cap-label { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-strong); margin-top: 1px; position: relative; background: var(--sheet); }
+.win-row[aria-checked="true"] .radio { border-color: var(--accent); }
+.win-row[aria-checked="true"] .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); vertical-align: 1px; margin-left: 6px; }
+.pill.q { background: var(--raise-2); color: var(--ink-2); }
+.pill.flag { background: var(--notice); color: var(--notice-ink); border: 1px solid var(--notice-line); }
+
+.heat-wrap { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; min-width: 760px; width: 100%; table-layout: fixed; }
+.heat th { font-weight: 500; color: var(--muted); padding: 2px; }
+.heat thead th { text-align: center; font-size: 11px; }
+.heat th.g { text-align: left; color: var(--ink); width: 92px; font-size: 13px; white-space: nowrap; }
+.heat th.o { width: 64px; text-align: right; font: 500 13px/1 var(--serif); color: var(--ink); }
+.heat td { height: 24px; border-radius: 3px; text-align: center; color: transparent; }
+.heat tr.flag th.g { color: var(--notice-ink); }
+.heat tr.flag td { box-shadow: inset 0 0 0 1.5px var(--flag); }
+.heat tr.flag th.g .i { color: var(--flag); width: 13px; height: 13px; vertical-align: -2px; }
+.heat-scale { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); margin-top: 12px; flex-wrap: wrap; }
+.heat-scale .ramp { width: 200px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--down) 70%, var(--sheet)), var(--sheet), color-mix(in oklab, var(--up) 85%, var(--sheet))); box-shadow: inset 0 0 0 1px var(--line); }
+.callout { border-left: 3px solid var(--flag); padding: 4px 0 4px 16px; margin: 0 0 16px; }
+.callout b { color: var(--ink); }
+
+.walk { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+.meter { position: relative; height: 40px; background: var(--raise); border-radius: 6px; overflow: hidden; margin: 8px 0 4px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); transition: width 420ms var(--ease); }
+.meter .avgm { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--ink-2); }
+.meter-l { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.walk-now { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+.walk-now .big { font-size: 34px; }
+.walk-now span { color: var(--ink-2); font-size: 14px; }
+.steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 13.5px; color: var(--muted); }
+.steps li.done { color: var(--ink); }
+.steps li.cur { background: var(--accent-soft); }
+.steps li .d { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--raise-2); color: var(--muted); }
+.steps li.done .d.u { background: var(--up); color: #fff; } .steps li.done .d.dn { background: var(--down); color: #fff; }
+.steps li .d .i { width: 12px; height: 12px; stroke-width: 2.4; }
+.steps li .e { text-align: right; font: 500 14px/1 var(--serif); }
+.ctl { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+/* ---- shared controls ---- */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-top: 24px; }
+.fl { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--raise); border-radius: 8px; padding: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: var(--ink-2);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px var(--line), 0 0 0 1px var(--line-strong); }
+select, .search input { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14px; color: var(--ink); }
+select { padding: 0 32px 0 12px; appearance: none; max-width: 220px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+.search { position: relative; }
+.search input { padding: 0 12px 0 34px; width: 220px; }
+.search .i { position: absolute; left: 11px; top: 10px; color: var(--muted); }
+.chipf { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); border: 0; font-size: 14px; }
+.sigopen, .btn { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); padding: 0 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.btn.sm { height: 32px; }
+.sigopen:active, .btn:active { transform: scale(0.97); }
+.sigopen.off { background: var(--notice); color: var(--notice-ink); border-color: var(--notice-line); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .sigopen:not(.off):hover, .btn:not(.primary):not(:disabled):hover { background: var(--raise); } .btn.primary:hover { filter: brightness(1.08); } }
+
+.tier { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 600 13px/1 var(--sans); flex: none; }
+.tier.A { background: var(--tier-a); color: var(--tier-a-ink); } .tier.B { background: var(--tier-b); color: var(--tier-b-ink); }
+.tier.C { background: var(--tier-c); color: var(--tier-c-ink); } .tier.U { background: transparent; color: var(--tier-u-ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+
+/* ---- tab 3: signals ---- */
+.pair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.pair .exhibit { margin-top: 0; }
+.pair .ex-head h2 { font-size: 26px; }
+.sigrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) 150px 56px; gap: 14px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px;
+  transition: background-color 120ms var(--ease); }
+.sigrow.h { cursor: default; font-size: 12.5px; color: var(--muted); border-bottom-color: var(--line-strong); padding-top: 0; }
+@media (hover: hover) and (pointer: fine) { .sigrow:not(.h):hover { background: var(--raise); } }
+.sigrow[aria-selected="true"] { background: var(--accent-soft); }
+.sigrow .rn { font: 500 15px/1 var(--serif); color: var(--muted); text-align: right; }
+.sigrow .nm { font-size: 14.5px; line-height: 1.3; }
+.sigrow .nm small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.sigrow .wb { height: 8px; background: var(--raise-2); border-radius: 2px; overflow: hidden; }
+.sigrow .wb i { display: block; height: 100%; background: var(--ink-2); border-radius: 2px; }
+.sigrow:nth-child(-n+6):not(.h) .wb i { background: var(--accent); }
+.sigrow .wv { text-align: right; font: 500 15px/1 var(--serif); }
+.tag { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
+.tag.pitch { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+.tag.flag { color: var(--notice-ink); background: var(--notice); border-color: var(--notice-line); }
+.eff { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr) 58px; column-gap: 12px; align-items: center; }
+.eff-l { font-size: 13.5px; padding: 5px 0; line-height: 1.3; overflow-wrap: anywhere; }
+.eff-l small { color: var(--muted); font-size: 11.5px; display: block; }
+.eff-t { position: relative; height: 100%; min-height: 28px; }
+.eff-t::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
+.eff-b { position: absolute; top: 50%; height: 14px; margin-top: -7px; animation: settle 300ms var(--ease) both; }
+.eff-b.up { left: 50%; background: var(--up); border-radius: 0 3px 3px 0; }
+.eff-b.down { right: 50%; background: var(--down); border-radius: 3px 0 0 3px; }
+.eff-v { text-align: right; font: 500 14px/1 var(--serif); }
+.eff-head { color: var(--muted); font-size: 12px; padding-bottom: 6px; }
+.eff-head.c { display: flex; justify-content: space-between; }
+.plain { margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; background: var(--raise); font-size: 14px; color: var(--ink-2); }
+.plain b { color: var(--ink); font-weight: 500; }
+
+/* ---- tab 4: approach ---- */
 .pipe { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: start; }
 .matrix-wrap { overflow-x: auto; overflow-y: hidden; }
 .matrix { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
@@ -143,7 +317,7 @@ kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border
 .matrix th.col small, .matrix th.row small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .matrix th.row { padding: 8px 12px 8px 0; vertical-align: middle; }
 .matrix th.row .tl { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; }
-.cell { width: 100%; height: 56px; border: 0; border-radius: 6px; text-align: right; padding: 0 12px; font: 500 18px/1 var(--serif); font-variant-numeric: tabular-nums;
+.cell { width: 100%; height: 56px; border: 0; border-radius: 6px; text-align: right; padding: 0 12px; font: 500 18px/1 var(--serif);
   transition: box-shadow 150ms var(--ease), transform 120ms var(--ease); }
 .cell:active { transform: scale(0.98); }
 .cell.on { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--accent); }
@@ -156,37 +330,11 @@ kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border
 .key { width: 20px; height: 14px; border-radius: 3px; margin-top: 3px; }
 .key.focus { background: color-mix(in oklab, var(--seq-hi) 82%, var(--sheet)); }
 .key.ask { background: var(--notice); outline: 1.5px dashed var(--notice-ink); outline-offset: -2px; }
-.key.none { background: transparent; }
 .cell.ask { outline: 1.5px dashed var(--notice-ink); outline-offset: -5px; }
-.colophon { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-.colophon kbd { opacity: 1; color: var(--ink-2); border-color: var(--line-strong); }
 
-.tier { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 600 13px/1 var(--sans); flex: none; }
-.tier.A { background: var(--tier-a); color: var(--tier-a-ink); } .tier.B { background: var(--tier-b); color: var(--tier-b-ink); }
-.tier.C { background: var(--tier-c); color: var(--tier-c-ink); } .tier.U { background: transparent; color: var(--tier-u-ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-
-/* ---- exhibits 3 + 4 ---- */
-.pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
-.pair .exhibit { margin-top: 0; }
-.pair .ex-head h2 { font-size: 26px; }
-.filters { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-top: 24px; }
-.fl { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
-.seg { display: inline-flex; background: var(--raise); border-radius: 8px; padding: 2px; }
-.seg button { border: 0; background: transparent; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: var(--ink-2);
-  transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px var(--line), 0 0 0 1px var(--line-strong); }
-select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); padding: 0 32px 0 12px; font-size: 14px; color: var(--ink); appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
-.chipf { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); border: 0; font-size: 14px; }
-.chipf[hidden] { display: none; }
-.sigopen { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); padding: 0 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
-  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
-.sigopen:active { transform: scale(0.97); }
-.sigopen.off { background: var(--notice); color: var(--notice-ink); border-color: var(--notice-line); }
-@media (hover: hover) and (pointer: fine) { .sigopen:not(.off):hover { background: var(--raise); } }
-
-.list { margin-top: 24px; }
+.listbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
+.pager { display: flex; gap: 6px; align-items: center; }
+.list { margin-top: 12px; }
 .lr { display: grid; grid-template-columns: 64px minmax(0, 1.25fr) minmax(0, 1fr) 96px 72px; gap: 16px; padding: 14px 12px; border-bottom: 1px solid var(--line); align-items: start; }
 .lr.h { padding-top: 0; padding-bottom: 8px; border-bottom-color: var(--line-strong); font-size: 12.5px; color: var(--muted); font-weight: 500; align-items: end; }
 .lr .r { text-align: right; justify-self: end; }
@@ -198,22 +346,24 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .mv { display: flex; align-items: center; gap: 2px; font: 500 12px/1.3 var(--sans); color: var(--ink-2); margin-top: 2px; white-space: nowrap; }
 .mv .i { width: 12px; height: 12px; stroke-width: 2.2; }
 .mv.up .i { color: var(--up); } .mv.down .i { color: var(--down); }
-.nm { font-weight: 500; }
+.lr .nm { font-weight: 500; }
 .meta { color: var(--ink-2); font-size: 13px; }
 .why { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); min-width: 0; }
 .why span { display: flex; gap: 6px; align-items: baseline; }
 .why .i { width: 12px; height: 12px; stroke-width: 2.2; transform: translateY(1px); }
+.why .u { color: var(--up); } .why .d { color: var(--down); }
 .pc { font: 500 20px/1.2 var(--serif); white-space: nowrap; }
+.pc small { display: block; font: 400 12px/1.3 var(--sans); color: var(--muted); }
 .empty { padding: 40px 12px; text-align: center; color: var(--ink-2); }
 
 .detail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
-.whatif:not([hidden]) ~ .paper .detail { top: 64px; max-height: calc(100vh - 80px); }
+.whatif:not([hidden]) ~ .paper .detail { top: 72px; max-height: calc(100vh - 88px); }
 .d-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .stepper { display: flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12.5px; }
 .iconbtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); color: var(--ink-2);
   transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
 .iconbtn:active { transform: scale(0.95); }
-@media (hover: hover) and (pointer: fine) { .iconbtn:hover { background: var(--raise); } }
+@media (hover: hover) and (pointer: fine) { .iconbtn:hover:not(:disabled) { background: var(--raise); } }
 .d-name { margin: 8px 0 4px; font: 500 28px/1.2 var(--serif); letter-spacing: -0.01em; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 24px 0 0; border-top: 1px solid var(--line); }
 .fact { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); }
@@ -225,6 +375,9 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .d-sec { margin-top: 32px; }
 .d-sec h3 { margin: 0 0 4px; font: 500 18px/1.3 var(--serif); }
 .d-sec > p { margin: 0 0 16px; color: var(--ink-2); font-size: 13.5px; }
+.hooks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hooks li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 14px; padding: 10px 12px; border-radius: 6px; background: var(--accent-soft); }
+.hooks li .i { color: var(--accent); margin-top: 2px; }
 .wf { display: grid; grid-template-columns: minmax(0, 1fr) 176px 52px; column-gap: 12px; align-items: center; }
 .wf-head { color: var(--muted); font-size: 12px; padding-bottom: 6px; }
 .wf-head.c { display: flex; justify-content: space-between; }
@@ -241,14 +394,100 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .wf-v { font: 500 15px/1 var(--serif); text-align: right; }
 .wf-sum { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
 .wf-sum b { font: 500 18px/1 var(--serif); color: var(--ink); }
-.offnote { margin-top: 12px; font-size: 13px; color: var(--ink-2); padding: 10px 12px; border-radius: 8px; background: var(--notice); color: var(--notice-ink); }
+.offnote { margin-top: 12px; font-size: 13px; padding: 10px 12px; border-radius: 8px; background: var(--notice); color: var(--notice-ink); }
 .conn { list-style: none; margin: 0; padding: 0; }
 .conn li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .conn li:last-child { border-bottom: 0; }
 .conn .ties { color: var(--ink-2); font-size: 13px; text-align: right; }
 .note { color: var(--ink-2); font-size: 13.5px; }
+.colophon { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+.colophon kbd { opacity: 1; color: var(--ink-2); border-color: var(--line-strong); }
 
-/* ---- signals drawer ---- */
+/* ---- tab 3: inside the model ---- */
+.recipe { display: grid; grid-template-columns: minmax(0, .9fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, .9fr); align-items: stretch; }
+.rop { display: grid; place-items: center; font: 400 26px/1 var(--serif); color: var(--muted); }
+.rnode { border: 1px solid var(--line); border-radius: 6px; padding: 16px; background: var(--raise); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rnode b { font: 500 17px/1.25 var(--serif); }
+.rnode p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.rnode .w { font-size: 12px; color: var(--muted); }
+.rnode.part { background: var(--sheet); }
+.rnode.end { background: var(--accent-soft); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+.rnode .big { font-size: 30px; }
+.mvbar { height: 8px; border-radius: 2px; background: var(--raise-2); overflow: hidden; margin-top: auto; }
+.mvbar i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: draw 700ms var(--ease) both; }
+.mvtxt { font-size: 12.5px; color: var(--ink-2); }
+
+.score { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) minmax(130px, 220px); gap: 16px; align-items: center; }
+.score-row { display: contents; }
+.score .lb { font-size: 14px; line-height: 1.3; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.score .ax { position: relative; height: 100%; min-height: 36px; border-bottom: 1px solid var(--line); }
+.score .ax::before { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; border-left: 1px solid var(--line-strong); }
+.score .rg { font-size: 12.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); padding: 8px 0; height: 100%; display: flex; align-items: center; }
+@keyframes dotin { from { left: 50%; opacity: 0; } }
+.dot { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); opacity: .85; animation: dotin 800ms var(--ease) both; }
+.dot.up { background: var(--up); } .dot.down { background: var(--down); }
+.score-head { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+.treewrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 420px); gap: 40px; align-items: start; }
+.tctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.tctl input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.tctl .num { font: 500 15px/1 var(--serif); min-width: 110px; }
+.tree { overflow-x: auto; padding-bottom: 8px; }
+.tnode { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.tq { background: var(--sheet); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.3; text-align: center; max-width: 240px; position: relative; }
+.tq small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.tq.lit { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.tkids { display: flex; gap: 8px; width: 100%; margin-top: 26px; position: relative; }
+.tkids::before { content: ""; position: absolute; top: -13px; left: 25%; right: 25%; border-top: 1.5px solid var(--line-strong); }
+.tk { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; min-width: 0; }
+.tk::before { content: ""; position: absolute; top: -13px; height: 13px; left: 50%; border-left: 1.5px solid var(--line-strong); }
+.tk.lit::before { border-left-color: var(--accent); border-left-width: 2.5px; }
+.tq::after { content: ""; position: absolute; left: 50%; bottom: -14px; height: 13px; border-left: 1.5px solid var(--line-strong); }
+.tlab { position: absolute; top: -24px; font-size: 11px; color: var(--muted); background: var(--sheet); padding: 0 4px; z-index: 1; }
+.tk:first-child .tlab { left: calc(50% - 30px); } .tk:last-child .tlab { left: calc(50% + 6px); }
+.tleaf { border-radius: 6px; padding: 8px 6px; font-size: 12px; text-align: center; min-width: 0; width: 100%; max-width: 150px; line-height: 1.3; background: var(--raise); border: 1px solid var(--line); }
+.tleaf b { display: block; font: 500 15px/1.2 var(--serif); }
+.tleaf.up b { color: var(--up); } .tleaf.down b { color: var(--down); }
+.tleaf span { display: block; color: var(--ink-2); }
+.tleaf.lit { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.tleaf .here { display: block; font-weight: 600; color: var(--accent); font-size: 11.5px; margin-top: 4px; }
+.curve svg { width: 100%; height: auto; display: block; overflow: visible; }
+.curve text { font: 11px var(--sans); fill: var(--muted); }
+.asks { display: grid; gap: 6px; margin-top: 8px; }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) 90px 40px; gap: 10px; align-items: center; font-size: 13px; }
+.ask .t { height: 8px; background: var(--raise-2); border-radius: 2px; overflow: hidden; } .ask .t i { display: block; height: 100%; background: var(--ink-2); }
+.ask .v { text-align: right; font: 500 13px/1 var(--serif); }
+.picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* ---- full-screen walkthrough ---- */
+.wk { position: fixed; inset: 0; z-index: 26; background: var(--ground); overflow: auto; animation: rise 200ms var(--ease) both; }
+.wk-in { padding: 20px var(--gut) 40px; }
+.wk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.wk-head h2 { margin: 2px 0 0; font: 500 28px/1.2 var(--serif); }
+.wk-top { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 16px; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 20px 24px; }
+.wk-now .big { font-size: 44px; }
+.wk-now p { margin: 4px 0 0; color: var(--ink-2); font-size: 13.5px; }
+.run svg { width: 100%; height: 190px; display: block; overflow: visible; }
+.run text { font: 11.5px var(--sans); fill: var(--muted); }
+.run .ph { font-size: 12px; fill: var(--ink-2); }
+.wk-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.wk-ctl input[type=range] { flex: 1; min-width: 200px; accent-color: var(--accent); }
+.wk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.wk-p { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; min-width: 0; }
+.wk-p h3 { margin: 0 0 2px; font: 500 17px/1.3 var(--serif); }
+.wk-p > p { margin: 0 0 12px; color: var(--ink-2); font-size: 13px; }
+.wk-p.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wl { list-style: none; margin: 0; padding: 0; max-height: 52vh; overflow: auto; display: grid; gap: 2px; }
+.wl li { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 8px; padding: 5px 8px; border-radius: 4px; font-size: 13px; color: var(--muted); }
+.wl li.done { color: var(--ink); } .wl li.cur { background: var(--accent-soft); }
+.wl li .e { text-align: right; font: 500 13px/1.3 var(--serif); }
+.wl li.done .e.u { color: var(--up); } .wl li.done .e.d { color: var(--down); }
+.strip svg { width: 100%; height: 70px; display: block; cursor: pointer; }
+.wk-tree { margin-top: 12px; }
+.wk-say { font-size: 13.5px; color: var(--ink-2); margin: 10px 0 0; min-height: 3em; }
+.wk-say b { color: var(--ink); font-weight: 500; }
+
+/* ---- drawer, modal, tooltip ---- */
 .scrim { position: fixed; inset: 0; background: rgba(8,17,29,.36); opacity: 0; pointer-events: none; transition: opacity 240ms var(--ease); z-index: 20; }
 .scrim.open { opacity: 1; pointer-events: auto; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--sheet); z-index: 21; box-shadow: var(--shadow-float);
@@ -259,10 +498,6 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .dr-head .d-top h2 { margin: 0; font: 500 24px/1.2 var(--serif); }
 .dr-head p { margin: 8px 0 16px; color: var(--ink-2); font-size: 14px; }
 .dr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14px; display: inline-flex; gap: 6px; align-items: center;
-  transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
-.btn:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--raise); } }
 .dr-body { overflow: auto; padding: 8px 24px 32px; flex: 1; }
 .grp { padding: 16px 0 8px; border-bottom: 1px solid var(--line); }
 .grp-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -278,7 +513,6 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .sg input:focus-visible + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sg .w { line-height: 1.35; }
 .sg.off .w { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.tag { display: inline-block; margin-left: 6px; font-size: 11.5px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; text-decoration: none; vertical-align: 1px; }
 .imp { height: 4px; border-radius: 2px; background: var(--raise-2); overflow: hidden; }
 .imp i { display: block; height: 100%; background: var(--ink-2); border-radius: 2px; }
 .lean { margin-top: 24px; }
@@ -289,58 +523,89 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
 .lean-row .t i { position: absolute; top: 0; height: 10px; border-radius: 0 3px 3px 0; left: 0; background: var(--up); }
 .lean-row .t i.neg { background: var(--down); }
 
-.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--sheet); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; max-width: 300px; opacity: 0; transition: opacity 120ms var(--ease); z-index: 30; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 25; padding: 16px; pointer-events: none; }
+.modal .box { pointer-events: auto; background: var(--sheet); border-radius: 6px; box-shadow: var(--shadow-float); width: min(560px, 100%); padding: 28px; animation: rise 200ms var(--ease) both; }
+.modal h2 { margin: 0 0 8px; font: 500 24px/1.25 var(--serif); }
+.modal p { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
+.modal ul { margin: 0 0 16px; padding-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 4px; }
+.modal .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
+.modal .warn { padding: 10px 12px; border-radius: 6px; background: var(--notice); color: var(--notice-ink); font-size: 13.5px; }
+
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--sheet); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; max-width: 320px; opacity: 0; transition: opacity 120ms var(--ease); z-index: 30; }
 .loading { padding: 96px 0; text-align: center; color: var(--ink-2); }
 .loading b { display: block; font: 500 24px/1.3 var(--serif); color: var(--ink); margin-bottom: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 30; animation: rise 200ms var(--ease) both; }
 
 @media (max-width: 1240px) {
-  .proof, .pipe { grid-template-columns: 1fr; gap: 32px; }
-  .how { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+  .recipe { grid-template-columns: 1fr; } .rop { height: 28px; }
+  .treewrap, .wk-grid, .wk-top { grid-template-columns: minmax(0, 1fr); }
+  .score { grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); } .score .rg { display: none; }
+  .two, .pipe, .walk { grid-template-columns: 1fr; gap: 32px; }
+  .aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
   .pipe-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .pair { grid-template-columns: 1fr; }
   .detail { position: static; max-height: none; }
+  .flow { grid-template-columns: 1fr; gap: 0; }
+  .flow .arrow { height: 28px; transform: rotate(90deg); }
+  .timeline { grid-template-columns: 1fr; gap: 16px; }
+  .timeline li { padding: 0 0 0 28px; }
+  .timeline li::before { position: absolute; left: 5px; top: 18px; bottom: -18px; width: 2px; height: auto; margin: 0; }
+  .timeline li:last-child::before { display: none; }
+  .guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   body { font-size: 14px; }
-  .band-in { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
+  .band-in { padding: 12px 16px 0; gap: 12px; }
   .logo { width: 160px; height: 26px; }
   .band-title { order: 3; flex-basis: 100%; border-left: 0; padding-left: 0; }
-  .tool .lbl, .tool kbd { display: none; }
+  .tabs { order: 4; }
+  .tool .lbl, .tool kbd, .tab .tn { display: none; }
   .tool { padding: 0 10px; }
   .notice, .whatif-in { padding-left: 16px; padding-right: 16px; }
   .paper { padding: 8px 16px 48px; }
   .exhibit { padding: 20px 16px; }
   .ex-head h2, .pair .ex-head h2 { font-size: 22px; }
+  .ex-head h2.lead { font-size: 26px; }
+  .hero-nums { grid-template-columns: 1fr; }
+  .hero-nums > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .guide { grid-template-columns: 1fr; }
   .cap-row, .axis { grid-template-columns: minmax(0, 1fr) 76px; row-gap: 6px; padding: 8px 0; }
   .cap-label { grid-column: 1 / -1; }
   .axis > :first-child { display: none; }
   .cap-val { font-size: 18px; }
   .rand-line { display: none; }
-  .track::after { content: ""; position: absolute; left: 10%; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--ink-2); opacity: .7; }
-  .axis::after { content: "Dashed line: random pick, 10%"; grid-column: 1 / -1; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+  .srcrow { grid-template-columns: minmax(0, 1fr) 70px; }
+  .srcrow .lb { grid-column: 1 / -1; }
   .pipe-notes { grid-template-columns: 1fr; }
-  .matrix th.row { width: auto; } .matrix th.row small, .matrix th.col small { display: none; }
+  .matrix th.row small, .matrix th.col small { display: none; }
   .cell { height: 44px; font-size: 14px; padding: 0 6px; }
-  .cell.ask { padding: 0 10px; outline-offset: -4px; }
   .lr { grid-template-columns: 40px minmax(0, 1fr) 64px; gap: 10px; padding: 12px 6px; }
   .lr .hide-s { display: none; }
   .lr .pc, .lr .capc { grid-column: 3; grid-row: 1; }
   .lr .capc { align-self: end; }
   .matrix { min-width: 0; border-spacing: 3px; } .matrix col.t { width: 0; }
-  .matrix th, .matrix td.tot, .matrix tr.tot td:last-child { font-size: 12px; }
   .matrix td.tot, .matrix tr.tot td:last-child, .matrix th.col:last-child { display: none; }
-  .matrix th.row .tl { font-size: 13px; gap: 6px; } .matrix th.row .tn { display: none; } .matrix col:first-child { width: 36px; }
-  .matrix col.c { width: auto; }
+  .matrix th.row .tn { display: none; } .matrix col:first-child { width: 36px; } .matrix col.c { width: auto; }
   .pc { font-size: 17px; }
   .wf { grid-template-columns: minmax(0, 1fr) 96px 44px; }
   .facts { grid-template-columns: 1fr; }
   .fact:nth-child(even) { padding-left: 0; border-left: 0; }
+  .sigrow { grid-template-columns: 24px minmax(0, 1fr) 52px; }
+  .sigrow .wb { display: none; }
+  .search input { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bar, .whisk { animation: none; }
+  .dot { animation: none; } .mvbar i, .wk { animation: none; }
+  .bar, .whisk, .tick, .hbar i, .eff-b, .modal .box, .toast { animation: none; }
+  .meter i { transition: none; }
   .drawer { transition: visibility 0s, opacity 160ms; transform: none; opacity: 0; }
   .drawer.open { opacity: 1; }
+}
+@media print {
+  .band-tools, .tabs, .notice, .whatif, .drawer, .scrim { display: none !important; }
+  .view[hidden] { display: block !important; }
+  .exhibit { break-inside: avoid; }
 }
 </style>
 </head>
@@ -354,35 +619,53 @@ select { height: 36px; border-radius: 8px; border: 1px solid var(--line-strong);
       <button class="tool" id="sigBtn" title="Switch signals off (S)"><span id="sigIcon"></span><span class="lbl">Signals</span><span class="count" id="offCount" hidden></span><kbd>S</kbd></button>
       <button class="tool" id="themeBtn" title="Light or dark"><span id="themeIcon"></span><span class="sr">Switch light or dark</span></button>
     </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="story" aria-selected="true"><span class="tn">1</span>What this is</button>
+      <button class="tab" role="tab" data-tab="tested" aria-selected="false"><span class="tn">2</span>How it was built and tested</button>
+      <button class="tab" role="tab" data-tab="inside" aria-selected="false"><span class="tn">3</span>Inside the model</button>
+      <button class="tab" role="tab" data-tab="signals" aria-selected="false"><span class="tn">4</span>The signals</button>
+      <button class="tab" role="tab" data-tab="approach" aria-selected="false"><span class="tn">5</span>Who to approach</button>
+    </nav>
   </div>
 </header>
-<div class="notice"><span id="lockIcon"></span>Personal data of IIT Bombay alumni. It runs on this computer only and nothing is saved. Do not share screenshots outside DRF.</div>
+<div class="notice"><span id="lockIcon"></span>Personal data of IIT Bombay alumni. It runs on this computer only. Exports are confidential: share them only inside DRF.</div>
 <div class="whatif" id="whatif" hidden><div class="whatif-in"><span id="wiIcon"></span><p id="wiText"></p><button class="link" id="wiReset"></button></div></div>
 
 <main class="paper" id="paper">
   <div class="loading" id="loading"><b>Loading the latest model run</b>Reading about 65,000 scores. This takes a few seconds.</div>
+  <section class="view" id="v-story" hidden></section>
+  <section class="view" id="v-tested" hidden></section>
+  <section class="view" id="v-inside" hidden></section>
+  <section class="view" id="v-signals" hidden></section>
+  <section class="view" id="v-approach" hidden></section>
+  <footer class="colophon" id="colophon" hidden></footer>
 </main>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle">
   <div class="dr-head">
-    <div class="d-top"><h2 id="drTitle">Signals</h2><button class="iconbtn" id="drClose" aria-label="Close signals"></button></div>
+    <div class="d-top"><h2 id="drTitle">Switch signals off</h2><button class="iconbtn" id="drClose" aria-label="Close signals"></button></div>
     <p>Switch a signal off to see the ranking without it. Every score is recomputed at once. This removes the signal's push; it is not a retrained model.</p>
-    <div class="dr-actions"><button class="btn" id="allOn">All on</button><button class="btn" id="histOnly">History only</button></div>
+    <div class="dr-actions"><button class="btn sm" id="allOn">All on</button><button class="btn sm" id="histOnly">History only</button></div>
   </div>
   <div class="dr-body"><div id="sigList"></div><div class="lean" id="lean"></div></div>
 </aside>
+<div class="modal" id="modal" hidden></div>
+<div class="wk" id="wk" hidden role="dialog" aria-modal="true" aria-labelledby="wkT"></div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const fmt = n => Math.round(n).toLocaleString("en-IN");
-const pct = (p, d = 1) => (p * 100).toFixed(p > 0 && p < 0.01 ? 2 : d) + "%";
+const pct = (p, d = 1) => p == null ? "—" : (p * 100).toFixed(p > 0 && p < 0.01 ? 2 : d) + "%";
 const sig = z => 1 / (1 + Math.exp(-z));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dateIN = s => new Date(s + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const addYear = s => (+s.slice(0, 4) + 1) + s.slice(4);
 
 // lucide icons (ISC), drawn inline at one size and stroke
 const P = {
@@ -397,17 +680,23 @@ const P = {
   left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
   up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  play: '<path d="m6 3 14 9-14 9V3z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
 };
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 $("#sigIcon").outerHTML = ic("sliders"); $("#lockIcon").outerHTML = ic("lock"); $("#wiIcon").outerHTML = ic("info");
 $("#drClose").innerHTML = ic("x");
 
-// ---- state ----
-let D, N = 0, on = new Set(), rank0, rankNow, order = [], probs, base0, SCALE = 1.5;
-let topN = 25, selected = null, masked = store.get("mask") === "1";
-const F = { tier: "", cause: "", where: "", cell: null };
-const facts = new Map();
-const KIND = { trees: "gradient-boosted trees (LightGBM)", logit: "logistic regression" };
+// ---- plain words for the model's parts ----
+const KIND = { trees: "decision trees", trees_shallow: "shallow decision trees", logit: "logistic regression (a weighted checklist)", blend: "logistic regression and shallow decision trees, averaged" };
+const KIND_SHORT = { logit: "Weighted checklist", trees_shallow: "Shallow decision trees", trees: "Decision trees", blend: "Both, averaged" };
+const PEER = { lifetime: "peer giving, all years", "last 5 years": "peer giving, last 5 years", both: "peer giving, both" };
+const kindWords = k => { const b = String(k || "").split(",")[0].trim(); return KIND[b] || k; };
 const TIERS = {
   A: ["Tier A", "Founder of a 50+ staff firm, salary above US$250k in US buying power, or senior at a 10,000+ firm with 20+ years out"],
   B: ["Tier B", "Salary US$100k–250k in US buying power, or a senior title with 15+ years out"],
@@ -416,11 +705,23 @@ const TIERS = {
 };
 const BANDS = ["Top 1%", "Next 9%", "Next 15%", "Remaining 75%"];
 const BAND_SUB = ["ranks 1 to {a}", "to {b}", "to {c}", "the rest"];
+const NEVER = ["Notes written by fundraisers", "Open opportunities", "Assigned fundraiser", "Marital status", "Almabase gift totals", "Heritage Foundation code", "Past gifts (everyone here has none)"];
+
+// ---- state ----
+let D, W, N = 0, on = new Set(), rankBase, rankNow, order = [], probs, SCALE = 1.5, avgP = 0;
+let tab = "story", selected = null, masked = store.get("mask") === "1", page = 0, sigSel = null, sigGroup = "";
+const PAGE = 50;
+const F = { band: "", tier: "", cause: "", where: "", hostel: "", dept: "", q: "", cell: null };
+const facts = new Map();
+const winCache = new Map();
 let cut = [];
 const bandOf = r => r <= cut[0] ? 0 : r <= cut[1] ? 1 : r <= cut[2] ? 2 : 3;
 const nameOf = i => masked ? "Name hidden" : D.name[i];
 const where = i => [D.city[i], D.country[i] && D.country[i] !== "India" ? D.country[i] : ""].filter(Boolean).join(", ") || (D.country[i] || "—");
-const metaOf = i => [D.degree[i] && D.batch[i] !== "<NA>" ? `${D.degree[i]} ${D.batch[i]}` : D.degree[i], D.dept[i], D.hostel[i]].filter(Boolean).map(esc).join(" · ");
+const metaOf = i => [D.degree[i] && D.batch[i] ? `${D.degree[i]} ${D.batch[i]}` : D.degree[i], D.dept[i], D.hostel[i]].filter(Boolean).map(esc).join(" · ");
+const words = k => D.signals.find(s => s.key === k)?.words || k;
+const winLabel = w => (D.story.windows || []).find(r => r.key === w)?.label || w;
+const isDefaultWin = () => W.window === D.window;
 
 // ---- theme / mask ----
 function paintTheme() {
@@ -437,91 +738,466 @@ function paintMask() {
   $("#maskBtn .lbl").textContent = masked ? "Names hidden" : "Hide names";
 }
 paintMask();
-function toggleMask() { masked = !masked; store.set("mask", masked ? "1" : "0"); paintMask(); if (D) { renderList(); renderDetail(); } }
+function toggleMask() { masked = !masked; store.set("mask", masked ? "1" : "0"); paintMask(); if (D) { renderList(); } }
 $("#maskBtn").onclick = toggleMask;
+
+// ---- tabs ----
+const TABS = ["story", "tested", "inside", "signals", "approach"];
+function showTab(t, push = true) {
+  if (!TABS.includes(t)) t = "story";
+  tab = t;
+  $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  TABS.forEach(k => $("#v-" + k).hidden = k !== t);
+  if (push) history.replaceState(null, "", "#" + t);
+  if (t === "tested") placeRandLines();
+  if (t === "approach") renderList();
+  if (t === "inside") renderInside();
+  const at = $(".tab[aria-selected=true]"), bar = $(".tabs");
+  if (at && bar) bar.scrollLeft = at.offsetLeft - 16;
+  scrollTo({ top: 0, behavior: "auto" });
+}
+$$(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+addEventListener("hashchange", () => { if (D && location.hash.slice(1) !== tab) showTab(location.hash.slice(1), false); });
 
 // ---- scoring ----
 function compute() {
-  const z = Float64Array.from(D.base);
-  for (const s of on) { const p = D.pushes[s]; for (let i = 0; i < N; i++) z[i] += p[i] / 1000; }
-  probs = new Float64Array(N);
-  for (let i = 0; i < N; i++) probs[i] = sig(z[i]);
+  const z = Float64Array.from(W.base);
+  for (const s of on) { const p = W.pushes[s]; for (let i = 0; i < N; i++) z[i] += p[i] / 1000; }
+  probs = new Float64Array(N); let sum = 0;
+  for (let i = 0; i < N; i++) { probs[i] = sig(z[i]); sum += probs[i]; }
+  avgP = sum / N;
   order = Array.from({ length: N }, (_, i) => i).sort((a, b) => probs[b] - probs[a]);
   const r = new Int32Array(N); order.forEach((i, k) => r[i] = k + 1);
   return r;
 }
+async function loadWindow(w) {
+  if (!winCache.has(w)) winCache.set(w, await (await fetch("/window?w=" + encodeURIComponent(w))).json());
+  W = winCache.get(w);
+}
+async function setWindow(w) {
+  if (W && W.window === w) return;
+  toast(`Loading the ${winLabel(w).toLowerCase()} model…`);
+  await loadWindow(w);
+  page = 0;
+  await refresh();
+  renderTested(); renderSignals(); if (tab === "inside") renderInside();
+  toast(`Now ranking with the model trained on the ${winLabel(w).toLowerCase()}`);
+}
+let toastT;
+function toast(msg) {
+  $$(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+}
 
-// ---- exhibit 1: does it work ----
-function exhibitProof() {
-  const m = D.metrics, h = D.kinds.h, c = D.kinds.c;
-  const H = m[`Model H backtest (2024-26) | ${h}`];
-  const reu = m["Model H backtest by kind of first gift | reunion / batch legacy"];
-  const oth = m["Model H backtest by kind of first gift | other cause"];
-  const M1 = m["Major gift backtest | major_1l, logit"], M10 = m["Major gift backtest | major_10l, logit"];
-  const B = m["Model C check (2026-05-01 on) | Blend (H + C)"];
-  const rows = [
-    H && { lead: true, label: "All first gifts, 2024–26", sub: `${fmt(H.pos)} alumni`, ...H },
-    reu && { label: "Reunion and batch-legacy first gifts", sub: `${fmt(reu.pos)} alumni`, ...reu },
-    oth && { label: "First gifts to other causes", sub: `${fmt(oth.pos)} alumni`, ...oth },
-    M1 && { label: "Gave ₹1 lakh or more", sub: `${fmt(M1.pos)} alumni · separate major-gift score`, ...M1 },
-    M10 && { label: "Gave ₹10 lakh or more", sub: `${fmt(M10.pos)} alumni · separate major-gift score`, ...M10 },
-    B && { gap: true, label: "Live check: first gifts since May 2026", sub: `${fmt(B.pos)} alumni · this ranking`, ...B },
-  ].filter(Boolean);
-  const tip = r => `${r.label}: ${fmt(r.pos)} alumni gave; about ${fmt(r.pos * r.cap)} of them were in the top 10%` + (r.lo != null ? `. 95% range ${pct(r.lo, 0)} to ${pct(r.hi, 0)}.` : ".");
-  const chart = rows.map((r, k) => `
-    <div class="cap-row${r.gap ? " gap-above" : ""}" data-tip="${esc(tip(r))}">
-      <div class="cap-label">${esc(r.label)}<small>${esc(r.sub)}</small></div>
-      <div class="track"><div class="bar${r.lead ? " lead" : ""}" style="width:${r.cap * 100}%;animation-delay:${k * 50}ms"></div>
-        ${r.lo != null ? `<div class="whisk" style="left:${r.lo * 100}%;width:${(r.hi - r.lo) * 100}%"></div>` : ""}</div>
-      <div class="cap-val num">${pct(r.cap, 0)}<small>${(r.cap / 0.1).toFixed(1)}× random</small></div>
-    </div>`).join("");
-  const head = H ? `${Math.round(H.cap * 100) >= 50 ? "Half" : pct(H.cap, 0)} of the alumni who made a first gift in 2024–26 were already in the model's top 10%` : "How well the model found new donors";
-  return `<section class="exhibit" aria-labelledby="e1">
-    <div class="ex-head"><div>
-      <h2 id="e1"><span class="exn">Exhibit 1 · </span>${head}</h2>
-      <p class="dek">The model learned only from gifts up to 2023, then ranked every non-donor. Each bar is the share of a group of real first-time donors it had placed in its top 10%. Picking at random finds 10%.</p></div></div>
-    <div class="ex-body proof">
-      <div>
-        <div class="cap-chart" id="capChart">${chart}
-          <div class="rand-line" id="randLine"><span class="rand-tag">Random pick: 10%</span></div></div>
-        <div class="axis"><div></div><div class="axis-in">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("")}</div><div></div></div>
+// ========================================================================================
+// TAB 1 · What this is
+// ========================================================================================
+function renderStory() {
+  const S = D.story, n = D.n, H = D.horizon;
+  const def = (S.windows || []).find(r => r.key === D.window) || {};
+  const asOf = dateIN(D.as_of);
+  const nSig = D.signals.length, groups = [...new Set(D.signals.map(s => s.group))];
+  const src = S.n_signals_by_source || {};
+  const srcList = [["Raiser's Edge (CRM)", ["RE school", "RE gifts", "RE codes", "RE actions", "RE address"].reduce((a, k) => a + (src[k] || 0), 0)],
+    ["Almabase (alumni portal)", src["Almabase"] || 0], ["Netcore (DRF emails)", src["Netcore"] || 0], ["Live Alumni (jobs)", src["Live Alumni"] || 0], ["Prominent Companies research", src["Prominent Companies 2026"] || 0]];
+  const heldStart = S.held_out_test ? S.held_out_test.match(/\d{4}-\d{2}-\d{2}/)?.[0] : null;
+  const capTxt = def.cap != null ? pct(def.cap, 0) : "about half";
+
+  $("#v-story").innerHTML = `
+  <section class="exhibit">
+    <span class="kicker">The question</span>
+    <div class="ex-head"><h2 class="lead">Which of the ${fmt(n)} alumni who have never given to IIT Bombay are most likely to make a first gift in the next ${H} months?</h2>
+      <p class="dek">This page answers that for DRF. The model looks at yearly snapshots of alumni (Raiser's Edge goes back to 2007) and learns what the ones who went on to make a first gift had in common <i>before</i> they gave. The default model learns from the ${esc(winLabel(D.window).toLowerCase())}. It then scores every alumnus or alumna who has not given yet, ranks them, and says why. Fundraisers start at the top of the list.</p></div>
+    <div class="hero-nums">
+      <div><div class="big num">${fmt(S.expected_next)}</div><p>first gifts expected in the next ${H} months across all ${fmt(n)}, if nothing changes. About ${fmt(S.expected_top10)} of them from the top 10% of the list.</p></div>
+      <div><div class="big num">${capTxt}</div><p>of the alumni who actually made a first gift in a year the model had never seen were already in its top 10%. Picking at random finds 10%.</p></div>
+      <div><div class="big num">${nSig}</div><p>signals, from ${srcList.filter(s => s[1]).length} data sources, decide each score. Every score splits exactly into those signals, so every pick has reasons.</p></div>
+    </div>
+    <div class="source"><b>Source:</b> model ${esc(D.version)}, data to ${asOf}, run ${esc(D.computed_at)} UTC. Expected gifts are the sum of every alum's chance.</div>
+  </section>
+
+  <section class="exhibit">
+    <span class="kicker">How to read this page</span>
+    <div class="guide">
+      ${[["tested", "2", "How it was built and tested", "Which model, which training years, and how well it found real donors."],
+        ["inside", "3", "Inside the model", "Watch the model at work: its checklist, its 800 small trees, and one alum scored step by step."],
+        ["signals", "4", "The signals", `What the ${nSig} signals are, how much each counts, and what it rewards.`],
+        ["approach", "5", "Who to approach", `All ${fmt(n)} alumni, ranked, with reasons and talking points. Export to Excel.`]]
+        .map(([t, k, a, b]) => `<button data-go="${t}"${t === "story" ? ' data-sig="1"' : ""}><span class="gn">${k}</span><b>${a}</b><span>${b}</span></button>`).join("")}
+    </div>
+  </section>
+
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 1 · </span>From five data sources to a ranked call list, refreshed every month</h2>
+      <p class="dek">Follow the arrows left to right. Nothing on this page is written back into Raiser's Edge.</p></div>
+    <div class="ex-body">
+      <div class="flow">
+        <div class="node"><span class="kicker">1 · Data we already hold</span><h4>Five sources</h4>
+          <ul>${srcList.map(([a, b]) => `<li><span>${esc(a)}</span><span>${b} signal${b === 1 ? "" : "s"}</span></li>`).join("")}</ul>
+          <button class="link acc go" data-go="story" data-scroll="sources">Coverage of each source ${ic("arrow")}</button></div>
+        <div class="arrow">${ic("arrow")}</div>
+        <div class="node"><span class="kicker">2 · Turned into facts</span><h4>${nSig} signals in ${groups.length} groups</h4>
+          <p>${groups.map(esc).join(", ")}.</p>
+          <p>Each signal is checked for "leakage": facts that are only recorded <i>after</i> someone gives are thrown out.</p>
+          <button class="link acc go" data-go="signals">See every signal ${ic("arrow")}</button></div>
+        <div class="arrow">${ic("arrow")}</div>
+        <div class="node model"><span class="kicker">3 · The model</span><h4>Two views, averaged</h4>
+          <div class="mini"><div><b>History:</b> what alumni looked like before each first gift, one snapshot a year (${esc(winLabel(D.window).toLowerCase())} by default)</div><div><b>Today:</b> email clicks, portal, events, current job</div></div>
+          <p>Each is ${esc(kindWords(D.kinds.h))}.</p>
+          <button class="link acc go" data-go="tested">How it was chosen ${ic("arrow")}</button></div>
+        <div class="arrow">${ic("arrow")}</div>
+        <div class="node"><span class="kicker">4 · For every alum</span><h4>Score, reasons, capacity, cause</h4>
+          <p>Chance of a first gift in ${H} months; the signals behind it; capacity tier from job and salary rules; the cause similar alumni give to.</p>
+          <button class="link acc go" data-go="approach">See the list ${ic("arrow")}</button></div>
+        <div class="arrow">${ic("arrow")}</div>
+        <div class="node"><span class="kicker">5 · DRF acts</span><h4>Fundraisers reach out</h4>
+          <p>Top of the list first, using the talking points. Deep research runs on the shortlist only.</p></div>
       </div>
-      <aside class="how">
-        <h3>How a score is built</h3>
-        <ol>
-          <li><span><b>History model</b>, ${KIND[h] || h}: batch, hostel, department, reunion timing, membership and past DRF contact, as they stood before each gift.</span></li>
-          <li><span><b>Current model</b>, ${KIND[c] || c}: what we know today, such as email clicks, the alumni portal, job and events.</span></li>
-          <li><span><b>The ranking</b> averages the two equally. Each score splits exactly into named reasons, shown for any alum in Exhibit 4.</span></li>
-        </ol>
+      <div class="loop">${ic("loop")}<span>Every gift or non-response goes back into the next monthly run, so the model keeps learning from DRF's own outreach.</span></div>
+    </div>
+  </section>
+
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 2 · </span>What has happened so far</h2>
+      <p class="dek">The model changed after the leadership review: it now answers "who gives in the next ${H} months", not "who gave in 2024–26".</p></div>
+    <div class="ex-body"><ol class="timeline">
+      <li><time>Oct 2026</time><b>Plan agreed</b><p>Score 68,000 non-donors on whether they will give, to what, and how much to ask. Explainable to the CEO, CFO and COO.</p></li>
+      <li><time>4 Nov 2026</time><b>First model (v1)</b><p>Learnt from gifts up to 2023 and found half of the 2024–26 first-time donors in its top 10%.</p></li>
+      <li><time>17 Nov 2026</time><b>Leadership review</b><p>Asked for a forward-looking list, a choice of training years, and a check on a hostel that looked suspiciously strong.</p></li>
+      <li><time>19 Nov 2026</time><b>Second model (v2)</b><p>Learns from one snapshot per year since 2007. Several model types were compared; the training window and the hostel signal were tested.</p></li>
+      <li class="now"><time>${dateIN(D.computed_at.slice(0, 10))}</time><b>Latest run</b><p>${fmt(n)} never-donors scored on data to ${asOf}. Next: fundraisers use it, and outcomes feed the next run.</p></li>
+    </ol></div>
+  </section>
+
+  <section class="exhibit" id="sources">
+    <div class="ex-head"><h2><span class="exn">Exhibit 3 · </span>${S.sources ? "Raiser's Edge covers everyone; the other sources fill in part of the picture" : "Where the facts come from"}</h2>
+      <p class="dek">Share of living alumni each source could be matched to. A missing fact is never read as a "no": the model learns how much to trust a blank.</p></div>
+    <div class="ex-body two">
+      <div>${S.sources ? S.sources.filter(r => r.share != null).map(r => `<div class="srcrow" data-tip="${esc(r.link || "")}"><div class="lb">${esc(r.source)}<small>${esc(r.link || "")}</small></div>
+          <div class="hbar">${r.share != null ? `<i style="width:${Math.min(100, r.share * 100)}%"></i>` : ""}</div>
+          <div class="v num">${r.share != null ? pct(r.share, 0) : "—"}<small>${fmt(r.alumni)}</small></div></div>`).join("")
+        : D.signals.reduce((m, s) => (m[s.source] = Math.min(m[s.source] ?? 1, s.coverage ?? 1), m), {}) && Object.entries(D.signals.reduce((m, s) => (m[s.source] = Math.min(m[s.source] ?? 1, s.coverage ?? 1), m), {}))
+          .sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="srcrow"><div class="lb">${esc(k)}</div><div class="hbar"><i style="width:${v * 100}%"></i></div><div class="v num">${pct(v, 0)}</div></div>`).join("")}
+      </div>
+      <aside class="aside">
+        <h3>Never used to score anyone</h3>
+        <p>These are left out on purpose. They are recorded <i>because</i> someone was already being cultivated or had given, so they would let the model cheat.</p>
+        <div class="never" style="margin:0"><ul>${NEVER.concat((S.leak_dropped || []).map(r => r.words)).map(t => `<li>${esc(cap1(t))}</li>`).join("")}</ul></div>
+        <p style="margin-top:16px">Gender, religion and caste are not in the model.</p>
       </aside>
     </div>
-    <div class="source"><b>Source:</b> backtest on ${H ? fmt(H.n) : "—"} non-donor alumni, first gifts Jan 2024 to ${esc(D.as_of)}. Whiskers show the 95% range. Model ${esc(D.version)}, run ${esc(D.computed_at)} UTC.</div>
+    <div class="source"><b>Source:</b> ${S.sources ? "link report from the model run" : "share of alumni with a value for each source's signals"}; Raiser's Edge is the master record. Almabase, Live Alumni and the research link by RE lookup ID, Netcore by email address.</div>
   </section>`;
-}
-function placeRandLine() {
-  const t = document.querySelector("#capChart .track"), ch = $("#capChart"), line = $("#randLine");
-  if (!t || !line) return;
-  const a = t.getBoundingClientRect(), b = ch.getBoundingClientRect();
-  line.style.left = (a.left - b.left + a.width * 0.1) + "px"; line.style.top = "0px"; line.style.bottom = "0px";
 }
 
-// ---- exhibit 2: pipeline ----
-function exhibitPipeline() {
-  return `<section class="exhibit" aria-labelledby="e2">
-    <div class="ex-head"><div>
-      <h2 id="e2"></h2>
-      <p class="dek">Every non-donor, by chance of a first gift (columns) and capacity to give (rows). Capacity comes from written rules on job and salary data, not from the model. Click a cell to list those alumni in Exhibit 3.</p></div></div>
-    <div class="ex-body pipe"><div class="matrix-wrap"><table class="matrix" id="matrix"></table></div><div class="pipe-notes" id="pipeNotes"></div></div>
-    <div class="source"><b>Source:</b> capacity tiers from Live Alumni salary estimates and job titles, with salaries adjusted for purchasing power (World Bank 2025). Columns follow the ranking as it stands, so they move when signals are switched off.</div>
+// ========================================================================================
+// TAB 2 · How it was built and tested
+// ========================================================================================
+function capChart(rows, id) {
+  const tip = r => r.tip || `${r.label}: ${r.pos != null ? fmt(r.pos) + " alumni gave; about " + fmt(r.pos * r.cap) + " of them were in the top 10%" : ""}` + (r.lo != null ? `. 95% range ${pct(r.lo, 0)} to ${pct(r.hi, 0)}.` : ".");
+  return `<div class="cap-chart" id="${id}">${rows.map((r, k) => `
+    <div class="cap-row${r.gap ? " gap-above" : ""}${r.win ? " win-row" : ""}" ${r.win ? `role="radio" tabindex="0" data-win="${r.win}" aria-checked="${r.win === W.window}"` : ""} data-tip="${esc(tip(r))}">
+      <div class="cap-label">${r.win ? '<span class="radio"></span>' : ""}<span>${r.labelHTML || esc(r.label)}<small>${esc(r.sub || "")}</small></span></div>
+      <div class="track"><div class="bar${r.lead ? " lead" : ""}" style="width:${(r.cap || 0) * 100}%;animation-delay:${k * 50}ms"></div>
+        ${r.lo != null ? `<div class="whisk" style="left:${r.lo * 100}%;width:${(r.hi - r.lo) * 100}%"></div>` : ""}
+        ${r.tick != null ? `<div class="tick" style="left:calc(${r.tick * 100}% - 1px)"></div>` : ""}</div>
+      <div class="cap-val num">${pct(r.cap, 0)}<small>${r.valSub ?? `${(r.cap / 0.1).toFixed(1)}× random`}</small></div>
+    </div>`).join("")}
+    <div class="rand-line"><span class="rand-tag">Random pick: 10%</span></div></div>
+    <div class="axis"><div></div><div class="axis-in">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("")}</div><div></div></div>`;
+}
+function placeRandLines() {
+  $$(".cap-chart").forEach(ch => {
+    const t = ch.querySelector(".track"), line = ch.querySelector(".rand-line");
+    if (!t || !line) return;
+    const a = t.getBoundingClientRect(), b = ch.getBoundingClientRect();
+    if (!a.width) return;
+    line.style.left = (a.left - b.left + a.width * 0.1) + "px";
+  });
+}
+
+function renderTested() {
+  const S = D.story, H = D.horizon;
+  const wins = S.windows || [];
+  const cur = wins.find(r => r.key === W.window) || {}, def = wins.find(r => r.key === D.window) || {};
+  const v1 = wins.find(r => r.key === "v1 method");
+  const heldStart = S.held_out_test?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+  const heldTxt = heldStart ? `${dateIN(heldStart)} to ${dateIN(addYear(heldStart))}` : "the held-out year";
+  const prevYr = heldStart ? +heldStart.slice(0, 4) - 1 : null;
+  const blend = (S.model_c || []).find(r => /blend/i.test(r.model));
+  const major = S.major || [];
+  const m1 = major.find(r => /1l/.test(r.model)), m10 = major.find(r => /10l/.test(r.model));
+
+  // --- A: accuracy
+  const rows = [
+    cur.cap != null && { lead: true, label: `All first gifts, ${heldTxt}`, sub: `${fmt(cur.pos)} alumni made a first gift`, cap: cur.cap, lo: cur.lo, hi: cur.hi, pos: cur.pos },
+    cur.reunion != null && { label: "…to a reunion or batch-legacy campaign", sub: "about half of all first gifts", cap: cur.reunion },
+    cur.other != null && { label: "…to any other cause", sub: "scholarships, research, infrastructure and more", cap: cur.other },
+    cur.cap_prev != null && { label: `Second test year, ${prevYr}–${prevYr + 1}`, sub: "the same check one year earlier", cap: cur.cap_prev },
+    m1 && { gap: true, label: "Gave ₹1 lakh or more", sub: `${fmt(m1.pos)} alumni · separate major-gift score`, cap: m1.cap, lo: m1.lo, hi: m1.hi, pos: m1.pos },
+    m10 && { label: "Gave ₹10 lakh or more", sub: `${fmt(m10.pos)} alumni · separate major-gift score`, cap: m10.cap, lo: m10.lo, hi: m10.hi, pos: m10.pos },
+    blend && { gap: true, label: "Live check: first gifts since May 2026", sub: `${fmt(blend.pos)} alumni · the two views averaged`, cap: blend.cap, lo: blend.lo, hi: blend.hi, pos: blend.pos },
+    v1 && v1.cap != null && { gap: true, label: "For comparison: the first model's method", sub: "v1, one training snapshot", cap: v1.cap, lo: v1.lo, hi: v1.hi, pos: v1.pos },
+  ].filter(Boolean);
+  const times = cur.cap ? (cur.cap / 0.1).toFixed(1) : "—";
+
+  // --- B: model choice
+  const bk = S.bakeoff || [];
+  const combos = {};
+  bk.forEach(r => { const k = r.peer + "|" + r.model; (combos[k] ??= { peer: r.peer, model: r.model, chosen: r.chosen, y: {} }).y[r.year] = r.cap; });
+  const crow = Object.values(combos).map(c => { const ys = Object.entries(c.y).filter(([y]) => /^\d{4}$/.test(y)); const avg = c.y.average ?? ys.reduce((a, [, v]) => a + v, 0) / Math.max(1, ys.length); return { ...c, ys, avg }; })
+    .sort((a, b) => b.avg - a.avg);
+  const chosen = crow.find(c => c.chosen) || crow[0];
+  const bakeRows = crow.map(c => {
+    const [y1, y2] = c.ys.sort((a, b) => a[0] - b[0]);
+    return { lead: c.chosen, labelHTML: `${esc(KIND_SHORT[c.model] || c.model)}${c.chosen ? '<span class="pill">chosen</span>' : ""}`, sub: PEER[c.peer] || c.peer, cap: c.avg, tick: y1 ? y1[1] : null,
+      valSub: c.ys.map(([y, v]) => `’${String(y).slice(2)} ${pct(v, 0)}`).join(" · "),
+      tip: `${KIND_SHORT[c.model] || c.model}, ${PEER[c.peer] || c.peer}: average ${pct(c.avg, 0)} of new donors in the top 10%; ${c.ys.map(([y, v]) => `${y} test ${pct(v, 0)}`).join(", ")}` };
+  });
+
+  // --- C: window
+  const winRows = wins.filter(r => r.key !== "v1 method").map(r => ({
+    win: r.key, lead: r.key === W.window, cap: r.avg ?? r.cap, tick: r.cap,
+    labelHTML: `${esc(r.label)}${r.key === D.window ? '<span class="pill">default</span>' : ""}`,
+    sub: `trained on ${esc(r.cohorts || "")} · ${fmt(r.train_first_gifts || 0)} first gifts to learn from`,
+    valSub: `${r.overlap != null ? `${pct(r.overlap, 0)} same top 500` : ""}`,
+    tip: `${r.label}: ${pct(r.cap, 0)} on the ${heldStart?.slice(0, 4) || "latest"} test, ${pct(r.cap_prev, 0)} on the ${prevYr || "earlier"} test, average ${pct(r.avg, 0)}. ${r.overlap != null ? `${pct(r.overlap, 0)} of its top 500 are also in the default list's top 500.` : ""} Click to rank with it.` }));
+  const bestWin = wins.filter(r => r.key !== "v1 method").sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0))[0];
+
+  // --- D: stability
+  const st = (S.stability || [])[0];
+  let heat = "", stabHead = "Is any hostel strong only because of one old campaign?", callout = "";
+  if (st) {
+    const flagged = st.groups.filter(g => g.campaign);
+    const color = l => l == null ? "var(--raise)" : l >= 1 ? `color-mix(in oklab, var(--up) ${Math.round(Math.min(1, (l - 1) / 1.5) * 85)}%, var(--sheet))` : `color-mix(in oklab, var(--down) ${Math.round(Math.min(1, (1 - l) / 0.8) * 70)}%, var(--sheet))`;
+    const gs = [...st.groups].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0));
+    heat = `<div class="heat-wrap"><table class="heat"><thead><tr><th class="g"></th>${st.cohorts.map(c => `<th>${String(c).slice(2)}</th>`).join("")}<th class="o">Overall</th></tr></thead>
+      <tbody>${gs.map(g => `<tr class="${g.campaign ? "flag" : ""}"><th class="g">${g.campaign ? ic("flag") + " " : ""}${esc(g.group)}</th>${g.lift.map((l, k) => `<td style="background:${color(l)}" data-tip="${esc(`${g.group}, ${st.cohorts[k]}–${st.cohorts[k] + 1}: ${l == null ? "no alumni" : `${l.toFixed(1)}× the year's average first-gift rate (${g.firsts[k] ?? 0} first gifts)`}`)}">${l == null ? "" : l.toFixed(1)}</td>`).join("")}<th class="o num">${g.overall != null ? g.overall.toFixed(2) + "×" : "—"}</th></tr>`).join("")}</tbody></table></div>
+      <div class="heat-scale"><span>Gave less than the year's average</span><span class="ramp"></span><span>Gave more</span><span style="margin-left:16px">${ic("flag")} campaign-driven: most extra giving in a few years</span></div>`;
+    if (flagged.length) {
+      stabHead = `${flagged.map(g => g.group).join(" and ")} looked strong because of a few campaign years, not a lasting habit`;
+      callout = flagged.map(g => `<div class="callout"><b>${esc(g.group)}</b>: ${pct(g.share_top, 0)} of its extra first gifts came in ${esc(g.top_years)}. In those years it gave at ${g.lift_top}× the average; in all other years at ${g.lift_other}×${g.lift_recent != null ? `, and ${g.lift_recent}× in the last three` : ""}.</div>`).join("");
+    } else stabHead = "No hostel's strength rests on a single campaign";
+  }
+  const imp = W.importance || {}, totImp = Object.values(imp).reduce((a, b) => a + b, 0) || 1;
+  const hs = ["hostel_give_rate", "hostel_give_rate_5y", "batch_hostel_give_rate", "batch_hostel_give_rate_5y", "hostel"].filter(k => imp[k] != null);
+
+  $("#v-tested").innerHTML = `
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 4 · </span>Tested on a year it had never seen, its top 10% held ${pct(cur.cap, 0)} of the alumni who went on to give: ${times} times a random pick</h2>
+      <p class="dek">The model was trained only on years before ${heldStart ? dateIN(heldStart) : "the test year"}, then asked to rank every never-donor. A year later we checked who had actually given. Each bar is the share of those real donors it had put in its top 10%. The line in each bar shows the likely range.</p></div>
+    <div class="ex-body two">
+      <div>${capChart(rows, "capA")}</div>
+      <aside class="aside">
+        <h3>Reading this</h3>
+        <p><b>Top 10%</b> is about ${fmt(Math.round(D.n / 10))} alumni: roughly what DRF can approach in a year.</p>
+        <p><b>Reunion and batch-legacy gifts</b> are easiest to predict: timing gives them away. <b>Other causes</b> are harder, and still ${cur.other ? (cur.other / 0.1).toFixed(1) + "×" : "well above"} random.</p>
+        <p><b>Major gifts</b> use a separate score. Few alumni give ₹1 lakh or more as a first gift, so the ranges are wide.</p>
+        <p>The live check scores alumni who had not given by May 2026 and counts who gave since.</p>
+      </aside>
+    </div>
+    <div class="source"><b>Source:</b> held-out test on ${cur.pos ? fmt(cur.pos) : "—"} first-time donors, ${heldTxt}; ${esc(winLabel(W.window))} training window${isDefaultWin() ? "" : " (not the default)"}. Ranges are 95% bootstrap intervals. Model ${esc(D.version)}.</div>
+  </section>
+
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 5 · </span>${chosen ? `${chosen.model === "blend" ? "Averaging a weighted checklist with shallow decision trees" : esc(KIND_SHORT[chosen.model] || chosen.model)}, counting peer giving ${chosen.peer === "last 5 years" ? "over the last five years" : chosen.peer === "lifetime" ? "over all years" : "both ways"}, did best across two test years` : "How the model type was chosen"}</h2>
+      <p class="dek">Each combination was trained on the five years before a test year and scored on that year, for two different years. The bar is the average of the two; the dark mark is the earlier year. One year of about 300 donors is too few to separate close models, so the choice rests on both.</p></div>
+    <div class="ex-body two">
+      <div>${bakeRows.length ? capChart(bakeRows, "capB") : '<p class="note">The model comparison was not saved in this run. Re-run the v2 notebook to show it.</p>'}</div>
+      <aside class="aside">
+        <h3>The candidates in plain words</h3>
+        <p><b>Weighted checklist</b> (logistic regression): adds up points for each fact. Easy to read; good on gifts to causes other than reunions.</p>
+        <p><b>Shallow decision trees</b>: hundreds of small yes/no questions such as "25 years out and a Life Member?". Better at reunion timing.</p>
+        <p><b>Both, averaged</b>: keeps the strength of each. Its reasons still add up exactly.</p>
+        <p><b>Peer giving</b> is how many of an alum's batch, hostel and department have given, either ever or in the last five years.</p>
+        <p>An earlier, wider comparison of 13 model types (deeper trees, CatBoost, random forests, explainable boosting, neural networks) found none better than these.</p>
+      </aside>
+    </div>
+    <div class="source"><b>Source:</b> share of first-time donors in the top 10% on two held-out years; the chosen model is used in every training window below.</div>
+  </section>
+
+  <section class="exhibit" id="windows">
+    <div class="ex-head"><h2><span class="exn">Exhibit 6 · </span>Learning from the ${esc((winLabel(D.window) || "").toLowerCase())} works best; click any window to re-rank the list with it</h2>
+      <p class="dek">More years means more donors to learn from, but older years may not look like today. Each window was trained and tested the same way. The bar is the average of the two test years; the dark mark is the latest year alone. "Same top 500" says how many of its top 500 the default list shares.</p></div>
+    <div class="ex-body two">
+      <div>${capChart(winRows, "capC")}</div>
+      <aside class="aside">
+        <h3>What changes when you switch</h3>
+        <p>Every list, chart and export on this page uses the window you pick. The default is the window with the best average across both test years${bestWin ? `: <b>${esc(bestWin.label.toLowerCase())}</b>` : ""}.</p>
+        <p>Nothing is retrained live. Each window's model was built in advance by the monthly run.</p>
+        ${!isDefaultWin() ? `<p><button class="btn sm" data-win-reset>${ic("reset")}Back to the default window</button></p>` : ""}
+      </aside>
+    </div>
+    <div class="source"><b>Source:</b> each window trained on its yearly snapshots before the test year and tested on ${heldTxt} and the year before.</div>
+  </section>
+
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 7 · </span>${esc(stabHead)}</h2>
+      <p class="dek">Each square compares a hostel's first-gift rate in one year with that year's average across all hostels. Blue means more first gifts than average, orange fewer. A hostel that is blue in only a few years was lifted by a campaign; one that is blue most years has a giving habit.</p></div>
+    <div class="ex-body">${callout}${heat || '<p class="note">The stability check was not saved in this run.</p>'}
+      ${hs.length ? `<div class="plain" style="margin-top:20px"><b>What the model does about it:</b> it can use the hostel's giving rate over <i>all</i> years or over the <i>last five</i>. ${hs.map(k => `${esc(cap1(words(k)))}: ${pct(imp[k] / totImp, 0)} of the model's weight`).join("; ")}. A one-off campaign fades out of the five-year rate.</div>` : ""}
+    </div>
+    <div class="source"><b>Source:</b> yearly snapshots of never-donors by hostel; "campaign-driven" means ten or more extra first gifts with most of them in its three best years. The test finds such hostels from the data; nobody named one in advance.</div>
+  </section>
+
+  <section class="exhibit" id="walk">
+    <div class="ex-head"><h2><span class="exn">Exhibit 8 · </span>How one score is built, signal by signal</h2>
+      <p class="dek">Every alum starts at the average chance. Each signal then pushes it up (blue) or down (orange). The pushes add up exactly to the final chance, which is why every pick on this page comes with reasons. This example is the alum ranked first right now; the name is hidden.</p></div>
+    <div class="ex-body walk"><div id="walkBody"></div>
+      <aside class="aside">
+        <h3>Why the numbers look small</h3>
+        <p>Only about ${pct(avgP, 1)} of never-donors make a first gift in a given ${H} months. A chance of 5% is therefore <b>${(0.05 / avgP).toFixed(0)}× the average</b>: a strong prospect.</p>
+        <p>The model is not a verdict on anyone. It says where to start.</p>
+      </aside>
+    </div>
   </section>`;
+  requestAnimationFrame(placeRandLines);
+  renderWalk(0);
+}
+
+let walkK = 0, walkTimer = null;
+function renderWalk(k) {
+  const i = order[0];
+  const steps = [...on].map(s => [s, W.pushes[s][i] / 1000]).filter(([, v]) => Math.abs(v) > 0.01).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const K = 10, top = steps.slice(0, K), rest = steps.slice(K).reduce((a, [, v]) => a + v, 0);
+  const seq = top.concat(Math.abs(rest) > 1e-3 ? [["_rest", rest]] : []);
+  walkK = Math.max(0, Math.min(seq.length, k));
+  // the "average" start: the average chance across all alumni, expressed on the score scale
+  const z0 = Math.log(avgP / (1 - avgP));
+  const zFinal = W.base[i] + [...on].reduce((a, s) => a + W.pushes[s][i] / 1000, 0);
+  const shift = (zFinal - z0) - seq.reduce((a, [, v]) => a + v, 0);   // tiny remainder: base vs average
+  const zAt = n => z0 + seq.slice(0, n).reduce((a, [, v]) => a + v, 0) + (n === seq.length ? shift : 0);
+  const pNow = sig(zAt(walkK)), pEnd = sig(zFinal);
+  const max = Math.max(pEnd, ...seq.map((_, n) => sig(zAt(n + 1)))) * 1.15;
+  const ft = s => s === "_rest" ? `${steps.length - K} smaller signals together` : (facts.get(D.ids[i])?.facts?.[s] || words(s));
+  $("#walkBody").innerHTML = `
+    <div class="meter-l"><span>Chance of a first gift in ${D.horizon} months</span><span>Average ${pct(avgP)}</span></div>
+    <div class="meter"><i style="width:${(pNow / max) * 100}%"></i><span class="avgm" style="left:${(avgP / max) * 100}%"></span></div>
+    <div class="walk-now"><span class="big num">${pct(pNow)}</span><span>${walkK === 0 ? "the average never-donor" : walkK === seq.length ? `final chance: ${(pEnd / avgP).toFixed(0)}× the average, rank ${fmt(rankNow[i])}` : `after ${walkK} of ${seq.length} steps`}</span></div>
+    <ol class="steps">${seq.map(([s, v], n) => `<li class="${n < walkK ? "done" : ""}${n === walkK - 1 ? " cur" : ""}"><span class="d ${v > 0 ? "u" : "dn"}">${ic(v > 0 ? "up" : "down")}</span><span>${esc(cap1(ft(s)))}</span><span class="e num">${v >= 0 ? "×" : "÷"}${Math.exp(Math.abs(v)).toFixed(2)}</span></li>`).join("")}</ol>
+    <div class="ctl"><button class="btn sm" id="wBack" ${walkK === 0 ? "disabled" : ""}>${ic("left")}Back</button><button class="btn sm" id="wNext" ${walkK >= seq.length ? "disabled" : ""}>Next signal${ic("right")}</button>
+      <button class="btn sm primary" id="wPlay">${walkTimer ? ic("pause") + "Pause" : ic("play") + (walkK >= seq.length ? "Play again" : "Play")}</button>
+      <button class="link acc" data-open-alum="${i}">Open this alum in the list ${ic("arrow")}</button>
+      <button class="link acc" data-walk="${i}">Watch the full model score them ${ic("play")}</button></div>`;
+  $("#wBack").onclick = () => { stopWalk(); renderWalk(walkK - 1); };
+  $("#wNext").onclick = () => { stopWalk(); renderWalk(walkK + 1); };
+  $("#wPlay").onclick = () => {
+    if (walkTimer) { stopWalk(); renderWalk(walkK); return; }
+    if (walkK >= seq.length) walkK = 0;
+    walkTimer = setInterval(() => { if (walkK >= seq.length) { stopWalk(); renderWalk(walkK); return; } renderWalk(walkK + 1); }, reduceMotion ? 300 : 900);
+    renderWalk(walkK);
+  };
+  if (!facts.has(D.ids[i])) loadFacts([i]).then(() => renderWalk(walkK));
+}
+function stopWalk() { clearInterval(walkTimer); walkTimer = null; }
+
+// ========================================================================================
+// TAB 3 · Signals
+// ========================================================================================
+function renderSignals() {
+  const imp = W.importance, tot = Object.values(imp).reduce((a, b) => a + b, 0) || 1;
+  const list = D.signals.map(s => ({ ...s, w: (imp[s.key] || 0) / tot })).sort((a, b) => b.w - a.w);
+  const top5 = list.slice(0, 5).reduce((a, s) => a + s.w, 0);
+  const groups = [...new Set(D.signals.map(s => s.group))];
+  if (!sigSel) sigSel = list[0].key;
+  const shown = list.filter(s => !sigGroup || s.group === sigGroup);
+  const max = Math.max(...list.map(s => s.w));
+  $("#v-signals").innerHTML = `
+  <div class="pair">
+    <section class="exhibit">
+      <div class="ex-head"><h2><span class="exn">Exhibit 13 · </span>Five signals carry ${pct(top5, 0)} of the model's weight; ${esc(list[0].words)} counts most</h2>
+        <p class="dek">Weight is how much a signal moves scores on average, as a share of all signals together. Click a signal to see what the model rewards. Signals marked <span class="tag pitch">outreach</span> can shape what a fundraiser says.</p></div>
+      <div class="filters"><div class="fl">Group<div class="seg" id="sgGroup">${["", ...groups].map(g => `<button data-g="${esc(g)}" aria-pressed="${g === sigGroup}">${esc(g || "All")}</button>`).join("")}</div></div></div>
+      <div style="margin-top:20px" role="listbox" aria-label="Signals">
+        <div class="sigrow h"><span></span><span>Signal</span><span>Weight</span><span style="text-align:right">Share</span></div>
+        ${shown.map(s => `<div class="sigrow" role="option" tabindex="0" data-s="${s.key}" aria-selected="${s.key === sigSel}">
+          <span class="rn">${list.indexOf(s) + 1}</span>
+          <span class="nm">${esc(cap1(s.words))}${s.pitch ? '<span class="tag pitch">outreach</span>' : ""}${s.campaign ? '<span class="tag flag">campaign check</span>' : ""}${s.dated ? "" : '<span class="tag">today\'s value</span>'}${on.has(s.key) ? "" : '<span class="tag flag">switched off</span>'}
+            <small>${esc(s.group)} · ${esc(s.source)}${s.coverage != null ? ` · known for ${pct(s.coverage, 0)}` : ""}</small></span>
+          <span class="wb"><i style="width:${(100 * s.w / max).toFixed(0)}%"></i></span>
+          <span class="wv num">${pct(s.w, 0)}</span></div>`).join("")}
+      </div>
+      <div class="source"><b>Source:</b> average size of each signal's push across all ${fmt(D.n)} never-donors, ${esc(winLabel(W.window).toLowerCase())} window. "Today's value" means the fact is not dated, so it passed a leakage check before use.</div>
+    </section>
+    <section class="exhibit detail" id="sigDetail"></section>
+  </div>`;
+  renderSigDetail();
+}
+function renderSigDetail() {
+  const s = D.signals.find(x => x.key === sigSel); if (!s) return;
+  const eff = (W.effects || {})[s.key] || [];
+  const mx = Math.max(0.05, ...eff.map(e => Math.abs(e.push)));
+  const best = [...eff].sort((a, b) => b.push - a.push)[0], worst = [...eff].sort((a, b) => a.push - b.push)[0];
+  const x = v => Math.exp(Math.abs(v)).toFixed(2);
+  const sentence = best && worst && best !== worst
+    ? `Alumni with <b>${esc(best.label)}</b> get the biggest lift (×${x(best.push)} on average); <b>${esc(worst.label)}</b> the biggest drag (÷${x(worst.push)}).`
+    : "This signal barely moves scores.";
+  const imp = W.importance, tot = Object.values(imp).reduce((a, b) => a + b, 0) || 1;
+  $("#sigDetail").innerHTML = `
+    <span class="kicker">${esc(s.group)} · ${esc(s.source)}</span>
+    <h2 class="d-name">${esc(cap1(s.words))}</h2>
+    <div class="meta">${pct((imp[s.key] || 0) / tot, 1)} of the model's weight${s.coverage != null ? ` · known for ${pct(s.coverage, 0)} of alumni` : ""}${s.dated ? " · dated, as it stood before each gift" : " · today's value"}</div>
+    <div class="d-sec">
+      <h3>What the model rewards</h3>
+      <p>Average push on the chance of a first gift for alumni with each value. Bars right of the line raise the chance; left lower it.</p>
+      <div class="plain">${sentence}</div>
+      <div class="eff"><div class="eff-head">Value</div><div class="eff-head c"><span>lowers</span><span>raises</span></div><div class="eff-head" style="text-align:right">Effect</div>
+      ${eff.map(e => `<div class="eff-l" data-tip="${esc(`${e.label}: ${fmt(e.n)} alumni; on average ${e.push >= 0 ? "×" : "÷"}${x(e.push)} on the chance`)}">${esc(e.label)}<small>${fmt(e.n)} alumni</small></div>
+        <div class="eff-t"><div class="eff-b ${e.push >= 0 ? "up" : "down"}" style="width:${Math.min(50, Math.abs(e.push) / mx * 50)}%"></div></div>
+        <div class="eff-v num">${e.push >= 0 ? "×" : "÷"}${x(e.push)}</div>`).join("")}</div>
+    </div>
+    <div class="d-sec">
+      <h3>In outreach</h3>
+      <p>${s.pitch ? "When this signal raises an alum's chance, the list and the export turn it into a talking point, for example a reunion year, a hostel or a city meet." : "This is a model signal, not a talking point. It helps rank alumni but is not something to say to them."}</p>
+      ${s.campaign ? `<div class="offnote">The hostel signals were checked for campaign-driven hostels (Exhibit 7). Lean on other talking points for flagged hostels.</div>` : ""}
+    </div>
+    <div class="source"><b>Source:</b> ${esc(winLabel(W.window).toLowerCase())} window; groups with fewer than 30 alumni are not shown. Effects are averages: the same value can push differently for two alumni because the trees combine signals.</div>`;
+}
+
+// ========================================================================================
+// TAB 4 · Who to approach
+// ========================================================================================
+function renderApproachShell() {
+  const causes = [...new Set(D.cause.filter(Boolean))].sort();
+  const hostels = [...new Set(D.hostel.filter(Boolean))].sort((a, b) => (parseInt(a.slice(1)) || 999) - (parseInt(b.slice(1)) || 999) || a.localeCompare(b));
+  const depts = [...new Set(D.dept.filter(Boolean))].sort();
+  $("#v-approach").innerHTML = `
+  <section class="exhibit">
+    <div class="ex-head"><h2 id="e14"></h2>
+      <p class="dek">Every never-donor, by chance of a first gift (columns) and capacity to give (rows). Capacity comes from written rules on job and salary data, not from the model. Click a cell to list those alumni below.</p></div>
+    <div class="ex-body pipe"><div class="matrix-wrap"><table class="matrix" id="matrix"></table></div><div class="pipe-notes" id="pipeNotes"></div></div>
+    <div class="source"><b>Source:</b> capacity tiers from Live Alumni and research salary estimates and job titles, with salaries adjusted for purchasing power (World Bank 2025). Columns follow the ranking as it stands.</div>
+  </section>
+  <div class="pair">
+    <section class="exhibit" id="ex15">
+      <div class="ex-head"><h2 id="e15"></h2><p class="dek" id="e15dek"></p></div>
+      <div class="filters">
+        <div class="fl">Ranking band<div class="seg" id="bandF">${[["", "Everyone"], ["0", "Top 1%"], ["1", "Top 10%"], ["2", "Top 25%"]].map(([v, l]) => `<button data-b="${v}" aria-pressed="${v === F.band}">${l}</button>`).join("")}</div></div>
+        <div class="fl">Capacity<div class="seg" id="tierF">${["", "A", "B", "C", "U"].map(t => `<button data-t="${t}" aria-pressed="${t === F.tier}">${t || "Any"}</button>`).join("")}</div></div>
+        <div class="fl">Lives<div class="seg" id="whereF">${[["", "Anywhere"], ["in", "India"], ["out", "Abroad"]].map(([v, l]) => `<button data-w="${v}" aria-pressed="${v === F.where}">${l}</button>`).join("")}</div></div>
+        <label class="fl">Likely cause<select id="causeF"><option value="">Any cause</option>${causes.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+        <label class="fl">Hostel<select id="hostelF"><option value="">Any hostel</option>${hostels.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+        <label class="fl">Department<select id="deptF"><option value="">Any department</option>${depts.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+        <label class="fl">Find<span class="search">${ic("search")}<input id="qF" type="search" placeholder="Name, RE ID or batch" autocomplete="off"></span></label>
+        <button class="chipf" id="cellChip" hidden></button>
+      </div>
+      <div class="listbar"><span id="count"></span>
+        <span class="pager"><button class="sigopen" id="sigOpen2" aria-haspopup="dialog"></button>
+          <button class="btn primary" id="exportBtn">${ic("download")}<span></span></button></span></div>
+      <div class="list" role="listbox" aria-label="Ranked alumni"><div class="lr h" aria-hidden="true"><span>Rank</span><span>Alum</span><span class="hide-s">Strongest reasons</span><span class="r">Chance in ${D.horizon} months</span><span class="r hide-s">Capacity</span></div>
+        <div id="rows"></div></div>
+      <div class="listbar"><span class="pager"><button class="iconbtn" id="pgPrev" aria-label="Previous page">${ic("left")}</button><span id="pgTxt" class="num"></span><button class="iconbtn" id="pgNext" aria-label="Next page">${ic("right")}</button></span><span></span></div>
+      <div class="source" id="src15"></div>
+    </section>
+    <section class="exhibit detail" aria-labelledby="e16" id="detail"></section>
+  </div>`;
 }
 function renderPipeline() {
   const cnt = { A: [0, 0, 0, 0], B: [0, 0, 0, 0], C: [0, 0, 0, 0], U: [0, 0, 0, 0] };
   for (let i = 0; i < N; i++) { const t = cnt[D.tier[i]] ? D.tier[i] : "U"; cnt[t][bandOf(rankNow[i])]++; }
   const max = Math.max(...Object.values(cnt).flat());
   const colTot = [0, 1, 2, 3].map(b => Object.values(cnt).reduce((a, r) => a + r[b], 0));
-  // emphasis follows the finding: top 10% x Tier A/B in navy (darker = more), top 10% x unknown as the
-  // enrichment ask, everything else a quiet neutral step by count
   const kind = (t, b) => b <= 1 && (t === "A" || t === "B") ? "focus" : b <= 1 && t === "U" ? "ask" : "";
   const shade = (n, t, b) => { const k = Math.log(n + 1) / Math.log(max + 1), c = kind(t, b);
     return c === "focus" ? [`color-mix(in oklab, var(--seq-hi) ${Math.round(62 + k * 30)}%, var(--sheet))`, "var(--sheet)"]
@@ -536,201 +1212,518 @@ function renderPipeline() {
       <tr class="tot"><td></td>${colTot.map(n => `<td class="num">${fmt(n)}</td>`).join("")}<td class="num">${fmt(N)}</td></tr></tbody>`;
   const top10 = colTot[0] + colTot[1], a10 = cnt.A[0] + cnt.A[1], b10 = cnt.B[0] + cnt.B[1], u10 = cnt.U[0] + cnt.U[1];
   const uAll = cnt.U.reduce((a, b) => a + b, 0);
-  $("#e2").innerHTML = `<span class="exn">Exhibit 2 · </span>Of the ${fmt(top10)} alumni most likely to give, ${fmt(a10 + b10)} have Tier&nbsp;A or&nbsp;B capacity`;
+  $("#e14").innerHTML = `<span class="exn">Exhibit 14 · </span>Of the ${fmt(top10)} alumni most likely to give, ${fmt(a10 + b10)} have Tier&nbsp;A or&nbsp;B capacity`;
   $("#pipeNotes").innerHTML = `
     <p><span class="key focus"></span><span><b>${fmt(a10 + b10)} to approach first.</b> The top 10% with Tier A or B capacity. ${fmt(cnt.A[0] + cnt.B[0])} of them are in the top 1%.</span></p>
     <p><span class="key ask"></span><span><b>${fmt(u10)} to size first.</b> The top 10% with no job or salary data. Enrichment would place them in a tier. Across everyone, ${fmt(uAll)} (${pct(uAll / N, 0)}) are not known.</span></p>
-    <p><span class="key none"></span><span><b>${fmt(a10)} Tier A</b> alumni are in the top 10%, ${pct(a10 / Math.max(1, cnt.A.reduce((a, b) => a + b, 0)), 0)} of all Tier A non-donors.</span></p>`;
+    <p><span class="key"></span><span><b>${fmt(a10)} Tier A</b> alumni are in the top 10%, ${pct(a10 / Math.max(1, cnt.A.reduce((a, b) => a + b, 0)), 0)} of all Tier A non-donors.</span></p>`;
 }
 
-// ---- exhibits 3 + 4 ----
-function exhibitPair() {
-  const causes = [...new Set(D.cause.filter(Boolean))].sort();
-  return `<div class="pair">
-    <section class="exhibit" aria-labelledby="e3" id="ex3">
-      <div class="ex-head"><div><h2 id="e3"></h2>
-        <p class="dek" id="e3dek"></p></div></div>
-      <div class="filters">
-        <div class="fl">Show<div class="seg" id="topN">${[10, 25, 50, 100].map(n => `<button data-n="${n}" aria-pressed="${n === topN}">Top ${n}</button>`).join("")}</div></div>
-        <div class="fl">Capacity<div class="seg" id="tierF">${["", "A", "B", "C", "U"].map(t => `<button data-t="${t}" aria-pressed="${t === F.tier}">${t || "Any"}</button>`).join("")}</div></div>
-        <label class="fl">Likely cause<select id="causeF"><option value="">Any cause</option>${causes.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
-        <div class="fl">Lives<div class="seg" id="whereF">${[["", "Anywhere"], ["in", "In India"], ["out", "Abroad"]].map(([v, l]) => `<button data-w="${v}" aria-pressed="${v === F.where}">${l}</button>`).join("")}</div></div>
-        <div class="fl">Signals<button class="sigopen" id="sigOpen2" aria-haspopup="dialog"></button></div>
-        <button class="chipf" id="cellChip" hidden></button>
-      </div>
-      <div class="list" role="listbox" aria-label="Ranked alumni"><div class="lr h" aria-hidden="true"><span>Rank</span><span>Alum</span><span class="hide-s">Strongest reasons</span><span class="r">Chance in 3 years</span><span class="r hide-s">Capacity</span></div>
-        <div id="rows"></div></div>
-      <div class="source" id="src3"></div>
-    </section>
-    <section class="exhibit detail" aria-labelledby="e4" id="detail"></section>
-  </div>`;
-}
-
-function filtered() {
+function filteredAll() {
+  const q = F.q.trim().toLowerCase();
   const out = [];
   for (const i of order) {
+    if (F.band !== "" && bandOf(rankNow[i]) > +F.band) continue;
     if (F.tier && D.tier[i] !== F.tier) continue;
     if (F.cause && D.cause[i] !== F.cause) continue;
+    if (F.hostel && D.hostel[i] !== F.hostel) continue;
+    if (F.dept && D.dept[i] !== F.dept) continue;
     if (F.where === "in" && D.country[i] !== "India") continue;
     if (F.where === "out" && (!D.country[i] || D.country[i] === "India")) continue;
     if (F.cell && (D.tier[i] !== F.cell.tier || bandOf(rankNow[i]) !== F.cell.band)) continue;
-    out.push(i); if (out.length >= topN) break;
+    if (q && !(D.lookup[i] === q || D.batch[i] === q || (!masked && D.name[i].toLowerCase().includes(q)))) continue;
+    out.push(i);
   }
   return out;
 }
+const filterWords = () => [F.cell && `${TIERS[F.cell.tier][0]} in the ${BANDS[F.cell.band].toLowerCase()}`, F.band !== "" && ["top 1%", "top 10%", "top 25%"][+F.band],
+  F.tier && `Tier ${F.tier}`, F.cause, F.hostel, F.dept, F.where === "in" ? "in India" : F.where === "out" ? "abroad" : "", F.q && `matching "${F.q}"`].filter(Boolean).join(", ");
 
 async function loadFacts(idx) {
-  const need = idx.map(i => D.ids[i]).filter(id => !facts.has(id));
+  const need = [...new Set(idx.map(i => D.ids[i]))].filter(id => !facts.has(id));
   for (let k = 0; k < need.length; k += 100) {
     const r = await fetch("/facts?ids=" + need.slice(k, k + 100).join(","));
     for (const [id, v] of Object.entries(await r.json())) facts.set(+id, v);
   }
 }
 function topPushes(i, n) {
-  return [...on].map(s => [s, D.pushes[s][i]]).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n);
+  return [...on].map(s => [s, W.pushes[s][i]]).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n);
 }
-const factText = (i, s) => facts.get(D.ids[i])?.facts?.[s] || D.signals.find(x => x.key === s)?.words || s;
+const factText = (i, s) => facts.get(D.ids[i])?.facts?.[s] || words(s);
 
-let shown = [];
+let all = [], shown = [];
 async function renderList() {
-  shown = filtered();
+  if (!$("#rows")) return;
+  all = filteredAll();
+  const pages = Math.max(1, Math.ceil(all.length / PAGE));
+  page = Math.min(page, pages - 1);
+  shown = all.slice(page * PAGE, page * PAGE + PAGE);
   await loadFacts(shown.concat(selected != null ? [selected] : []));
-  const allOn = on.size === D.signals.length;
-  const nA = shown.filter(i => D.tier[i] === "A" || D.tier[i] === "B").length, abroad = shown.filter(i => D.country[i] && D.country[i] !== "India").length;
-  const filt = F.tier || F.cause || F.where || F.cell;
+  const changed = on.size !== D.signals.length || !isDefaultWin();
+  const fw = filterWords();
+  const nAB = all.filter(i => D.tier[i] === "A" || D.tier[i] === "B").length;
+  $("#e15").innerHTML = '<span class="exn">Exhibit 15 · </span>' + esc(all.length ? `${fmt(all.length)} ${fw ? "alumni match" : "never-donors, ranked"}; ${fmt(nAB)} have Tier A or B capacity` : "No alumni match these filters");
+  $("#e15dek").textContent = `Ranked by chance of a first gift in the next ${D.horizon} months. Click a row, or use the arrow keys, to see why and how to open the conversation.` + (changed ? " Arrows show the move against the default list." : "");
+  $("#count").textContent = all.length ? `Showing ${fmt(page * PAGE + 1)}–${fmt(page * PAGE + shown.length)} of ${fmt(all.length)}` : "";
+  $("#pgTxt").textContent = `Page ${page + 1} of ${fmt(pages)}`;
+  $("#pgPrev").disabled = page <= 0; $("#pgNext").disabled = page >= pages - 1;
+  $("#exportBtn span").textContent = `Export ${fmt(all.length)} to Excel`;
+  $("#exportBtn").disabled = !all.length;
   const offN = D.signals.length - on.size;
-  $("#src3").innerHTML = `<b>Source:</b> ranking from model ${esc(D.version)}, the history and current models averaged, data to ${esc(D.as_of)}. `
-    + (offN ? `${offN} signal${offN > 1 ? "s" : ""} switched off. ` : "All signals on. ")
-    + (filt ? "Filtered: " + [F.cell && `${TIERS[F.cell.tier][0]} in the ${BANDS[F.cell.band].toLowerCase()}`, F.tier && `Tier ${F.tier}`, F.cause, F.where === "in" ? "in India" : F.where === "out" ? "abroad" : ""].filter(Boolean).join(", ") + "." : "No filters.");
-  $("#e3").innerHTML = '<span class="exn">Exhibit 3 · </span>' + esc(shown.length ? `The top ${shown.length}${filt ? " that match" : ""}: ${[nA && `${nA} with Tier A or B capacity`, `${abroad} living abroad`].filter(Boolean).join(", ")}` : "No alumni match these filters");
-  $("#e3dek").textContent = "Ranked by chance of a first gift in the next three years. Click a row, or use the arrow keys, to see why."
-    + (allOn ? "" : " Ranks reflect the signals switched off.");
+  $("#src15").innerHTML = `<b>Source:</b> ranking from model ${esc(D.version)}, ${esc(winLabel(W.window).toLowerCase())} window${isDefaultWin() ? "" : " (not the default)"}, data to ${esc(dateIN(D.as_of))}. `
+    + (offN ? `${offN} signal${offN > 1 ? "s" : ""} switched off. ` : "All signals on. ") + (fw ? `Filtered: ${esc(fw)}.` : "No filters.");
   const ch = $("#cellChip");
   if (F.cell) { ch.hidden = false; ch.innerHTML = `${TIERS[F.cell.tier][0]} · ${BANDS[F.cell.band]} ${ic("x")}`; ch.setAttribute("aria-label", "Clear the pipeline cell filter"); }
   else ch.hidden = true;
-  if (!shown.length) { $("#rows").innerHTML = `<div class="empty">No alumni in the ranking match these filters. <button class="link" id="clearF">Clear the filters</button></div>`; renderDetail(); return; }
+  if (!shown.length) { $("#rows").innerHTML = `<div class="empty">No alumni in the ranking match these filters. <button class="link acc" id="clearF">Clear the filters</button></div>`; selected = null; renderDetail(); return; }
   if (selected == null || !shown.includes(selected)) selected = shown[0];
   $("#rows").innerHTML = shown.map(i => {
-    const r = rankNow[i], d = rank0[i] - r;
-    const mv = allOn ? "" : rank0[i] > Math.max(topN, r + 50) ? `<span class="mv up">${ic("up")}was ${fmt(rank0[i])}</span>`
+    const r = rankNow[i], d = rankBase[i] - r;
+    const mv = !changed ? "" : Math.abs(d) > 999 ? `<span class="mv ${d > 0 ? "up" : "down"}">${ic(d > 0 ? "up" : "down")}was ${fmt(rankBase[i])}</span>`
       : d > 0 ? `<span class="mv up">${ic("up")}${d}</span>` : d < 0 ? `<span class="mv down">${ic("down")}${-d}</span>` : `<span class="mv">no change</span>`;
     const why = topPushes(i, 2).map(([s, v]) => `<span>${ic(v > 0 ? "up" : "down", v > 0 ? "u" : "d")}<span>${esc(factText(i, s))}</span></span>`).join("");
     return `<div class="lr" data-i="${i}" role="option" tabindex="0" aria-selected="${i === selected}">
       <div class="rk num">${fmt(r)}${mv}</div>
       <div><div class="nm">${esc(nameOf(i))}</div><div class="meta">${metaOf(i)}</div><div class="place">${esc(where(i))}</div></div>
       <div class="hide-s"><div class="why">${why}</div></div>
-      <div class="r pc num">${pct(probs[i])}</div>
+      <div class="r pc num">${pct(probs[i])}<small>${(probs[i] / avgP).toFixed(1)}× avg</small></div>
       <div class="r capc"><span class="tier ${D.tier[i]}" title="${esc(TIERS[D.tier[i]]?.[1] || "")}">${D.tier[i]}</span></div></div>`;
   }).join("");
-  document.querySelectorAll(".why .u").forEach(e => e.style.color = "var(--up)");
-  document.querySelectorAll(".why .d").forEach(e => e.style.color = "var(--down)");
   renderDetail();
 }
 
 function renderDetail() {
-  const el = $("#detail");
-  if (!shown.length || selected == null) { el.innerHTML = `<div class="ex-head"><div><h2 id="e4"><span class="exn">Exhibit 4 · </span>Why this alum</h2><p class="dek">Pick an alum in Exhibit 3.</p></div></div>`; return; }
+  const el = $("#detail"); if (!el) return;
+  if (!shown.length || selected == null) { el.innerHTML = `<h2 class="d-name" id="e16"><span class="exn">Exhibit 16 · </span>Why this alum</h2><p class="dek">Pick an alum in the list.</p>`; return; }
   const i = selected, x = facts.get(D.ids[i]) || {}, k = shown.indexOf(i);
-  const p0 = sig(D.base[i]), p1 = probs[i];
-  const steps = [...on].map(s => [s, D.pushes[s][i] / 1000]).filter(([, v]) => Math.abs(v) > 1e-3).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const p1 = probs[i];
+  const steps = [...on].map(s => [s, W.pushes[s][i] / 1000]).filter(([, v]) => Math.abs(v) > 1e-3).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const K = 10, rows = steps.slice(0, K).map(([s, v]) => ({ label: factText(i, s), v }));
   if (steps.length > K) rows.push({ label: `${steps.length - K} smaller signals together`, v: steps.slice(K).reduce((a, [, v]) => a + v, 0), other: true });
   const mult = v => v >= 0 ? `×${Math.exp(v).toFixed(1)}` : `÷${Math.exp(-v).toFixed(1)}`;
   const wf = rows.map(r => {
     const w = Math.min(1, Math.abs(r.v) / SCALE) * 50, up = r.v > 0, clip = Math.abs(r.v) > SCALE;
-    const t = `${r.label}: makes a first gift about ${Math.exp(Math.abs(r.v)).toFixed(1)} times ${up ? "more" : "less"} likely than for the average non-donor`;
+    const t = `${r.label}: makes a first gift about ${Math.exp(Math.abs(r.v)).toFixed(1)} times ${up ? "more" : "less"} likely`;
     return `<div class="wf-l${r.other ? " other" : ""}" data-tip="${esc(t)}">${esc(r.label)}</div>
       <div class="wf-t" data-tip="${esc(t)}"><div class="wf-b ${up ? "up" : "down"}${r.other ? " other" : ""}${clip ? " clip" : ""}" style="width:${w}%"></div></div>
       <div class="wf-v num">${mult(r.v)}</div>`;
   }).join("");
+  // talking points: this alum's positive, pitchable signals, strongest first
+  const hooks = [], seen = new Set(), later = [];
+  const GENERIC = new Set(["degree_group", "portal_registered", "yrs_on_portal", "country_group"]);
+  steps.filter(([s, v]) => v > 0 && x.hooks?.[s]).forEach(([s]) => { const h = x.hooks[s]; if (seen.has(h)) return; seen.add(h); (GENERIC.has(s) ? later : hooks).push(h); });
+  const tp = hooks.concat(later).slice(0, 3);
   const off = D.signals.filter(s => !on.has(s.key));
   const sal = x.salary_usd ? `US$${fmt(x.salary_usd / 1000)}k${x.salary_country && x.salary_country !== "United States" ? ` in ${esc(x.salary_country)}, about US$${fmt(x.salary_ppp_usd / 1000)}k in US buying power` : ""}` : "";
   const tier = D.tier[i];
   el.innerHTML = `
-    <div class="d-top"><span></span>
-      <div class="stepper"><span class="num">${k + 1} of ${shown.length}</span>
-        <button class="iconbtn" id="prev" aria-label="Previous alum" ${k <= 0 ? "disabled" : ""}>${ic("left")}</button>
-        <button class="iconbtn" id="next" aria-label="Next alum" ${k >= shown.length - 1 ? "disabled" : ""}>${ic("right")}</button></div></div>
-    <h2 class="d-name" id="e4"><span class="exn">Exhibit 4 · </span>${esc(nameOf(i))}</h2>
+    <div class="d-top"><span class="kicker" style="margin:0">Exhibit 16 · Why this alum</span>
+      <div class="stepper"><span class="num">${page * PAGE + k + 1} of ${fmt(all.length)}</span>
+        <button class="iconbtn" id="prev" aria-label="Previous alum" ${k <= 0 && page <= 0 ? "disabled" : ""}>${ic("left")}</button>
+        <button class="iconbtn" id="next" aria-label="Next alum" ${page * PAGE + k >= all.length - 1 ? "disabled" : ""}>${ic("right")}</button></div></div>
+    <h2 class="d-name" id="e16">${esc(nameOf(i))}</h2>
     <div class="meta">${metaOf(i)} · ${esc(where(i))}${masked ? "" : ` · RE ${esc(D.lookup[i])}`}</div>
     <dl class="facts">
-      <div class="fact"><dt>Chance of a first gift in 3 years</dt><dd><span class="v num">${pct(p1)}</span><span class="s">${(p1 / p0).toFixed(0)}× the average non-donor (${pct(p0)}) · rank ${fmt(rankNow[i])}</span></dd></div>
+      <div class="fact"><dt>Chance of a first gift in ${D.horizon} months</dt><dd><span class="v num">${pct(p1)}</span><span class="s">${(p1 / avgP).toFixed(1)}× the average never-donor (${pct(avgP)}) · rank ${fmt(rankNow[i])}</span></dd></div>
       <div class="fact"><dt>Capacity</dt><dd><span class="v"><span class="tier ${tier}">${tier}</span>${TIERS[tier]?.[0] || tier}</span><span class="s">${esc(cap1(x.capacity_rule || ""))}${sal ? `. Salary ${sal}` : ""}</span></dd></div>
       <div class="fact"><dt>Likely cause</dt><dd><span class="v" style="font-size:20px">${esc(D.cause[i] || "Not known")}</span><span class="s">${x.affinity_basis ? `${pct(x.affinity_share, 0)} of gifts by their ${esc(x.affinity_basis)} peers` : "Too few gifts by peers to tell"}</span></dd></div>
       <div class="fact"><dt>Chance of giving ₹1 lakh or more</dt><dd><span class="v num">${x.p_major_1l != null ? pct(x.p_major_1l) : "—"}</span><span class="s">Separate major-gift score, outside reunion and batch-legacy campaigns</span></dd></div>
     </dl>
+    <button class="btn" data-walk="${i}" style="margin-top:16px">${ic("play")}Watch the model score this alum</button>
+    <div class="d-sec">
+      <h3>How to open the conversation</h3>
+      <p>Built from the signals that raise this alum's chance. Check before use; they never mention pay.</p>
+      ${tp.length ? `<ul class="hooks">${tp.map(h => `<li>${ic("msg")}<span>${esc(h)}</span></li>`).join("")}</ul>` : `<p class="note">None of this alum's strongest signals is something to say. Use the likely cause.</p>`}
+    </div>
     <div class="d-sec">
       <h3 style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">Why the model picked them<button class="link" id="sigOpen4" style="font:400 13px/1.4 var(--sans);color:var(--ink-2)">Switch signals on or off</button></h3>
-      <p>Each fact makes a first gift more likely (blue) or less likely (orange) than for the average non-donor. Bars share one scale for every alum, so they can be compared.</p>
-      <div class="wf-sum"><span>Average non-donor <b class="num">${pct(p0)}</b></span><span>This alum <b class="num">${pct(p1)}</b></span></div>
+      <p>Each fact makes a first gift more likely (blue) or less likely (orange) than for the average never-donor. Bars share one scale for every alum.</p>
+      <div class="wf-sum"><span>Average never-donor <b class="num">${pct(avgP)}</b></span><span>This alum <b class="num">${pct(p1)}</b></span></div>
       <div class="wf"><div class="wf-head">Fact</div><div class="wf-head c"><span>less likely</span><span>more likely</span></div><div class="wf-head" style="text-align:right">Effect</div>${wf}</div>
       ${off.length ? `<div class="offnote">Switched off and not counted: ${off.map(s => esc(s.words)).join("; ")}.</div>` : ""}
     </div>
     <div class="d-sec">
       <h3>Who could introduce them</h3>
       ${x.connectors?.length ? `<p>Ranked by how many ties they share.</p><ul class="conn">${x.connectors.map(c => `<li><span>${esc(masked ? "Name hidden" : c.name)}</span><span class="ties">${esc(c.ties)}</span></li>`).join("")}</ul>`
-        : `<p class="note">Connectors were worked out for the model's own top 500 only.</p>`}
+        : `<p class="note">Connectors are worked out for the default list's top 500 only.</p>`}
     </div>
-    <div class="source"><b>Source:</b> each reason is that signal's SHAP contribution to the log-odds score from the history and current models, weighted equally, so the reasons add up exactly to the score. Connectors come from shared batch, hostel, department, city and employer in RE. Model ${esc(D.version)}.</div>`;
+    <div class="source"><b>Source:</b> each reason is that signal's exact share of the score from the two averaged models, so the reasons add up to the chance. Connectors come from shared batch, hostel, department, city and employer in RE. Model ${esc(D.version)}.</div>`;
   $("#prev")?.addEventListener("click", () => step(-1));
   $("#next")?.addEventListener("click", () => step(1));
 }
 async function step(d) {
-  const k = shown.indexOf(selected), n = Math.max(0, Math.min(shown.length - 1, k + d));
-  if (n === k) return; selected = shown[n];
-  document.querySelectorAll("#rows [data-i]").forEach(tr => tr.setAttribute("aria-selected", +tr.dataset.i === selected));
-  await loadFacts([selected]); renderDetail();
+  const g = all.indexOf(selected), n = Math.max(0, Math.min(all.length - 1, g + d));
+  if (n === g) return;
+  selected = all[n];
+  const np = Math.floor(n / PAGE);
+  if (np !== page) { page = np; await renderList(); }
+  else {
+    $$("#rows [data-i]").forEach(tr => tr.setAttribute("aria-selected", +tr.dataset.i === selected));
+    await loadFacts([selected]); renderDetail();
+  }
   document.querySelector(`#rows [data-i="${selected}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+// ========================================================================================
+// TAB 3 · Inside the model
+// ========================================================================================
+const IN = new Map();
+async function loadInside(w) {
+  if (!IN.has(w)) IN.set(w, await (await fetch("/inside?w=" + encodeURIComponent(w))).json());
+  return IN.get(w);
+}
+const mulTxt = v => (v >= 0 ? "×" : "÷") + Math.exp(Math.abs(v)).toFixed(Math.abs(v) < 0.02 ? 3 : 2);
+const quarter = x => x === 0.25 ? "a quarter" : x === 0.5 ? "half" : x === 0.75 ? "three quarters" : pct(x, 0);
+function qText(n) {
+  if (n.kind === "bool") return cap1(n.text) + "?";
+  if (n.kind === "cat") { const v = n.in || []; const shown = v.length > 4 ? v.slice(0, 3).join(", ") + ` or ${v.length - 3} more` : v.length > 1 ? v.slice(0, -1).join(", ") + " or " + v[v.length - 1] : v[0]; return `${cap1(n.text)}: ${shown}?`; }
+  return `${cap1(n.text)} above ${n.label}?`;
+}
+function qTip(n) {
+  const miss = n.missing === "yes" ? "If not known, the tree goes Yes." : "If not known, the tree goes No.";
+  return (n.kind === "cat" ? `${cap1(n.text)} is one of: ${(n.in || []).join(", ")}. ` : qText(n) + " ") + `${fmt(n.count)} past cases reached this question. ${miss}`;
+}
+function pathSet(n, leaf, acc = []) {
+  if (n.leaf !== undefined) return n.leaf === leaf ? acc.concat([n]) : null;
+  return pathSet(n.yes, leaf, acc.concat([n])) || pathSet(n.no, leaf, acc.concat([n]));
+}
+function treeHTML(S, t, leaf = null) {
+  const T = S.trees, root = T.trees[t];
+  const path = leaf != null ? new Set(pathSet(root, leaf) || []) : new Set();
+  const node = n => {
+    if (n.leaf !== undefined) {
+      const d = T.scale * (n.v - T.mean_leaf[t]), lit = path.has(n);
+      const rate = n.n ? n.g / n.n : null;
+      const tip = `${n.n != null ? `${fmt(n.n)} past cases ended here; ${fmt(n.g)} of them made a first gift the next year (${pct(rate, 1)}). ` : ""}Anyone landing here has their chance ${d >= 0 ? "raised" : "lowered"} ${mulTxt(d)} by this tree.`;
+      return `<div class="tleaf ${d >= 0 ? "up" : "down"}${lit ? " lit" : ""}" data-tip="${esc(tip)}"><b>${mulTxt(d)}</b>${n.n != null ? `<span>${fmt(n.n)} past cases</span><span>${pct(rate, 1)} gave</span>` : ""}${lit ? '<span class="here">lands here</span>' : ""}</div>`;
+    }
+    const lit = path.has(n);
+    const kid = (c, lab) => `<div class="tk${path.has(c) ? " lit" : ""}"><span class="tlab">${lab}</span>${node(c)}</div>`;
+    return `<div class="tnode"><div class="tq${lit ? " lit" : ""}" data-tip="${esc(qTip(n))}">${esc(qText(n))}<small>${fmt(n.count)} past cases</small></div><div class="tkids">${kid(n.yes, "Yes")}${kid(n.no, "No")}</div></div>`;
+  };
+  return `<div class="tree">${node(root)}</div>`;
+}
+function curveSVG(T, k) {
+  const c = T.curve; if (!c || !c.length) return "";
+  const W = 320, H = 170, L = 34, B = 24, maxY = Math.max(0.6, ...c.map(d => d[1])) * 1.05, N = T.n;
+  const x = n => L + (W - L - 6) * n / N, y = v => (H - B) - (H - B - 8) * v / maxY;
+  const pts = c.map(d => `${x(d[0]).toFixed(1)},${y(d[1]).toFixed(1)}`).join(" ");
+  const near = c.reduce((a, d) => Math.abs(d[0] - (k + 1)) < Math.abs(a[0] - (k + 1)) ? d : a, c[0]);
+  const yt = [0, 0.2, 0.4, 0.6].filter(v => v <= maxY);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of new donors in the top 10% as trees are added">
+    ${yt.map(v => `<line x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join("")}
+    <line x1="${L}" x2="${W - 6}" y1="${y(0.1)}" y2="${y(0.1)}" stroke="var(--ink-2)" stroke-dasharray="4 3" opacity=".7"/><text x="${W - 6}" y="${y(0.1) - 4}" text-anchor="end">random 10%</text>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="${x(k + 1)}" x2="${x(k + 1)}" y1="8" y2="${H - B}" stroke="var(--ink)" opacity=".5"/>
+    <circle cx="${x(near[0])}" cy="${y(near[1])}" r="4" fill="var(--accent)"/>
+    <text x="${L}" y="${H - 6}">1</text><text x="${W - 6}" y="${H - 6}" text-anchor="end">${fmt(N)} trees</text>
+  </svg><p class="note" style="margin:6px 0 0">With ${fmt(near[0])} tree${near[0] === 1 ? "" : "s"}: <b>${pct(near[1], 0)}</b> of the new donors in the top 10%. With all ${fmt(N)}: ${pct(c[c.length - 1][1], 0)}.</p>`;
+}
+
+let treeK = 0, treeTimer = null;
+async function renderInside() {
+  const el = $("#v-inside");
+  if (el.dataset.w !== W.window) el.innerHTML = '<div class="loading"><b>Opening the model</b>Reading the fitted model for this training window. The first time takes a few seconds.</div>';
+  const S = await loadInside(W.window);
+  if (tab !== "inside" && el.dataset.w === W.window) return;
+  el.dataset.w = W.window;
+  if (!S.ok) { el.innerHTML = `<section class="exhibit"><div class="ex-head"><h2>The fitted model was not saved in this run</h2><p class="dek">Re-run the v2 notebook (section 10 writes <code>model_objects</code>) to see inside the model.</p></div></section>`; return; }
+  const T = S.trees, H = D.horizon, wh = S.weight_h, half = S.half;
+  const share = { checklist: wh * half[0], trees: wh * half[1], today: 1 - wh };
+  const mv = S.moves, mx = Math.max(...Object.values(mv));
+  const nCheck = S.checklist ? Object.keys(S.checklist.spread).length : 0;
+  const part = (k, title, body) => mv[k] == null ? "" : `<div class="rop">+</div><div class="rnode part"><span class="w">counts for ${quarter(share[k])} of the score</span><b>${title}</b><p>${body}</p>
+      <span class="mvtxt">moves a typical score up or down by about ×${Math.exp(mv[k]).toFixed(2)}</span><div class="mvbar"><i style="width:${100 * mv[k] / mx}%"></i></div></div>`;
+
+  // checklist scorecard
+  let score = "";
+  if (S.checklist) {
+    const sp = S.checklist.spread, ef = S.checklist.effects;
+    const keys = Object.keys(sp).filter(k => (ef[k] || []).length).sort((a, b) => sp[b] - sp[a]);
+    const top = keys.slice(0, 12);
+    const Dm = Math.max(0.05, ...top.flatMap(k => ef[k].map(e => Math.abs(e.push))));
+    const maxN = Math.max(...top.flatMap(k => ef[k].map(e => e.n)));
+    score = `<div class="score"><div class="score-head"><span>Signal</span></div><div class="score-head"><span>lowers the chance</span><span>raises it</span></div><div class="score-head">Most and least rewarded</div>
+      ${top.map(k => { const e = ef[k], hi = [...e].sort((a, b) => b.push - a.push)[0], lo = [...e].sort((a, b) => a.push - b.push)[0];
+        return `<div class="lb">${esc(cap1(words(k)))}</div><div class="ax">${e.map((d, j) => `<span class="dot ${d.push >= 0 ? "up" : "down"}" style="left:${50 + 50 * d.push / Dm}%;animation-delay:${j * 40}ms;width:${6 + 12 * Math.sqrt(d.n / maxN)}px;height:${6 + 12 * Math.sqrt(d.n / maxN)}px" data-tip="${esc(`${cap1(words(k))}: ${d.label}. ${fmt(d.n)} alumni; the checklist moves their chance ${mulTxt(d.push)}.`)}"></span>`).join("")}</div>
+          <div class="rg">${esc(hi.label)} ${mulTxt(hi.push)} · ${esc(lo.label)} ${mulTxt(lo.push)}</div>`; }).join("")}</div>`;
+  }
+  const asks = T ? (() => { const tot = T.asks.reduce((a, d) => a + d.gain, 0) || 1; const top = T.asks.slice(0, 10), m = top[0]?.gain || 1;
+    return `<div class="asks">${top.map(d => `<div class="ask"><span>${esc(cap1(words(d.key)))}</span><span class="t"><i style="width:${100 * d.gain / m}%"></i></span><span class="v">${pct(d.gain / tot, 0)}</span></div>`).join("")}</div>`; })() : "";
+  const picks = [1, 100, 1000, 10000, 40000].filter(r => r <= N).map(r => `<button class="btn" data-walk-rank="${r}">${ic("play")}${r === 1 ? "The alum ranked first" : r === 40000 ? `A typical alum (rank ${fmt(r)})` : `Rank ${fmt(r)}`}</button>`).join("");
+
+  el.innerHTML = `
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 9 · </span>Every chance is a typical never-donor's chance, nudged by three parts that add up exactly</h2>
+      <p class="dek">The model is not one formula but three, averaged. Each starts from the typical never-donor and moves the chance up or down for each alum. The bars show how much each part moves a typical score.</p></div>
+    <div class="ex-body"><div class="recipe">
+      <div class="rnode"><span class="w">start</span><b>Typical never-donor</b><span class="big num">${pct(S.start_p, 2)}</span><p>chance of a first gift in ${H} months for an alum in the middle of the pack. The average is higher (${pct(avgP, 2)}) because a few alumni have much higher chances.</p></div>
+      ${part("checklist", "Weighted checklist", `Adds or takes away a fixed amount for each of ${nCheck} facts: degree, Life Membership, peer giving, years out. Learnt from the history.`)}
+      ${part("trees", `${fmt(T?.n || 0)} small decision trees`, `Each asks up to ${T?.depth || 3} yes/no questions and nudges the chance a tiny bit. Good at timing, such as reunion years.`)}
+      ${part("today", "Today's model", `Uses what we know now: email clicks, portal, events, current job. Learnt from first gifts since May 2026.`)}
+      <div class="rop">=</div>
+      <div class="rnode end"><span class="w">result</span><b>This alum's chance</b><p>Any alum can be watched step by step in Exhibit 12.</p></div>
+    </div></div>
+    <div class="source"><b>Source:</b> fitted models of run ${esc(D.version)}, ${esc(winLabel(W.window).toLowerCase())} window. Rebuilding every score from these parts matches the stored scores to within ${S.max_gap != null ? S.max_gap.toExponential(0) : "rounding"}.</div>
+  </section>
+
+  ${S.checklist ? `<section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 10 · </span>The weighted checklist: what it adds and takes away for each fact</h2>
+      <p class="dek">Each dot is a group of alumni with the same value, such as one hostel or one span of years since graduation. Right of the line raises the chance, left lowers it; bigger dots are bigger groups. The twelve signals that spread alumni furthest apart are shown.</p></div>
+    <div class="ex-body" id="scoreBody">${score}</div>
+    <div class="source"><b>Source:</b> the checklist half of the history model, on the final score's scale (it counts for ${quarter(share.checklist)}). Groups with fewer than 30 alumni are not shown.</div>
+  </section>` : ""}
+
+  ${T ? `<section class="exhibit" id="treesEx">
+    <div class="ex-head"><h2><span class="exn">Exhibit 11 · </span>${fmt(T.n)} small trees, each asking up to ${T.depth} questions; one alone barely matters, together they find donors</h2>
+      <p class="dek">Step through any tree. Each box is a yes/no question; each end box says how many past cases ended there, how many of them gave the next year, and how the tree nudges the chance of anyone who lands there. Every tree fixes a little of what the trees before it got wrong.</p></div>
+    <div class="ex-body treewrap">
+      <div><div class="tctl"><button class="iconbtn" id="tPrev" aria-label="Previous tree">${ic("left")}</button><button class="iconbtn" id="tNext" aria-label="Next tree">${ic("right")}</button>
+          <button class="btn sm primary" id="tPlay">${ic("play")}Play</button><span class="num" id="tLab"></span><input type="range" id="tRange" min="1" max="${T.n}" value="${treeK + 1}" aria-label="Tree number"></div>
+        <div id="treeBox"></div></div>
+      <aside class="aside" style="padding-left:24px">
+        <h3>Why ${fmt(T.n)} trees?</h3><p>Each adds a little accuracy. Tested on the year the model never saw:</p>
+        <div class="curve" id="curveBox"></div>
+        <h3 style="margin-top:24px">What the trees ask about most</h3><p>Share of everything the trees learnt, by signal.</p>${asks}
+      </aside>
+    </div>
+    <div class="source"><b>Source:</b> the trees half of the history model (${esc(winLabel(W.window).toLowerCase())} window), trained on ${T.train_rows ? fmt(T.train_rows) : "—"} past cases (one per alum per year) with ${T.train_firsts ? fmt(T.train_firsts) : "—"} first gifts. Each tree's nudge is shown against its own average, on the final score's scale.</div>
+  </section>` : ""}
+
+  <section class="exhibit">
+    <div class="ex-head"><h2><span class="exn">Exhibit 12 · </span>Watch the model score one alum, from the checklist through every tree to today's model</h2>
+      <p class="dek">Pick an alum. The chance starts at the typical never-donor's, then moves as each checklist item, each of the ${fmt(T?.n || 0)} trees and each of today's signals has its say. It lands exactly on that alum's chance. Names stay hidden if Hide names is on. Any alum in "Who to approach" has the same button.</p></div>
+    <div class="ex-body"><div class="picks">${picks}</div></div>
+  </section>`;
+  if (T) {
+    const show = k => { treeK = Math.max(0, Math.min(T.n - 1, k)); $("#treeBox").innerHTML = treeHTML(S, treeK); $("#tLab").textContent = `Tree ${fmt(treeK + 1)} of ${fmt(T.n)}`; $("#tRange").value = treeK + 1; $("#curveBox").innerHTML = curveSVG(T, treeK); };
+    show(treeK);
+    $("#tPrev").onclick = () => { stopTrees(); show(treeK - 1); };
+    $("#tNext").onclick = () => { stopTrees(); show(treeK + 1); };
+    $("#tRange").oninput = e => { stopTrees(); show(+e.target.value - 1); };
+    $("#tPlay").onclick = () => {
+      if (treeTimer) { stopTrees(); return; }
+      $("#tPlay").innerHTML = ic("pause") + "Pause";
+      treeTimer = setInterval(() => { if (treeK >= T.n - 1 || tab !== "inside") { stopTrees(); return; } show(treeK + (treeK < 20 ? 1 : 5)); }, reduceMotion ? 1200 : 700);
+    };
+  }
+}
+function stopTrees() { clearInterval(treeTimer); treeTimer = null; const b = $("#tPlay"); if (b) b.innerHTML = ic("play") + "Play"; }
+
+// ---- full-screen walkthrough of one alum ----
+let WK = null;
+async function openWalk(i) {
+  stopWalk?.();
+  const S = await loadInside(W.window);
+  if (!S.ok) { toast("The fitted model was not saved in this run."); return; }
+  const [r] = await Promise.all([fetch(`/walk?id=${D.ids[i]}&w=${encodeURIComponent(W.window)}`).then(x => x.json()), loadFacts([i])]);
+  if (!r.ok) { toast("Could not rebuild this alum's score."); return; }
+  const steps = [{ ph: "s", z: r.start_z }];
+  let z = r.start_z;
+  (r.checklist || []).forEach(([s, v]) => { z += v; steps.push({ ph: "c", s, v, z }); });
+  if (r.trees) r.trees.nudge.forEach((v, k) => { z += v; steps.push({ ph: "t", k, v, z, leaf: r.trees.leaf[k] }); });
+  (r.today || []).forEach(([s, v]) => { z += v; steps.push({ ph: "d", s, v, z }); });
+  WK = { i, S, r, steps, k: 0, timer: null };
+  const el = $("#wk"); el.hidden = false; document.body.style.overflow = "hidden";
+  const T = S.trees;
+  const nC = (r.checklist || []).length, nT = r.trees ? r.trees.nudge.length : 0, nD = (r.today || []).length;
+  el.innerHTML = `<div class="wk-in">
+    <div class="wk-head"><div><span class="kicker" style="margin:0">How the model scored · ${esc(winLabel(W.window).toLowerCase())} window</span><h2 id="wkT">${esc(nameOf(i))}</h2>
+      <div class="meta">${metaOf(i)} · ${esc(where(i))} · rank ${fmt(rankBase[i])}</div></div>
+      <button class="iconbtn" id="wkClose" aria-label="Close the walkthrough">${ic("x")}</button></div>
+    <div class="wk-top"><div class="wk-now"><div class="big num" id="wkP"></div><p id="wkSay0"></p></div><div class="run" id="wkRun"></div></div>
+    <div class="wk-ctl"><button class="btn sm primary" id="wkPlay">${ic("play")}Play</button>
+      <button class="btn sm" id="wkBack">${ic("left")}Step back</button><button class="btn sm" id="wkNext">Step${ic("right")}</button>
+      <button class="btn sm" data-jump="c">1 · Checklist</button><button class="btn sm" data-jump="t">2 · Trees</button><button class="btn sm" data-jump="d">3 · Today's model</button><button class="btn sm" data-jump="end">Final</button>
+      <input type="range" id="wkRange" min="0" max="${steps.length - 1}" value="0" aria-label="Step"></div>
+    <div class="wk-grid">
+      <section class="wk-p" id="wkC"><h3>1 · Weighted checklist</h3><p>${nC} facts, each adding or taking away a fixed amount.</p><ul class="wl">${(r.checklist || []).map(([s, v], j) => `<li data-j="${1 + j}"><span>${esc(cap1(factText(i, s)))}</span><span class="e ${v >= 0 ? "u" : "d"}">${mulTxt(v)}</span></li>`).join("")}</ul></section>
+      <section class="wk-p" id="wkT2"><h3>2 · ${fmt(nT)} small trees</h3><p>Each bar is one tree's nudge for this alum: up raises the chance, down lowers it (heights compressed so small nudges stay visible). Click a bar to see that tree.</p>
+        <div class="strip" id="wkStrip"></div><div class="wk-say" id="wkSay"></div><div class="wk-tree" id="wkTree"></div></section>
+      <section class="wk-p" id="wkD"><h3>3 · Today's model</h3><p>What we know now, ${quarter(1 - S.weight_h)} of the score.</p><ul class="wl">${(r.today || []).map(([s, v], j) => `<li data-j="${1 + nC + nT + j}"><span>${esc(cap1(factText(i, s)))}</span><span class="e ${v >= 0 ? "u" : "d"}">${mulTxt(v)}</span></li>`).join("")}</ul></section>
+    </div>
+    <p class="note" style="margin-top:16px">This shows the full model with every signal on. Each step's number is how it multiplies the chance (on the odds). The steps add up exactly to the chance shown in the list.</p>
+  </div>`;
+  // running chance chart: checklist a quarter, trees half, today a quarter of the width
+  const Wd = 1000, Hh = 190, top = 14, bot = 30;
+  const segs = [["c", nC, 0.22], ["t", nT, 0.56], ["d", nD, 0.22]];
+  let x0 = 40; const X = [x0]; const bounds = {};
+  segs.forEach(([ph, n, f]) => { const w = (Wd - 50) * f; bounds[ph] = [x0, x0 + w]; for (let j = 1; j <= n; j++) X.push(x0 + w * j / Math.max(1, n)); x0 += w; });
+  // vertical axis on the odds scale (how the steps really add up), labelled in per cent
+  const ps = steps.map(s => sig(s.z)), zs = steps.map(s => s.z);
+  const zMax = Math.max(...zs) + 0.15, zMin = Math.min(...zs) - 0.15;
+  const Y = p => { const z = Math.log(p / (1 - p)); return top + (Hh - top - bot) * (1 - (z - zMin) / Math.max(1e-9, zMax - zMin)); };
+  const pts = steps.map((s, j) => `${X[j].toFixed(1)},${Y(ps[j]).toFixed(1)}`).join(" ");
+  WK.X = X; WK.Y = Y; WK.ps = ps;
+  $("#wkRun").innerHTML = `<svg viewBox="0 0 ${Wd} ${Hh}" preserveAspectRatio="none">
+    ${segs.map(([ph, n], q) => n ? `<rect x="${bounds[ph][0]}" y="${top - 6}" width="${bounds[ph][1] - bounds[ph][0]}" height="${Hh - top - bot + 6}" fill="${q % 2 ? "var(--raise)" : "transparent"}"/>
+      <text class="ph" x="${(bounds[ph][0] + bounds[ph][1]) / 2}" y="${Hh - 10}" text-anchor="middle">${["1 · Checklist", "2 · Trees", "3 · Today's model"][q]}</text>` : "").join("")}
+    <line x1="40" x2="${Wd - 10}" y1="${Y(ps[0])}" y2="${Y(ps[0])}" stroke="var(--ink-2)" stroke-dasharray="4 3" opacity=".6"/>
+    <text x="36" y="${Y(ps[0]) + 4}" text-anchor="end">${pct(ps[0], 2)}</text>
+    ${[0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4].filter(p => { const z = Math.log(p / (1 - p)); return z > zMin && z < zMax && Math.abs(Y(p) - Y(ps[0])) > 14; }).map(p => `<line x1="40" x2="${Wd - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="36" y="${Y(p) + 4}" text-anchor="end">${pct(p, p < 0.01 ? 1 : 0)}</text>`).join("")}
+    <polyline points="${pts}" fill="none" stroke="var(--line-strong)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    <clipPath id="wkClip"><rect id="wkClipR" x="0" y="0" width="0" height="${Hh}"/></clipPath>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" clip-path="url(#wkClip)"/>
+    <circle id="wkDot" r="5" fill="var(--accent)"/>
+  </svg>`;
+  if (r.trees) {
+    const nud = r.trees.nudge, m = Math.max(...nud.map(Math.abs)) || 1, n = nud.length;
+    $("#wkStrip").innerHTML = `<svg viewBox="0 0 ${n} 70" preserveAspectRatio="none">${nud.map((v, k) => { const h = Math.max(0.6, 33 * Math.sqrt(Math.abs(v) / m)); return `<rect x="${k}" width="1" y="${v >= 0 ? 35 - h : 35}" height="${h}" fill="${v >= 0 ? "var(--up)" : "var(--down)"}"/>`; }).join("")}
+      <line x1="0" x2="${n}" y1="35" y2="35" stroke="var(--line-strong)" stroke-width=".5"/><rect id="wkCur" y="0" width="2" height="70" fill="var(--ink)" opacity=".6"/></svg>`;
+    $("#wkStrip svg").onclick = e => { const b = e.currentTarget.getBoundingClientRect(); const k = Math.floor((e.clientX - b.left) / b.width * n); stopWK(); wkGo(1 + nC + Math.max(0, Math.min(n - 1, k))); };
+  }
+  $("#wkClose").onclick = closeWalk;
+  $("#wkPlay").onclick = () => WK.timer ? stopWK() : playWK();
+  $("#wkBack").onclick = () => { stopWK(); wkGo(WK.k - 1); };
+  $("#wkNext").onclick = () => { stopWK(); wkGo(WK.k + 1); };
+  $("#wkRange").oninput = e => { stopWK(); wkGo(+e.target.value); };
+  $$("#wk [data-jump]").forEach(b => b.onclick = () => { stopWK(); const j = b.dataset.jump; wkGo(j === "end" ? steps.length - 1 : j === "c" ? Math.min(nC, steps.length - 1) : j === "t" ? Math.min(nC + nT, steps.length - 1) : steps.length - 1); });
+  wkGo(0); $("#wkPlay").focus();
+}
+function wkGo(k) {
+  const { steps, X, Y, ps, S, i, r } = WK;
+  k = Math.max(0, Math.min(steps.length - 1, k)); WK.k = k;
+  const st = steps[k], p = ps[k];
+  $("#wkP").textContent = pct(p, 2);
+  const last = k === steps.length - 1;
+  $("#wkSay0").innerHTML = k === 0 ? "a typical never-donor's chance: the starting point" : last ? `final chance, <b>${(p / avgP).toFixed(1)}×</b> the average never-donor` : st.ph === "c" ? "after the checklist so far" : st.ph === "t" ? `after tree ${fmt(st.k + 1)} of ${fmt(r.trees.nudge.length)}` : "after today's model so far";
+  $("#wkClipR").setAttribute("width", X[k] + 1);
+  $("#wkDot").setAttribute("cx", X[k]); $("#wkDot").setAttribute("cy", Y(p));
+  $("#wkRange").value = k;
+  $("#wkC").classList.toggle("on", st.ph === "c"); $("#wkT2").classList.toggle("on", st.ph === "t"); $("#wkD").classList.toggle("on", st.ph === "d");
+  $$("#wk .wl li").forEach(li => { const j = +li.dataset.j; li.classList.toggle("done", j <= k); li.classList.toggle("cur", j === k); });
+  const cur = $(`#wk .wl li[data-j="${k}"]`); if (cur) cur.scrollIntoView({ block: "nearest" });
+  if (r.trees) {
+    const nC = (r.checklist || []).length, n = r.trees.nudge.length;
+    const tk = st.ph === "t" ? st.k : st.ph === "c" || st.ph === "s" ? 0 : n - 1;
+    $("#wkCur").setAttribute("x", tk);
+    if (!WK.timer || st.ph !== "t" || tk % 8 === 0 || tk === n - 1) {
+      const T = S.trees, root = T.trees[tk], path = pathSet(root, r.trees.leaf[tk]) || [];
+      const leafN = path[path.length - 1];
+      const qs = path.slice(0, -1).map((q, j) => `${esc(qText(q))} <b>${path[j + 1] === q.yes ? "Yes" : "No"}</b>`).join(" → ");
+      const sum = r.trees.nudge.slice(0, tk + 1).reduce((a, b) => a + b, 0);
+      $("#wkSay").innerHTML = `<b>Tree ${fmt(tk + 1)}</b> asked: ${qs}. It placed them with ${leafN?.n != null ? `${fmt(leafN.n)} past cases, ${pct(leafN.g / Math.max(1, leafN.n), 1)} of whom gave` : "similar past cases"}: nudge <b>${mulTxt(r.trees.nudge[tk])}</b>. Trees so far: <b>${mulTxt(sum)}</b> together.`;
+      $("#wkTree").innerHTML = treeHTML(S, tk, r.trees.leaf[tk]);
+    }
+  }
+  if (last && WK.timer) stopWK();
+}
+function playWK() {
+  if (WK.k >= WK.steps.length - 1) wkGo(0);
+  $("#wkPlay").innerHTML = ic("pause") + "Pause";
+  let lastT = performance.now(), acc = 0;
+  const rate = ph => reduceMotion ? 1e9 : ph === "t" ? 140 : 3.5;     // steps per second
+  const tick = now => {
+    if (!WK || !WK.timer) return;
+    acc += (now - lastT) / 1000 * rate(WK.steps[Math.min(WK.k + 1, WK.steps.length - 1)].ph); lastT = now;
+    if (acc >= 1) {
+      let n = Math.floor(acc); acc -= n;
+      // never run across a phase boundary in one jump: pause there briefly
+      const ph = WK.steps[WK.k + 1]?.ph;
+      let k = WK.k; while (n-- > 0 && k < WK.steps.length - 1 && WK.steps[k + 1].ph === ph) k++;
+      wkGo(k);
+      if (WK.steps[k + 1] && WK.steps[k + 1].ph !== ph) { acc = -0.8 * rate(WK.steps[k + 1].ph); }
+    }
+    if (WK.timer) WK.timer = requestAnimationFrame(tick);
+  };
+  WK.timer = requestAnimationFrame(tick);
+}
+function stopWK() { if (WK?.timer) cancelAnimationFrame(WK.timer); if (WK) WK.timer = null; const b = $("#wkPlay"); if (b) b.innerHTML = ic("play") + "Play"; }
+function closeWalk() { stopWK(); $("#wk").hidden = true; $("#wk").innerHTML = ""; document.body.style.overflow = ""; WK = null; }
+document.addEventListener("click", e => {
+  const w = e.target.closest?.("[data-walk]"); if (w) { openWalk(+w.dataset.walk); return; }
+  const wr = e.target.closest?.("[data-walk-rank]"); if (wr) { openWalk(order[+wr.dataset.walkRank - 1]); }
+});
+
+// ---- export ----
+function exportDialog() {
+  const n = all.length;
+  const big = n > 2000, withNames = !masked;
+  $("#modal").hidden = false;
+  $("#modal").innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="mxT">
+    <h2 id="mxT">Export ${fmt(n)} alumni to Excel</h2>
+    <p>The workbook has three sheets:</p>
+    <ul><li><b>Candidates</b>: rank, chance, capacity, likely cause, each alum's five strongest signals with their weight, and up to three talking points.</li>
+      <li><b>Signal weights</b>: how much each signal counts, and whether it is usable in outreach.</li>
+      <li><b>Read me</b>: what every column means, the window, filters and signals used.</li></ul>
+    <p>It follows the list as shown: ${esc(winLabel(W.window).toLowerCase())} window, ${on.size === D.signals.length ? "all signals on" : `${D.signals.length - on.size} signals off`}${filterWords() ? `, filtered to ${esc(filterWords())}` : ""}.</p>
+    <div class="warn">${withNames ? `This file will contain the <b>names</b> of ${fmt(n)} alumni: personal data under the DPDP Act. Share it only inside DRF, and delete it when the campaign ends.` : "Names hidden: the file carries RE lookup IDs instead of names."}${big && withNames ? " For a list this long, consider exporting without names." : ""}</div>
+    <div class="acts"><button class="btn" id="mxCancel">Cancel</button>
+      ${withNames ? `<button class="btn" id="mxNoNames">Export without names</button>` : ""}
+      <button class="btn primary" id="mxGo">${ic("download")}${withNames ? "Export with names" : "Export"}</button></div></div>`;
+  $("#scrim").classList.add("open");
+  const close = () => { $("#modal").hidden = true; $("#scrim").classList.remove("open"); $("#exportBtn")?.focus(); };
+  $("#mxCancel").onclick = close;
+  $("#mxGo").onclick = () => { close(); doExport(masked); };
+  $("#mxNoNames") && ($("#mxNoNames").onclick = () => { close(); doExport(true); });
+  $("#mxGo").focus();
+}
+async function doExport(hide) {
+  const btn = $("#exportBtn"); btn.disabled = true; const lbl = btn.querySelector("span").textContent; btn.querySelector("span").textContent = "Preparing the workbook…";
+  try {
+    const body = { ids: all.map(i => D.ids[i]), ranks: all.map(i => rankNow[i]), window: W.window, off: D.signals.filter(s => !on.has(s.key)).map(s => s.key), masked: hide, filters: filterWords() || "none" };
+    const r = await fetch("/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(await r.text());
+    const blob = await r.blob();
+    const name = (r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || "DRF-prospects-CONFIDENTIAL.xlsx";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`Saved ${name}`);
+  } catch (e) { toast("The export failed. Check the server window for details."); console.error(e); }
+  finally { btn.disabled = false; btn.querySelector("span").textContent = lbl; }
 }
 
 // ---- signals drawer ----
 function signalPanel() {
   const groups = {};
   D.signals.forEach(s => (groups[s.group] ??= []).push(s));
-  const max = Math.max(...D.signals.map(s => s.mean_abs));
   $("#sigList").innerHTML = Object.entries(groups).map(([g, list]) => `
     <div class="grp"><div class="grp-h"><b>${esc(g)}</b><button data-group="${esc(g)}"></button></div>
-      ${list.sort((a, b) => b.mean_abs - a.mean_abs).map(s => `
+      ${list.map(s => `
         <label class="sg" data-sig="${s.key}" title="${esc(s.source)}${s.dated ? "" : ". Today's value, not dated"}">
           <span><input type="checkbox" data-key="${s.key}"><span class="sw"></span></span>
           <span class="w">${esc(s.words)}${s.dated ? "" : '<span class="tag">undated</span>'}</span>
-          <span class="imp" title="Average influence on a score"><i style="width:${(100 * s.mean_abs / max).toFixed(0)}%"></i></span>
+          <span class="imp" title="Average influence on a score"><i data-imp="${s.key}"></i></span>
         </label>`).join("")}
     </div>`).join("");
   $("#sigList").addEventListener("change", e => { const k = e.target.dataset.key; if (!k) return; e.target.checked ? on.add(k) : on.delete(k); refresh(); });
   $("#sigList").addEventListener("click", e => {
     const g = e.target.closest("button[data-group]")?.dataset.group; if (!g) return;
-    const ks = D.signals.filter(s => s.group === g).map(s => s.key), all = ks.every(k => on.has(k));
-    ks.forEach(k => all ? on.delete(k) : on.add(k)); refresh();
+    const ks = D.signals.filter(s => s.group === g).map(s => s.key), allOn = ks.every(k => on.has(k));
+    ks.forEach(k => allOn ? on.delete(k) : on.add(k)); refresh();
   });
 }
 function syncSignals() {
-  document.querySelectorAll("#sigList input[data-key]").forEach(i => { i.checked = on.has(i.dataset.key); i.closest(".sg").classList.toggle("off", !i.checked); });
-  document.querySelectorAll("#sigList button[data-group]").forEach(b => {
+  const max = Math.max(...Object.values(W.importance));
+  $$("#sigList [data-imp]").forEach(i => i.style.width = (100 * (W.importance[i.dataset.imp] || 0) / max).toFixed(0) + "%");
+  $$("#sigList input[data-key]").forEach(i => { i.checked = on.has(i.dataset.key); i.closest(".sg").classList.toggle("off", !i.checked); });
+  $$("#sigList button[data-group]").forEach(b => {
     const ks = D.signals.filter(s => s.group === b.dataset.group).map(s => s.key);
     b.textContent = ks.every(k => on.has(k)) ? "Switch group off" : "Switch group on";
   });
   const offN = D.signals.length - on.size;
   $("#offCount").hidden = !offN; $("#offCount").textContent = `${offN} off`;
   const so = $("#sigOpen2");
-  if (so) { so.innerHTML = `${ic("sliders")}${offN ? `${on.size} of ${D.signals.length} on` : `All ${D.signals.length} on`}`; so.classList.toggle("off", !!offN); }
-  const wi = $("#whatif"); wi.hidden = !offN;
-  if (offN) {
-    const own = order.slice(0, 100), kept = own.filter(i => rank0[i] <= 100).length;
+  if (so) { so.innerHTML = `${ic("sliders")}${offN ? `${on.size} of ${D.signals.length} signals on` : `All ${D.signals.length} signals on`}`; so.classList.toggle("off", !!offN); }
+  const wi = $("#whatif"), winOff = !isDefaultWin();
+  wi.hidden = !offN && !winOff;
+  if (offN || winOff) {
+    const own = order.slice(0, 100), kept = own.filter(i => rankBase[i] <= 100).length;
     const names = D.signals.filter(s => !on.has(s.key)).map(s => s.words);
-    $("#wiText").innerHTML = `<b>${offN} signal${offN > 1 ? "s" : ""} switched off</b> (${esc(names.slice(0, 3).join("; "))}${names.length > 3 ? `; ${names.length - 3} more` : ""}). ${kept} of the model's own top 100 are still in the top 100.`;
-    $("#wiReset").innerHTML = `${ic("reset")}Switch all back on`;
+    const parts = [];
+    if (winOff) parts.push(`<b>Training window: ${esc(winLabel(W.window).toLowerCase())}</b> (the default is ${esc(winLabel(D.window).toLowerCase())})`);
+    if (offN) parts.push(`<b>${offN} signal${offN > 1 ? "s" : ""} switched off</b> (${esc(names.slice(0, 3).join("; "))}${names.length > 3 ? `; ${names.length - 3} more` : ""})`);
+    $("#wiText").innerHTML = `${parts.join(" and ")}. ${kept} of the default top 100 are still in the top 100.`;
+    $("#wiReset").innerHTML = `${ic("reset")}Back to the default`;
   }
-  // what the current top 100 lean on
-  const top = order.slice(0, 100), words = Object.fromEntries(D.signals.map(s => [s.key, s.words]));
-  const rows = [...on].map(s => [s, top.reduce((a, i) => a + D.pushes[s][i], 0) / top.length / 1000]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
+  const top = order.slice(0, 100);
+  const rows = [...on].map(s => [s, top.reduce((a, i) => a + W.pushes[s][i], 0) / top.length / 1000]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
   const mx = Math.max(...rows.map(r => Math.abs(r[1])), 1e-6);
   $("#lean").innerHTML = `<h3>What the current top 100 lean on</h3><p>Average push of each signal across the top 100. Switch one off to see who rises without it.</p>
-    ${rows.map(([s, v]) => `<div class="lean-row"><span>${esc(words[s])}</span><span class="t"><i class="${v < 0 ? "neg" : ""}" style="width:${(100 * Math.abs(v) / mx).toFixed(0)}%"></i></span></div>`).join("")}`;
+    ${rows.map(([s, v]) => `<div class="lean-row"><span>${esc(words(s))}</span><span class="t"><i class="${v < 0 ? "neg" : ""}" style="width:${(100 * Math.abs(v) / mx).toFixed(0)}%"></i></span></div>`).join("")}`;
 }
 $("#allOn").onclick = () => { on = new Set(D.signals.map(s => s.key)); refresh(); };
-$("#wiReset").onclick = () => { on = new Set(D.signals.map(s => s.key)); refresh(); };
-// "History only": the long-standing facts Model H uses (no email, portal profile, job or event data)
+$("#wiReset").onclick = async () => { on = new Set(D.signals.map(s => s.key)); if (!isDefaultWin()) await setWindow(D.window); else refresh(); };
 $("#histOnly").onclick = () => {
   const current = new Set(["Communication", "Career"]), cOnly = new Set(["chapter_member", "events_n", "reunion_events_n", "profile_completion"]);
   on = new Set(D.signals.filter(s => !current.has(s.group) && !cOnly.has(s.key)).map(s => s.key)); refresh();
@@ -743,61 +1736,90 @@ function closeDrawer() {
   setTimeout(() => d.classList.remove("closing"), 300); lastFocus?.focus?.();
 }
 $("#sigBtn").onclick = () => $("#drawer").classList.contains("open") ? closeDrawer() : openDrawer();
-$("#drClose").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
+$("#drClose").onclick = closeDrawer;
+$("#scrim").onclick = () => { if (!$("#modal").hidden) { $("#modal").hidden = true; $("#scrim").classList.remove("open"); } else closeDrawer(); };
 
 // ---- events ----
 function bindPaper() {
-  $("#paper").addEventListener("click", e => {
+  const paper = $("#paper");
+  paper.addEventListener("click", async e => {
+    const go = e.target.closest("[data-go]");
+    if (go) { if (go.dataset.sig) { openDrawer(); return; } showTab(go.dataset.go); if (go.dataset.scroll) $("#" + go.dataset.scroll)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); return; }
+    const wr = e.target.closest("[data-win]"); if (wr) { await setWindow(wr.dataset.win); return; }
+    if (e.target.closest("[data-win-reset]")) { await setWindow(D.window); return; }
+    const oa = e.target.closest("[data-open-alum]");
+    if (oa) { stopWalk(); Object.assign(F, { band: "", tier: "", cause: "", where: "", hostel: "", dept: "", q: "", cell: null }); page = 0; selected = +oa.dataset.openAlum; showTab("approach"); syncFilters(); return; }
+    const sr = e.target.closest(".sigrow[data-s]"); if (sr) { sigSel = sr.dataset.s; $$(".sigrow[data-s]").forEach(r => r.setAttribute("aria-selected", r.dataset.s === sigSel)); renderSigDetail(); return; }
+    const sg = e.target.closest("#sgGroup button"); if (sg) { sigGroup = sg.dataset.g; renderSignals(); return; }
     const c = e.target.closest(".cell");
     if (c) {
       const t = c.dataset.t, b = +c.dataset.b;
       F.cell = F.cell && F.cell.tier === t && F.cell.band === b ? null : { tier: t, band: b };
-      renderPipeline(); renderList();
-      if (F.cell) $("#ex3").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      page = 0; renderPipeline(); renderList();
+      if (F.cell) $("#ex15").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       return;
     }
     if (e.target.closest("#sigOpen2, #sigOpen4")) { openDrawer(); return; }
-    if (e.target.closest("#cellChip")) { F.cell = null; renderPipeline(); renderList(); return; }
-    if (e.target.closest("#clearF")) { Object.assign(F, { tier: "", cause: "", where: "", cell: null }); $("#causeF").value = ""; syncFilters(); renderPipeline(); renderList(); return; }
-    const tn = e.target.closest("#topN button"); if (tn) { topN = +tn.dataset.n; syncFilters(); renderList(); return; }
-    const tf = e.target.closest("#tierF button"); if (tf) { F.tier = tf.dataset.t; syncFilters(); renderList(); return; }
-    const wf = e.target.closest("#whereF button"); if (wf) { F.where = wf.dataset.w; syncFilters(); renderList(); return; }
-    const tr = e.target.closest("#rows [data-i]"); if (tr) { selected = +tr.dataset.i; document.querySelectorAll("#rows [data-i]").forEach(r => r.setAttribute("aria-selected", +r.dataset.i === selected)); loadFacts([selected]).then(renderDetail); }
+    if (e.target.closest("#exportBtn")) { exportDialog(); return; }
+    if (e.target.closest("#cellChip")) { F.cell = null; page = 0; renderPipeline(); renderList(); return; }
+    if (e.target.closest("#clearF")) { Object.assign(F, { band: "", tier: "", cause: "", where: "", hostel: "", dept: "", q: "", cell: null }); page = 0; syncFilters(); renderPipeline(); renderList(); return; }
+    if (e.target.closest("#pgPrev")) { page--; selected = null; renderList(); $("#ex15").scrollIntoView({ block: "start" }); return; }
+    if (e.target.closest("#pgNext")) { page++; selected = null; renderList(); $("#ex15").scrollIntoView({ block: "start" }); return; }
+    const bf = e.target.closest("#bandF button"); if (bf) { F.band = bf.dataset.b; page = 0; syncFilters(); renderList(); return; }
+    const tf = e.target.closest("#tierF button"); if (tf) { F.tier = tf.dataset.t; page = 0; syncFilters(); renderList(); return; }
+    const wf = e.target.closest("#whereF button"); if (wf) { F.where = wf.dataset.w; page = 0; syncFilters(); renderList(); return; }
+    const tr = e.target.closest("#rows [data-i]"); if (tr) { selected = +tr.dataset.i; $$("#rows [data-i]").forEach(r => r.setAttribute("aria-selected", +r.dataset.i === selected)); loadFacts([selected]).then(renderDetail); }
   });
-  $("#paper").addEventListener("change", e => { if (e.target.id === "causeF") { F.cause = e.target.value; renderList(); } });
-  $("#paper").addEventListener("keydown", e => { const tr = e.target.closest?.("#rows [data-i]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tr.click(); } });
+  paper.addEventListener("change", e => {
+    const map = { causeF: "cause", hostelF: "hostel", deptF: "dept" };
+    if (map[e.target.id]) { F[map[e.target.id]] = e.target.value; page = 0; renderList(); }
+  });
+  let qT;
+  paper.addEventListener("input", e => { if (e.target.id === "qF") { clearTimeout(qT); qT = setTimeout(() => { F.q = e.target.value; page = 0; selected = null; renderList(); }, 200); } });
+  paper.addEventListener("keydown", e => {
+    const tr = e.target.closest?.("#rows [data-i], .sigrow[data-s], [data-win]");
+    if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tr.click(); }
+  });
 }
 function syncFilters() {
-  document.querySelectorAll("#topN button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === topN));
-  document.querySelectorAll("#tierF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === F.tier));
-  document.querySelectorAll("#whereF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === F.where));
+  $$("#bandF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === F.band));
+  $$("#tierF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === F.tier));
+  $$("#whereF button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === F.where));
+  if ($("#causeF")) { $("#causeF").value = F.cause; $("#hostelF").value = F.hostel; $("#deptF").value = F.dept; $("#qF").value = F.q; }
 }
 document.addEventListener("keydown", e => {
   if (e.target.matches?.("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === "Escape") return closeDrawer();
-  if (!D) return;
+  if (e.key === "Escape" && !$("#wk").hidden) return closeWalk();
+  if (e.key === "Escape") { if (!$("#modal").hidden) { $("#modal").hidden = true; $("#scrim").classList.remove("open"); return; } return closeDrawer(); }
+  if (!D || !$("#wk").hidden) return;
+  if (["1", "2", "3", "4", "5"].includes(e.key)) return showTab(TABS[+e.key - 1]);
   if (e.key === "m" || e.key === "M") return toggleMask();
   if (e.key === "s" || e.key === "S") return $("#sigBtn").click();
+  if (tab !== "approach") return;
   if (e.key === "ArrowRight" || e.key === "ArrowDown" && e.target.closest?.("#rows")) { e.preventDefault(); step(1); }
   if (e.key === "ArrowLeft" || e.key === "ArrowUp" && e.target.closest?.("#rows")) { e.preventDefault(); step(-1); }
 });
-// tooltips: one element, delegated
 const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest?.("[data-tip]");
-  if (!t) { tip.style.opacity = 0; return; }
+  if (!t || !t.dataset.tip) { tip.style.opacity = 0; return; }
   tip.textContent = t.dataset.tip; tip.style.opacity = 1;
-  tip.style.left = Math.min(e.clientX + 14, innerWidth - 316) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 336) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
 });
 
 async function refresh() {
   rankNow = compute();
-  syncSignals(); renderPipeline(); await renderList();
+  syncSignals();
+  if ($("#matrix")) renderPipeline();
+  await renderList();
+  if (tab === "signals") renderSignals();
+  if ($("#walkBody")) renderWalk(walkK);
 }
 
 (async () => {
   try {
     D = await (await fetch("/data")).json();
+    await loadWindow(D.window);
   } catch (err) {
     $("#loading").innerHTML = `<b>The model run could not be loaded</b>Check that the server is running: <code>~/.venvs/propensity/bin/python app/server.py</code>, then reload this page.`;
     return;
@@ -805,18 +1827,19 @@ async function refresh() {
   N = D.ids.length;
   cut = [Math.ceil(N * 0.01), Math.ceil(N * 0.10), Math.ceil(N * 0.25)];
   on = new Set(D.signals.map(s => s.key));
-  const asOf = new Date(D.as_of + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  $("#runmeta").textContent = `${fmt(N)} non-donor alumni · data to ${asOf} · model ${D.version}`;
-  rank0 = compute(); rankNow = rank0;
-  // one waterfall scale for every alum: each of the model's top 1,000 has a largest push; take the
-  // 95th percentile of those (rounded up to a quarter) so a rare outlier does not flatten everyone else
-  const big = order.slice(0, 1000).map(i => Math.max(...D.signals.map(s => Math.abs(D.pushes[s.key][i]) / 1000))).sort((a, b) => a - b);
+  $("#runmeta").textContent = `${fmt(N)} never-donor alumni · data to ${dateIN(D.as_of)} · model ${D.version}`;
+  rankBase = compute(); rankNow = rankBase;
+  // one waterfall scale for every alum: the 95th percentile of the top 1,000's largest push
+  const big = order.slice(0, 1000).map(i => Math.max(...D.signals.map(s => Math.abs(W.pushes[s.key][i]) / 1000))).sort((a, b) => a - b);
   SCALE = Math.max(0.5, Math.ceil(big[Math.floor(big.length * 0.95)] * 4) / 4);
-  $("#paper").innerHTML = exhibitProof() + exhibitPipeline() + exhibitPair()
-    + `<footer class="colophon"><span>Prepared by DRF Operations from the alumni propensity engine · model ${esc(D.version)}: history model ${esc(KIND[D.kinds.h] || D.kinds.h)}, current model ${esc(KIND[D.kinds.c] || D.kinds.c)}, averaged equally · run ${esc(D.computed_at)} UTC · Confidential: personal data of IIT Bombay alumni (DPDP Act 2023)</span>
-       <span><kbd>M</kbd> hide names · <kbd>S</kbd> signals · <kbd>←</kbd> <kbd>→</kbd> step through alumni</span></footer>`;
-  placeRandLine(); addEventListener("resize", placeRandLine);
-  bindPaper(); signalPanel(); refresh();
+  $("#loading").remove();
+  renderStory(); renderTested(); renderSignals(); renderApproachShell();
+  $("#colophon").hidden = false;
+  $("#colophon").innerHTML = `<span>Prepared by DRF Operations from the alumni propensity engine · model ${esc(D.version)}: ${esc(kindWords(D.kinds.h))}, history and today's views averaged · run ${esc(D.computed_at)} UTC · Confidential: personal data of IIT Bombay alumni (DPDP Act 2023)</span>
+     <span><kbd>1</kbd>–<kbd>5</kbd> sections · <kbd>M</kbd> hide names · <kbd>S</kbd> signals · <kbd>←</kbd> <kbd>→</kbd> step through alumni</span>`;
+  bindPaper(); signalPanel(); syncSignals(); renderPipeline();
+  addEventListener("resize", placeRandLines);
+  showTab(location.hash.slice(1) || "story", false);
 })();
 </script>
 </body>

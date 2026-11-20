@@ -20,12 +20,14 @@ Every score is decomposed into additive, named reasons (SHAP on log-odds), and a
 - Served locally by `app/server.py` (127.0.0.1:8765) from the `propensity_analytics` database plus names from `re_data`. Single HTML page, no build step.
 - Monthly rescan; the page shows the latest run (model version, as-of date).
 - Leadership questions: Does it work? How big is the pipeline (propensity × capacity)? Who is on top and why? What happens without signal X?
+- After the Nov 17 review leadership said they understood it only partly. They asked for a page that explains itself (what this is, what happened, how the model was chosen, which signals, what it predicts), every candidate rather than the top 100, and an export carrying each person's signals and weights to word outreach. The DAA winner-patterns explorer (tabs, finding sentences, sources pop-up, "what the model rewards" charts) was the reference.
 
 ## Capabilities and Constraints
-- Models: Model H = LightGBM trees (history), Model C = logistic regression (current sources), blended 50/50 on log-odds. Major-gift (₹1L / ₹10L) scores = logistic regression.
-- Backtest facts (v1.0): 53% of 2024–26 first-time donors were in the top 10% (5.3× random); reunion/legacy 71%, other causes 35%; 37% of the 70 May–Nov 2026 first-time donors in the blend's top 10%.
+- Models (v2): history model = logistic regression and shallow LightGBM averaged, trained on stacked yearly cohorts in one of five pre-built windows (default chosen on two held-out years); current model = logistic regression or trees on today's sources; the two blended 50/50 on log-odds. Major-gift (₹1L / ₹10L) scores = logistic regression.
+- Backtest facts (v2.0, 3-year window): 53% of first-time donors in the held-out year (Nov 2025 to Nov 2026) were in the top 10%; reunion/legacy 75%, other causes 32%; 59% averaged over two test years. v1.0 facts: 53% of 2024–26 first-time donors were in the top 10% (5.3× random); reunion/legacy 71%, other causes 35%; 37% of the 70 May–Nov 2026 first-time donors in the blend's top 10%.
 - Unticking a signal removes its push; it is not a retrain.
-- Personal data (DPDP Act 2023): local only, nothing saved, a name-mask toggle for projection/screenshots. Never publish the page or data.
+- Personal data (DPDP Act 2023): local only, a name-mask toggle for projection/screenshots. The Excel export is built in memory and downloaded by the user; it honours Hide names, warns before exporting names, and carries a confidentiality line. Never publish the page or data.
+- Talking points in the list and export come only from signals that raise that alum's chance and are sayable (`explain.PITCHABLE`); pay is never a talking point.
 
 ## Brand Commitments
 IIT Bombay / DRF identity (user decision, Nov 4 2026): institute navy (#0D2B4E, #002060) and the IITB single-line logo (assets from the iitb-brand-pptx skill). The leadership decks use Aptos.
