@@ -107,9 +107,9 @@ kbd { font: 500 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border
 @keyframes settle { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .exn { color: var(--muted); font-weight: 400; }
-.ex-head h2 { margin: 0; font: 500 30px/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; max-width: 46ch; }
-.ex-head h2.lead { font-size: 38px; max-width: 34ch; }
-.dek { margin: 8px 0 0; color: var(--ink-2); max-width: 74ch; }
+.ex-head h2 { margin: 0; font: 500 30px/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
+.ex-head h2.lead { font-size: 38px; }
+.dek { margin: 8px 0 0; color: var(--ink-2); }
 .ex-body { margin-top: 32px; }
 .source { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .source b { font-weight: 500; color: var(--ink-2); }
@@ -127,7 +127,7 @@ p.sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; }
 .hero-nums > div { padding: 20px 24px 4px 0; }
 .hero-nums > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
 .big { font: 500 40px/1.05 var(--serif); letter-spacing: -0.01em; }
-.hero-nums p { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; max-width: 36ch; }
+.hero-nums p { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
 .guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
 .guide button { text-align: left; border: 1px solid var(--line); background: var(--raise); border-radius: 6px; padding: 16px; display: grid; gap: 6px; align-content: start;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
@@ -224,6 +224,10 @@ p.sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; }
 .heat tr.flag th.g { color: var(--notice-ink); }
 .heat tr.flag td { box-shadow: inset 0 0 0 1.5px var(--flag); }
 .heat tr.flag th.g .i { color: var(--flag); width: 13px; height: 13px; vertical-align: -2px; }
+.heat.windowed td.out { opacity: .5; }
+.heat.windowed thead th.in { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.heat th.o.w { width: 88px; color: var(--accent); }
+.heat-scale .key-in { display: inline-block; width: 14px; height: 0; border-bottom: 2px solid var(--accent); vertical-align: middle; margin-right: 6px; }
 .heat-scale { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); margin-top: 12px; flex-wrap: wrap; }
 .heat-scale .ramp { width: 200px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--down) 70%, var(--sheet)), var(--sheet), color-mix(in oklab, var(--up) 85%, var(--sheet))); box-shadow: inset 0 0 0 1px var(--line); }
 .callout { border-left: 3px solid var(--flag); padding: 4px 0 4px 16px; margin: 0 0 16px; }
@@ -431,6 +435,7 @@ select { padding: 0 32px 0 12px; appearance: none; max-width: 220px;
 .treewrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 420px); gap: 40px; align-items: start; }
 .tctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
 .tctl input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.note.ay { margin: 0 0 16px; }
 .tctl .num { font: 500 15px/1 var(--serif); min-width: 110px; }
 .tree { overflow-x: auto; padding-bottom: 8px; }
 .tnode { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -780,7 +785,7 @@ async function setWindow(w) {
   await loadWindow(w);
   page = 0;
   await refresh();
-  renderTested(); renderSignals(); if (tab === "inside") renderInside();
+  renderStory(); renderTested(); renderSignals(); if (tab === "inside") renderInside();
   toast(`Now ranking with the model trained on the ${winLabel(w).toLowerCase()}`);
 }
 let toastT;
@@ -795,7 +800,16 @@ function toast(msg) {
 // ========================================================================================
 function renderStory() {
   const S = D.story, n = D.n, H = D.horizon;
-  const def = (S.windows || []).find(r => r.key === D.window) || {};
+  // follows the training window picked in Exhibit 6 (every signal on, whatever is switched off)
+  const def = (S.windows || []).find(r => r.key === W.window) || {};
+  const isDef = isDefaultWin(), wTxt = esc(winLabel(W.window).toLowerCase());
+  let expNext = S.expected_next, expTop = S.expected_top10;
+  if (!isDef) {
+    const z = Float64Array.from(W.base);
+    for (const k of Object.keys(W.pushes)) { const q = W.pushes[k]; for (let i = 0; i < N; i++) z[i] += q[i] / 1000; }
+    const p = Array.from(z, sig); expNext = p.reduce((a, b) => a + b, 0);
+    expTop = p.sort((a, b) => b - a).slice(0, Math.ceil(N / 10)).reduce((a, b) => a + b, 0);
+  }
   const asOf = dateIN(D.as_of);
   const nSig = D.signals.length, groups = [...new Set(D.signals.map(s => s.group))];
   const src = S.n_signals_by_source || {};
@@ -808,9 +822,9 @@ function renderStory() {
   <section class="exhibit">
     <span class="kicker">The question</span>
     <div class="ex-head"><h2 class="lead">Which of the ${fmt(n)} alumni who have never given to IIT Bombay are most likely to make a first gift in the next ${H} months?</h2>
-      <p class="dek">This page answers that for DRF. The model looks at yearly snapshots of alumni (Raiser's Edge goes back to 2007) and learns what the ones who went on to make a first gift had in common <i>before</i> they gave. The default model learns from the ${esc(winLabel(D.window).toLowerCase())}. It then scores every alumnus or alumna who has not given yet, ranks them, and says why. Fundraisers start at the top of the list.</p></div>
+      <p class="dek">This page answers that for DRF. The model looks at yearly snapshots of alumni (Raiser's Edge goes back to 2007) and learns what the ones who went on to make a first gift had in common <i>before</i> they gave. ${isDef ? `The default model learns from the ${wTxt}.` : `The model shown learns from the <b>${wTxt}</b>, picked in Exhibit 6; the default is the ${esc(winLabel(D.window).toLowerCase())}.`} It then scores every alumnus or alumna who has not given yet, ranks them, and says why. Fundraisers start at the top of the list.</p></div>
     <div class="hero-nums">
-      <div><div class="big num">${fmt(S.expected_next)}</div><p>first gifts expected in the next ${H} months across all ${fmt(n)}, if nothing changes. About ${fmt(S.expected_top10)} of them from the top 10% of the list.</p></div>
+      <div><div class="big num">${fmt(expNext)}</div><p>first gifts expected in the next ${H} months across all ${fmt(n)}, if nothing changes. About ${fmt(expTop)} of them from the top 10% of the list.${isDef ? "" : ` (Model trained on the ${wTxt}.)`}</p></div>
       <div><div class="big num">${capTxt}</div><p>of the alumni who actually made a first gift in a year the model had never seen were already in its top 10%. Picking at random finds 10%.</p></div>
       <div><div class="big num">${nSig}</div><p>signals, from ${srcList.filter(s => s[1]).length} data sources, decide each score. Every score splits exactly into those signals, so every pick has reasons.</p></div>
     </div>
@@ -843,7 +857,7 @@ function renderStory() {
           <button class="link acc go" data-go="signals">See every signal ${ic("arrow")}</button></div>
         <div class="arrow">${ic("arrow")}</div>
         <div class="node model"><span class="kicker">3 · The model</span><h4>Two views, averaged</h4>
-          <div class="mini"><div><b>History:</b> what alumni looked like before each first gift, one snapshot a year (${esc(winLabel(D.window).toLowerCase())} by default)</div><div><b>Today:</b> email clicks, portal, events, current job</div></div>
+          <div class="mini"><div><b>History:</b> what alumni looked like before each first gift, one snapshot a year (${isDef ? `${wTxt} by default` : `${wTxt}, picked in Exhibit 6`})</div><div><b>Today:</b> email clicks, portal, events, current job</div></div>
           <p>Each is ${esc(kindWords(D.kinds.h))}.</p>
           <button class="link acc go" data-go="tested">How it was chosen ${ic("arrow")}</button></div>
         <div class="arrow">${ic("arrow")}</div>
@@ -965,19 +979,35 @@ function renderTested() {
     tip: `${r.label}: ${pct(r.cap, 0)} on the ${heldStart?.slice(0, 4) || "latest"} test, ${pct(r.cap_prev, 0)} on the ${prevYr || "earlier"} test, average ${pct(r.avg, 0)}. ${r.overlap != null ? `${pct(r.overlap, 0)} of its top 500 are also in the default list's top 500.` : ""} Click to rank with it.` }));
   const bestWin = wins.filter(r => r.key !== "v1 method").sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0))[0];
 
-  // --- D: stability
+  // --- D: stability (follows the training window picked in Exhibit 6)
   const st = (S.stability || [])[0];
-  let heat = "", stabHead = "Is any hostel strong only because of one old campaign?", callout = "";
+  let heat = "", stabHead = "Is any hostel strong only because of one old campaign?", callout = "", winNote = "";
   if (st) {
-    const flagged = st.groups.filter(g => g.campaign);
+    const wy = (st.window_years || {})[W.window] || st.cohorts, inWin = new Set(wy), allYrs = wy.length >= st.cohorts.length;
+    const wLabel = winLabel(W.window).toLowerCase(), span = wy.length > 1 ? `${wy[0]}–${wy[wy.length - 1] + 1}` : `${wy[0]}–${wy[0] + 1}`;
+    const winLift = g => { let f = 0, e = 0; st.cohorts.forEach((c, k) => { if (inWin.has(c) && g.expected?.[k] != null) { f += g.firsts[k] || 0; e += g.expected[k]; } }); return e > 0 ? f / e : null; };
+    const winFirsts = g => st.cohorts.reduce((a, c, k) => a + (inWin.has(c) ? g.firsts[k] || 0 : 0), 0);
     const color = l => l == null ? "var(--raise)" : l >= 1 ? `color-mix(in oklab, var(--up) ${Math.round(Math.min(1, (l - 1) / 1.5) * 85)}%, var(--sheet))` : `color-mix(in oklab, var(--down) ${Math.round(Math.min(1, (1 - l) / 0.8) * 70)}%, var(--sheet))`;
-    const gs = [...st.groups].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0));
-    heat = `<div class="heat-wrap"><table class="heat"><thead><tr><th class="g"></th>${st.cohorts.map(c => `<th>${String(c).slice(2)}</th>`).join("")}<th class="o">Overall</th></tr></thead>
-      <tbody>${gs.map(g => `<tr class="${g.campaign ? "flag" : ""}"><th class="g">${g.campaign ? ic("flag") + " " : ""}${esc(g.group)}</th>${g.lift.map((l, k) => `<td style="background:${color(l)}" data-tip="${esc(`${g.group}, ${st.cohorts[k]}–${st.cohorts[k] + 1}: ${l == null ? "no alumni" : `${l.toFixed(1)}× the year's average first-gift rate (${g.firsts[k] ?? 0} first gifts)`}`)}">${l == null ? "" : l.toFixed(1)}</td>`).join("")}<th class="o num">${g.overall != null ? g.overall.toFixed(2) + "×" : "—"}</th></tr>`).join("")}</tbody></table></div>
-      <div class="heat-scale"><span>Gave less than the year's average</span><span class="ramp"></span><span>Gave more</span><span style="margin-left:16px">${ic("flag")} campaign-driven: most extra giving in a few years</span></div>`;
+    const gs = st.groups.map(g => ({ ...g, wl: winLift(g), wf: winFirsts(g) })).sort((a, b) => ((allYrs ? b.overall : b.wl) ?? 0) - ((allYrs ? a.overall : a.wl) ?? 0));
+    const flagged = gs.filter(g => g.campaign);
+    const lx = v => v != null ? v.toFixed(2) + "×" : "—";
+    heat = `<div class="heat-wrap"><table class="heat${allYrs ? "" : " windowed"}"><thead><tr><th class="g"></th>${st.cohorts.map(c => `<th class="${inWin.has(c) ? "in" : ""}">${String(c).slice(2)}</th>`).join("")}${allYrs ? "" : `<th class="o w">This window</th>`}<th class="o">All years</th></tr></thead>
+      <tbody>${gs.map(g => `<tr class="${g.campaign ? "flag" : ""}"><th class="g">${g.campaign ? ic("flag") + " " : ""}${esc(g.group)}</th>${g.lift.map((l, k) => `<td class="${inWin.has(st.cohorts[k]) ? "in" : "out"}" style="background:${color(l)}" data-tip="${esc(`${g.group}, ${st.cohorts[k]}–${st.cohorts[k] + 1}: ${l == null ? "no alumni" : `${l.toFixed(1)}× the year's average first-gift rate (${g.firsts[k] ?? 0} first gifts)`}${inWin.has(st.cohorts[k]) ? "" : ". Not in the selected training window."}`)}">${l == null ? "" : l.toFixed(1)}</td>`).join("")}${allYrs ? "" : `<th class="o w num" data-tip="${esc(`${g.group} across ${span} only: ${lx(g.wl)} the average first-gift rate, from ${fmt(g.wf)} first gifts.`)}">${lx(g.wl)}</th>`}<th class="o num">${lx(g.overall)}</th></tr>`).join("")}</tbody></table></div>
+      <div class="heat-scale"><span>Gave less than the year's average</span><span class="ramp"></span><span>Gave more</span><span style="margin-left:16px">${ic("flag")} campaign-driven: most extra giving in a few years</span>${allYrs ? "" : `<span style="margin-left:16px"><span class="key-in"></span> years the ${esc(wLabel)} window learns from</span>`}</div>`;
+    winNote = allYrs
+      ? `The selected window (${esc(wLabel)}) learns from every year shown, so the ranking is <b>All years</b>.`
+      : `The selected window (${esc(wLabel)}) learns only from the highlighted years, ${span}. <b>This window</b> is each hostel's first-gift rate across those years alone, and the rows are ranked by it. Faded years do not affect this window's model. Pick another window in Exhibit 6 to see its years.`;
     if (flagged.length) {
-      stabHead = `${flagged.map(g => g.group).join(" and ")} looked strong because of a few campaign years, not a lasting habit`;
-      callout = flagged.map(g => `<div class="callout"><b>${esc(g.group)}</b>: ${pct(g.share_top, 0)} of its extra first gifts came in ${esc(g.top_years)}. In those years it gave at ${g.lift_top}× the average; in all other years at ${g.lift_other}×${g.lift_recent != null ? `, and ${g.lift_recent}× in the last three` : ""}.</div>`).join("");
+      const yrsOf = g => String(g.top_years || "").split(",").map(x => +x.trim()).filter(Boolean);
+      const outside = !allYrs && flagged.every(g => !yrsOf(g).some(y => inWin.has(y)));
+      stabHead = `${flagged.map(g => g.group).join(" and ")} looked strong because of a few campaign years, not a lasting habit${outside ? `; the ${wLabel} window leaves those years out` : ""}`;
+      callout = flagged.map(g => {
+        const yrs = yrsOf(g), hit = yrs.filter(y => inWin.has(y));
+        const inTxt = allYrs ? "" : hit.length === 0 ? ` <b>None of those years are in the ${esc(wLabel)} window</b>, so the campaign does not lift this hostel there (${lx(g.wl)} in this window).`
+          : hit.length === yrs.length ? ` <b>All of those years are in the ${esc(wLabel)} window</b>, so the campaign does lift this hostel there (${lx(g.wl)} in this window).`
+          : ` ${hit.join(" and ")} ${hit.length > 1 ? "are" : "is"} in the ${esc(wLabel)} window (${lx(g.wl)} in this window).`;
+        return `<div class="callout"><b>${esc(g.group)}</b>: ${pct(g.share_top, 0)} of its extra first gifts came in ${esc(g.top_years)}. In those years it gave at ${g.lift_top}× the average; in all other years at ${g.lift_other}×${g.lift_recent != null ? `, and ${g.lift_recent}× in the last three` : ""}.${inTxt}</div>`;
+      }).join("");
     } else stabHead = "No hostel's strength rests on a single campaign";
   }
   const imp = W.importance || {}, totImp = Object.values(imp).reduce((a, b) => a + b, 0) || 1;
@@ -1035,7 +1065,7 @@ function renderTested() {
   <section class="exhibit">
     <div class="ex-head"><h2><span class="exn">Exhibit 7 · </span>${esc(stabHead)}</h2>
       <p class="dek">Each square compares a hostel's first-gift rate in one year with that year's average across all hostels. Blue means more first gifts than average, orange fewer. A hostel that is blue in only a few years was lifted by a campaign; one that is blue most years has a giving habit.</p></div>
-    <div class="ex-body">${callout}${heat || '<p class="note">The stability check was not saved in this run.</p>'}
+    <div class="ex-body">${winNote ? `<p class="note" style="margin:0 0 16px">${winNote}</p>` : ""}${callout}${heat || '<p class="note">The stability check was not saved in this run.</p>'}
       ${hs.length ? `<div class="plain" style="margin-top:20px"><b>What the model does about it:</b> it can use the hostel's giving rate over <i>all</i> years or over the <i>last five</i>. ${hs.map(k => `${esc(cap1(words(k)))}: ${pct(imp[k] / totImp, 0)} of the model's weight`).join("; ")}. A one-off campaign fades out of the five-year rate.</div>` : ""}
     </div>
     <div class="source"><b>Source:</b> yearly snapshots of never-donors by hostel; "campaign-driven" means ten or more extra first gifts with most of them in its three best years. The test finds such hostels from the data; nobody named one in advance.</div>
@@ -1373,15 +1403,25 @@ async function loadInside(w) {
   return IN.get(w);
 }
 const mulTxt = v => (v >= 0 ? "×" : "÷") + Math.exp(Math.abs(v)).toFixed(Math.abs(v) < 0.02 ? 3 : 2);
+// Trees learn from several yearly snapshots of never-donors, so raw counts add up across years
+// (1.7 lakh for three years). Show them as alumni in a typical year instead.
+const nYears = T => Math.max(1, (T && T.years || []).length);
+const perYear = (T, c) => { const v = c / nYears(T); return v < 1 ? "<1" : fmt(Math.round(v)); };
+function alumYearsNote(T) {
+  const y = (T && T.years || []).slice().sort((a, b) => a - b);
+  if (!y.length) return "";
+  if (y.length === 1) return `<p class="note ay">Numbers in the boxes are alumni who had not yet given in Nov ${y[0]}, when the model's one year of history starts, and the share of them who made a first gift in the 12 months after.</p>`;
+  return `<p class="note ay">Numbers in the boxes are alumni <b>in a typical year</b>. The model learnt from ${y.length} years of history (Nov ${y[0]} to Nov ${y[y.length - 1] + 1}): at the start of each year, it looked at every alum who had not yet given and checked who made a first gift in the next 12 months. The counts are the average across those ${y.length} years.</p>`;
+}
 const quarter = x => x === 0.25 ? "a quarter" : x === 0.5 ? "half" : x === 0.75 ? "three quarters" : pct(x, 0);
 function qText(n) {
   if (n.kind === "bool") return cap1(n.text) + "?";
   if (n.kind === "cat") { const v = n.in || []; const shown = v.length > 4 ? v.slice(0, 3).join(", ") + ` or ${v.length - 3} more` : v.length > 1 ? v.slice(0, -1).join(", ") + " or " + v[v.length - 1] : v[0]; return `${cap1(n.text)}: ${shown}?`; }
   return `${cap1(n.text)} above ${n.label}?`;
 }
-function qTip(n) {
+function qTip(n, T) {
   const miss = n.missing === "yes" ? "If not known, the tree goes Yes." : "If not known, the tree goes No.";
-  return (n.kind === "cat" ? `${cap1(n.text)} is one of: ${(n.in || []).join(", ")}. ` : qText(n) + " ") + `${fmt(n.count)} past cases reached this question. ${miss}`;
+  return (n.kind === "cat" ? `${cap1(n.text)} is one of: ${(n.in || []).join(", ")}. ` : qText(n) + " ") + `About ${perYear(T, n.count)} alumni a year reached this question. ${miss}`;
 }
 function pathSet(n, leaf, acc = []) {
   if (n.leaf !== undefined) return n.leaf === leaf ? acc.concat([n]) : null;
@@ -1394,12 +1434,12 @@ function treeHTML(S, t, leaf = null) {
     if (n.leaf !== undefined) {
       const d = T.scale * (n.v - T.mean_leaf[t]), lit = path.has(n);
       const rate = n.n ? n.g / n.n : null;
-      const tip = `${n.n != null ? `${fmt(n.n)} past cases ended here; ${fmt(n.g)} of them made a first gift the next year (${pct(rate, 1)}). ` : ""}Anyone landing here has their chance ${d >= 0 ? "raised" : "lowered"} ${mulTxt(d)} by this tree.`;
-      return `<div class="tleaf ${d >= 0 ? "up" : "down"}${lit ? " lit" : ""}" data-tip="${esc(tip)}"><b>${mulTxt(d)}</b>${n.n != null ? `<span>${fmt(n.n)} past cases</span><span>${pct(rate, 1)} gave</span>` : ""}${lit ? '<span class="here">lands here</span>' : ""}</div>`;
+      const tip = `${n.n != null ? `About ${perYear(T, n.n)} alumni a year ended here, and ${pct(rate, 1)} of them made a first gift in the next 12 months. ` : ""}Anyone landing here has their chance ${d >= 0 ? "raised" : "lowered"} ${mulTxt(d)} by this tree.`;
+      return `<div class="tleaf ${d >= 0 ? "up" : "down"}${lit ? " lit" : ""}" data-tip="${esc(tip)}"><b>${mulTxt(d)}</b>${n.n != null ? `<span>${perYear(T, n.n)} alumni</span><span>${pct(rate, 1)} gave</span>` : ""}${lit ? '<span class="here">lands here</span>' : ""}</div>`;
     }
     const lit = path.has(n);
     const kid = (c, lab) => `<div class="tk${path.has(c) ? " lit" : ""}"><span class="tlab">${lab}</span>${node(c)}</div>`;
-    return `<div class="tnode"><div class="tq${lit ? " lit" : ""}" data-tip="${esc(qTip(n))}">${esc(qText(n))}<small>${fmt(n.count)} past cases</small></div><div class="tkids">${kid(n.yes, "Yes")}${kid(n.no, "No")}</div></div>`;
+    return `<div class="tnode"><div class="tq${lit ? " lit" : ""}" data-tip="${esc(qTip(n, T))}">${esc(qText(n))}<small>${perYear(T, n.count)} alumni</small></div><div class="tkids">${kid(n.yes, "Yes")}${kid(n.no, "No")}</div></div>`;
   };
   return `<div class="tree">${node(root)}</div>`;
 }
@@ -1476,10 +1516,10 @@ async function renderInside() {
 
   ${T ? `<section class="exhibit" id="treesEx">
     <div class="ex-head"><h2><span class="exn">Exhibit 11 · </span>${fmt(T.n)} small trees, each asking up to ${T.depth} questions; one alone barely matters, together they find donors</h2>
-      <p class="dek">Step through any tree. Each box is a yes/no question; each end box says how many past cases ended there, how many of them gave the next year, and how the tree nudges the chance of anyone who lands there. Every tree fixes a little of what the trees before it got wrong.</p></div>
+      <p class="dek">Step through any tree. Each box is a yes/no question; each end box says how many alumni ended there in a typical year, what share of them made a first gift in the next 12 months, and how the tree nudges the chance of anyone who lands there. Every tree fixes a little of what the trees before it got wrong.</p></div>
     <div class="ex-body treewrap">
       <div><div class="tctl"><button class="iconbtn" id="tPrev" aria-label="Previous tree">${ic("left")}</button><button class="iconbtn" id="tNext" aria-label="Next tree">${ic("right")}</button>
-          <button class="btn sm primary" id="tPlay">${ic("play")}Play</button><span class="num" id="tLab"></span><input type="range" id="tRange" min="1" max="${T.n}" value="${treeK + 1}" aria-label="Tree number"></div>
+          <button class="btn sm primary" id="tPlay">${ic("play")}Play</button><span class="num" id="tLab"></span><input type="range" id="tRange" min="1" max="${T.n}" value="${treeK + 1}" aria-label="Tree number"></div>${alumYearsNote(T)}
         <div id="treeBox"></div></div>
       <aside class="aside" style="padding-left:24px">
         <h3>Why ${fmt(T.n)} trees?</h3><p>Each adds a little accuracy. Tested on the year the model never saw:</p>
@@ -1487,7 +1527,7 @@ async function renderInside() {
         <h3 style="margin-top:24px">What the trees ask about most</h3><p>Share of everything the trees learnt, by signal.</p>${asks}
       </aside>
     </div>
-    <div class="source"><b>Source:</b> the trees half of the history model (${esc(winLabel(W.window).toLowerCase())} window), trained on ${T.train_rows ? fmt(T.train_rows) : "—"} past cases (one per alum per year) with ${T.train_firsts ? fmt(T.train_firsts) : "—"} first gifts. Each tree's nudge is shown against its own average, on the final score's scale.</div>
+    <div class="source"><b>Source:</b> the trees half of the history model (${esc(winLabel(W.window).toLowerCase())} window), trained on ${nYears(T)} year${nYears(T) > 1 ? "s" : ""} of history: about ${T.train_rows ? perYear(T, T.train_rows) : "—"} never-donors a year, of whom about ${T.train_firsts ? perYear(T, T.train_firsts) : "—"} a year made a first gift. Each tree's nudge is shown against its own average, on the final score's scale.</div>
   </section>` : ""}
 
   <section class="exhibit">
@@ -1538,7 +1578,7 @@ async function openWalk(i) {
       <input type="range" id="wkRange" min="0" max="${steps.length - 1}" value="0" aria-label="Step"></div>
     <div class="wk-grid">
       <section class="wk-p" id="wkC"><h3>1 · Weighted checklist</h3><p>${nC} facts, each adding or taking away a fixed amount.</p><ul class="wl">${(r.checklist || []).map(([s, v], j) => `<li data-j="${1 + j}"><span>${esc(cap1(factText(i, s)))}</span><span class="e ${v >= 0 ? "u" : "d"}">${mulTxt(v)}</span></li>`).join("")}</ul></section>
-      <section class="wk-p" id="wkT2"><h3>2 · ${fmt(nT)} small trees</h3><p>Each bar is one tree's nudge for this alum: up raises the chance, down lowers it (heights compressed so small nudges stay visible). Click a bar to see that tree.</p>
+      <section class="wk-p" id="wkT2"><h3>2 · ${fmt(nT)} small trees</h3><p>Each bar is one tree's nudge for this alum: up raises the chance, down lowers it (heights compressed so small nudges stay visible). Click a bar to see that tree.</p>${alumYearsNote(S.trees)}
         <div class="strip" id="wkStrip"></div><div class="wk-say" id="wkSay"></div><div class="wk-tree" id="wkTree"></div></section>
       <section class="wk-p" id="wkD"><h3>3 · Today's model</h3><p>What we know now, ${quarter(1 - S.weight_h)} of the score.</p><ul class="wl">${(r.today || []).map(([s, v], j) => `<li data-j="${1 + nC + nT + j}"><span>${esc(cap1(factText(i, s)))}</span><span class="e ${v >= 0 ? "u" : "d"}">${mulTxt(v)}</span></li>`).join("")}</ul></section>
     </div>
@@ -1602,7 +1642,7 @@ function wkGo(k) {
       const leafN = path[path.length - 1];
       const qs = path.slice(0, -1).map((q, j) => `${esc(qText(q))} <b>${path[j + 1] === q.yes ? "Yes" : "No"}</b>`).join(" → ");
       const sum = r.trees.nudge.slice(0, tk + 1).reduce((a, b) => a + b, 0);
-      $("#wkSay").innerHTML = `<b>Tree ${fmt(tk + 1)}</b> asked: ${qs}. It placed them with ${leafN?.n != null ? `${fmt(leafN.n)} past cases, ${pct(leafN.g / Math.max(1, leafN.n), 1)} of whom gave` : "similar past cases"}: nudge <b>${mulTxt(r.trees.nudge[tk])}</b>. Trees so far: <b>${mulTxt(sum)}</b> together.`;
+      $("#wkSay").innerHTML = `<b>Tree ${fmt(tk + 1)}</b> asked: ${qs}. It placed them with ${leafN?.n != null ? `about ${perYear(T, leafN.n)} alumni a year, ${pct(leafN.g / Math.max(1, leafN.n), 1)} of whom made a first gift` : "similar past cases"}: nudge <b>${mulTxt(r.trees.nudge[tk])}</b>. Trees so far: <b>${mulTxt(sum)}</b> together.`;
       $("#wkTree").innerHTML = treeHTML(S, tk, r.trees.leaf[tk]);
     }
   }

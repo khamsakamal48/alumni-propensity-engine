@@ -124,7 +124,10 @@ class Trees:
         q["missing"] = "yes" if yes_missing else "no"
         q["yes"] = self._node(yes, vals, st, fmt_val, words)
         q["no"] = self._node(no, vals, st, fmt_val, words)
-        q["count"] = int(n.get("internal_count", 0))
+        # LightGBM's internal_count is the tree's 80% bagging sample; leaves carry full-data counts
+        # (leaf_stats), so sum those to keep every box consistent with the ones below it.
+        kids = [q["yes"].get("n", q["yes"].get("count")), q["no"].get("n", q["no"].get("count"))]
+        q["count"] = int(sum(kids)) if None not in kids else int(n.get("internal_count", 0))
         return q
 
     def leaves(self, row: pd.DataFrame) -> np.ndarray:

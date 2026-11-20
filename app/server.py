@@ -33,6 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from propensity import stability  # noqa: E402
+from propensity.stack import window_years  # noqa: E402
+from propensity import config as C  # noqa: E402
 from propensity.db import ANALYTICS_SCHEMA, analytics_engine, connect  # noqa: E402
 from propensity.explain import PITCHABLE, describe, talking_points  # noqa: E402
 from propensity.features import BY_NAME  # noqa: E402
@@ -285,8 +287,13 @@ class Store:
                 cohorts = sorted(lt["cohort"].unique().tolist())
                 piv = lt.pivot_table(index="group", columns="cohort", values="lift").reindex(index=groups, columns=cohorts)
                 fg = lt.pivot_table(index="group", columns="cohort", values="firsts").reindex(index=groups, columns=cohorts)
+                ex = lt.pivot_table(index="group", columns="cohort", values="expected").reindex(index=groups, columns=cohorts)
+                last = int(max(cohorts))
                 out.append({"signal": s, "cohorts": [int(c) for c in cohorts],
+                            # the cohort years each training window learns from (the ranking models end at the latest cohort)
+                            "window_years": {w: window_years(w, last) for w in C.TRAIN_WINDOWS},
                             "groups": [{"group": g, "lift": [_r(v, 2) for v in piv.loc[g]], "firsts": [_clean(v) for v in fg.loc[g]],
+                                        "expected": [_r(v, 2) for v in ex.loc[g]],
                                         "overall": _r(conc.loc[g, "overall_lift"], 2), "excess": _r(conc.loc[g, "excess_first_gifts"], 1),
                                         "top_years": conc.loc[g, "top_years"], "share_top": _r(conc.loc[g, "share_of_excess_in_top_years"], 2),
                                         "lift_top": _r(conc.loc[g, "lift_in_top_years"], 2), "lift_other": _r(conc.loc[g, "lift_other_years"], 2),
