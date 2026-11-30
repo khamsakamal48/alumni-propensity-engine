@@ -232,6 +232,9 @@ p.sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; }
 .heat-scale .ramp { width: 200px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--down) 70%, var(--sheet)), var(--sheet), color-mix(in oklab, var(--up) 85%, var(--sheet))); box-shadow: inset 0 0 0 1px var(--line); }
 .callout { border-left: 3px solid var(--flag); padding: 4px 0 4px 16px; margin: 0 0 16px; }
 .callout b { color: var(--ink); }
+.band-row { font-size: 12px; color: var(--ink-2); font-weight: 600; padding: 14px 0 6px; border-bottom: 1px solid var(--line-strong); grid-column: 1 / -1; }
+.heat tr.band-tr th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 12px 2px 4px; border-bottom: 1px solid var(--line-strong); }
+.heat th.o.m { color: var(--accent); width: 72px; }
 .gc-raw { position: absolute; top: -1px; height: 22px; border-left: 2px dashed var(--ink-2); }
 
 .walk { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
@@ -932,6 +935,16 @@ function placeRandLines() {
   });
 }
 
+// One ranking of a signal's values for every exhibit that lists them (7, 7b, 13): the model's
+// average push in the selected window, grouped into the same bands everywhere.
+const EFF_BAND = Math.log(1.1);
+const EFF_BANDS = ["Raises the chance by more than 10%", "Within 10% either way", "Lowers the chance by more than 10%", "Too few alumni to rank"];
+const effBand = p => p == null ? 3 : p >= EFF_BAND ? 0 : p <= -EFF_BAND ? 2 : 1;
+const modelPush = key => { const m = new Map(((W.effects || {})[key] || []).map(e => [e.label, e.push])); return v => m.get(v); };
+const byModel = (rows, push) => [...rows].sort((a, b) => (push(b) ?? -99) - (push(a) ?? -99));
+const bandHead = (rows, i, push, html) => i === 0 || effBand(push(rows[i])) !== effBand(push(rows[i - 1])) ? html(EFF_BANDS[effBand(push(rows[i]))]) : "";
+const mulTxtP = v => v == null ? "—" : `${v >= 0 ? "×" : "÷"}${Math.exp(Math.abs(v)).toFixed(2)}`;
+
 function renderTested() {
   const S = D.story, H = D.horizon;
   const wins = S.windows || [];
@@ -983,23 +996,26 @@ function renderTested() {
 
   // --- E: held-out check per hostel (follows the training window picked in Exhibit 6)
   let gcHTML = "";
-  const GC = S.group_check, gcRows = GC && (GC.windows[W.window] || GC.windows[D.window]);
+  const GC = S.group_check, hPush = modelPush("hostel"), gcRaw = GC && (GC.windows[W.window] || GC.windows[D.window]);
+  const gcRows = gcRaw && byModel(gcRaw, r => hPush(r.group));
   if (gcRows) {
     const tot = gcRows.reduce((a, r) => a + r.actual, 0), errM = gcRows.reduce((a, r) => a + Math.abs(r.model - r.actual), 0), errR = gcRows.reduce((a, r) => a + Math.abs(r.raw - r.actual), 0);
     const yrs = GC.years.map(y => `${y}–${y + 1}`).join(" and "), mx = Math.max(...gcRows.flatMap(r => [r.actual, r.model, r.raw]));
     const close = Math.abs(errM - errR) < 0.1 * Math.min(errM, errR);
     const head = close ? `Neither view of hostels is clearly better: on years they had not seen, the model and the raw rates each misplaced about ${fmt(Math.round((errM + errR) / 4))} of ${fmt(tot)} first gifts`
       : `On years they had not seen, the ${errM < errR ? "model" : "raw past rates"} placed first gifts across hostels better (${fmt(Math.round(Math.min(errM, errR) / 2))} vs ${fmt(Math.round(Math.max(errM, errR) / 2))} of ${fmt(tot)} misplaced)`;
-    const px = v => (100 * v / mx).toFixed(1) + "%";
+    // per-hostel rates relative to the average, like the heatmap, so big hostels do not get long bars
+    const avg = tot / gcRows.reduce((a, r) => a + r.alumni, 0), rel = (r, k) => r[k] / (r.alumni * avg);
+    const mxR = Math.max(...gcRows.flatMap(r => [rel(r, "actual"), rel(r, "model"), rel(r, "raw")])), px = v => (100 * v / mxR).toFixed(1) + "%", lx2 = v => v.toFixed(2) + "×";
     gcHTML = `<section class="exhibit">
     <div class="ex-head"><h2><span class="exn">Exhibit 7b · </span>${esc(head)}</h2>
-      <p class="dek">Each training window was rebuilt without ${yrs}, then asked how many first gifts each hostel would make in those years. The bar is what actually happened. The solid tick is the model, which allows for degree, country and every other signal. The dashed tick is each hostel's raw past rate, the view in Exhibit 7. Both are scaled to the actual total, so only the split between hostels is compared.</p></div>
-    <div class="ex-body"><div class="cap-chart">${gcRows.map(r => `<div class="cap-row" data-tip="${esc(`${r.group}: ${fmt(r.alumni)} never-donor places across both years; ${r.actual} first gifts; model expected ${r.model.toFixed(0)}, raw past rate ${r.raw.toFixed(0)}`)}">
-        <div class="cap-label">${esc(r.group)}<small style="display:block;color:var(--muted)">${fmt(r.alumni)} alumni-years</small></div>
-        <div class="track"><div class="bar" style="width:${px(r.actual)};background:var(--accent)"></div><div class="tick" style="left:${px(r.model)}"></div><div class="gc-raw" style="left:${px(r.raw)}"></div></div>
-        <div class="num">${r.actual} <small style="color:var(--muted)">· ${r.model.toFixed(0)} · ${r.raw.toFixed(0)}</small></div></div>`).join("")}</div>
-      <div class="legend"><span><span class="sw-bar" style="display:inline-block"></span> actual first gifts</span><span><span class="sw-tick" style="display:inline-block"></span> model expected</span><span><span class="sw-dash" style="display:inline-block"></span> raw past rate expected</span></div>
-      <div class="plain" style="margin-top:20px"><b>How to read Exhibits 7 and 13 together:</b> this check covers the history model only. Exhibit 13 is the final score, which is half this model and half today's model. Today's model learns only from first gifts since ${esc(S.c_asof)}, so a single recent campaign can move a hostel there; the window switch does not change that half.</div>
+      <p class="dek">Each training window was rebuilt without ${yrs}, then asked how many first gifts each hostel would make in those years. Hostels are in the same order and bands as Exhibits 7 and 13. The bar is each hostel's actual first-gift rate in those years, as a multiple of the average. The solid tick is what the model expected, the dashed tick what the hostel's raw past rate expected. Both are scaled to the actual total, so only the split between hostels is compared.</p></div>
+    <div class="ex-body"><div class="cap-chart">${gcRows.map((r, i) => bandHead(gcRows, i, x => hPush(x.group), t => `<div class="band-row">${esc(t)}</div>`) + `<div class="cap-row" data-tip="${esc(`${r.group}: ${fmt(r.alumni)} never-donor places across both years; ${r.actual} first gifts (${lx2(rel(r, "actual"))} the average rate); model expected ${r.model.toFixed(0)}, raw past rate ${r.raw.toFixed(0)}`)}">
+        <div class="cap-label">${esc(r.group)}<small style="display:block;color:var(--muted)">model ${mulTxtP(hPush(r.group))} · ${fmt(r.alumni)} alumni-years</small></div>
+        <div class="track"><div class="bar" style="width:${px(rel(r, "actual"))};background:var(--accent)"></div><div class="tick" style="left:${px(rel(r, "model"))}"></div><div class="gc-raw" style="left:${px(rel(r, "raw"))}"></div></div>
+        <div class="num">${lx2(rel(r, "actual"))} <small style="color:var(--muted)">· ${lx2(rel(r, "model"))} · ${lx2(rel(r, "raw"))}</small></div></div>`).join("")}</div>
+      <div class="legend"><span><span class="sw-bar" style="display:inline-block"></span> actual first-gift rate</span><span><span class="sw-tick" style="display:inline-block"></span> model expected</span><span><span class="sw-dash" style="display:inline-block"></span> raw past rate expected</span></div>
+      <div class="plain" style="margin-top:20px"><b>Why the order inside a band does not matter:</b> hostels in the same band differ by a few hundredths, and on unseen years both views misplace about one in seven first gifts. Hostel reaches the score only through this history model; today's model, which learns from first gifts since ${esc(S.c_asof)}, does not use hostel, so one recent campaign cannot reorder hostels.</div>
     </div>
     <div class="source"><b>Source:</b> ${esc(winLabel(W.window).toLowerCase())} window, history model only (today's model needs data that did not exist in past years). "Misplaced" is half the sum of the gaps between expected and actual first gifts per hostel.</div>
   </section>`;
@@ -1013,15 +1029,15 @@ function renderTested() {
     const winLift = g => { let f = 0, e = 0; st.cohorts.forEach((c, k) => { if (inWin.has(c) && g.expected?.[k] != null) { f += g.firsts[k] || 0; e += g.expected[k]; } }); return e > 0 ? f / e : null; };
     const winFirsts = g => st.cohorts.reduce((a, c, k) => a + (inWin.has(c) ? g.firsts[k] || 0 : 0), 0);
     const color = l => l == null ? "var(--raise)" : l >= 1 ? `color-mix(in oklab, var(--up) ${Math.round(Math.min(1, (l - 1) / 1.5) * 85)}%, var(--sheet))` : `color-mix(in oklab, var(--down) ${Math.round(Math.min(1, (1 - l) / 0.8) * 70)}%, var(--sheet))`;
-    const gs = st.groups.map(g => ({ ...g, wl: winLift(g), wf: winFirsts(g) })).sort((a, b) => ((allYrs ? b.overall : b.wl) ?? 0) - ((allYrs ? a.overall : a.wl) ?? 0));
+    const gs = byModel(st.groups.map(g => ({ ...g, wl: winLift(g), wf: winFirsts(g) })), g => hPush(g.group)), ncol = st.cohorts.length + (allYrs ? 3 : 4);
     const flagged = gs.filter(g => g.campaign);
     const lx = v => v != null ? v.toFixed(2) + "×" : "—";
-    heat = `<div class="heat-wrap"><table class="heat${allYrs ? "" : " windowed"}"><thead><tr><th class="g"></th>${st.cohorts.map(c => `<th class="${inWin.has(c) ? "in" : ""}">${String(c).slice(2)}</th>`).join("")}${allYrs ? "" : `<th class="o w">This window</th>`}<th class="o">All years</th></tr></thead>
-      <tbody>${gs.map(g => `<tr class="${g.campaign ? "flag" : ""}"><th class="g">${g.campaign ? ic("flag") + " " : ""}${esc(g.group)}</th>${g.lift.map((l, k) => `<td class="${inWin.has(st.cohorts[k]) ? "in" : "out"}" style="background:${color(l)}" data-tip="${esc(`${g.group}, ${st.cohorts[k]}–${st.cohorts[k] + 1}: ${l == null ? "no alumni" : `${l.toFixed(1)}× the year's average first-gift rate (${g.firsts[k] ?? 0} first gifts)`}${inWin.has(st.cohorts[k]) ? "" : ". Not in the selected training window."}`)}">${l == null ? "" : l.toFixed(1)}</td>`).join("")}${allYrs ? "" : `<th class="o w num" data-tip="${esc(`${g.group} across ${span} only: ${lx(g.wl)} the average first-gift rate, from ${fmt(g.wf)} first gifts.`)}">${lx(g.wl)}</th>`}<th class="o num">${lx(g.overall)}</th></tr>`).join("")}</tbody></table></div>
+    heat = `<div class="heat-wrap"><table class="heat${allYrs ? "" : " windowed"}"><thead><tr><th class="g"></th>${st.cohorts.map(c => `<th class="${inWin.has(c) ? "in" : ""}">${String(c).slice(2)}</th>`).join("")}<th class="o m">Model</th>${allYrs ? "" : `<th class="o">Raw, window</th>`}<th class="o">Raw, all years</th></tr></thead>
+      <tbody>${gs.map((g, i) => bandHead(gs, i, x => hPush(x.group), t => `<tr class="band-tr"><th colspan="${ncol}">${esc(t)}</th></tr>`) + `<tr class="${g.campaign ? "flag" : ""}"><th class="g">${g.campaign ? ic("flag") + " " : ""}${esc(g.group)}</th>${g.lift.map((l, k) => `<td class="${inWin.has(st.cohorts[k]) ? "in" : "out"}" style="background:${color(l)}" data-tip="${esc(`${g.group}, ${st.cohorts[k]}–${st.cohorts[k] + 1}: ${l == null ? "no alumni" : `${l.toFixed(1)}× the year's average first-gift rate (${g.firsts[k] ?? 0} first gifts)`}${inWin.has(st.cohorts[k]) ? "" : ". Not in the selected training window."}`)}">${l == null ? "" : l.toFixed(1)}</td>`).join("")}<th class="o m num" data-tip="${esc(`${g.group}: the model moves the chance ${mulTxtP(hPush(g.group))} on average, the same figure as Exhibit 13. Rows are ranked by it.`)}">${mulTxtP(hPush(g.group))}</th>${allYrs ? "" : `<th class="o num" data-tip="${esc(`${g.group} across ${span} only: ${lx(g.wl)} the average first-gift rate, from ${fmt(g.wf)} first gifts.`)}">${lx(g.wl)}</th>`}<th class="o num">${lx(g.overall)}</th></tr>`).join("")}</tbody></table></div>
       <div class="heat-scale"><span>Gave less than the year's average</span><span class="ramp"></span><span>Gave more</span><span style="margin-left:16px">${ic("flag")} campaign-driven: most extra giving in a few years</span>${allYrs ? "" : `<span style="margin-left:16px"><span class="key-in"></span> years the ${esc(wLabel)} window learns from</span>`}</div>`;
     winNote = allYrs
-      ? `The selected window (${esc(wLabel)}) learns from every year shown, so the ranking is <b>All years</b>.`
-      : `The selected window (${esc(wLabel)}) learns only from the highlighted years, ${span}. <b>This window</b> is each hostel's first-gift rate across those years alone, and the rows are ranked by it. Faded years do not affect this window's model. Pick another window in Exhibit 6 to see its years.`;
+      ? `Rows are ranked by <b>Model</b>, the same order and bands as Exhibit 13. The squares and <b>Raw</b> columns are what happened, before allowing for degree, country and other signals.`
+      : `Rows are ranked by <b>Model</b>, the same order and bands as Exhibit 13. The squares and <b>Raw</b> columns are what happened, before allowing for degree, country and other signals; raw rates differ from the model mostly because hostels house different mixes of degrees. The ${esc(wLabel)} window learns only from the highlighted years, ${span}.`;
     if (flagged.length) {
       const yrsOf = g => String(g.top_years || "").split(",").map(x => +x.trim()).filter(Boolean);
       const outside = !allYrs && flagged.every(g => !yrsOf(g).some(y => inWin.has(y)));
@@ -1089,7 +1105,7 @@ function renderTested() {
 
   <section class="exhibit">
     <div class="ex-head"><h2><span class="exn">Exhibit 7 · </span>${esc(stabHead)}</h2>
-      <p class="dek"><b>What happened, before any adjustment.</b> Each square compares a hostel's first-gift rate in one year with that year's average across all hostels. It does not allow for degree, country or anything else, so it is not the model's view of hostels (that is in The signals tab, and Exhibit 7b tests which view is closer to what happened). Blue means more first gifts than average, orange fewer. A hostel that is blue in only a few years was lifted by a campaign; one that is blue most years has a giving habit.</p></div>
+      <p class="dek">Hostels are ranked and banded by the model, exactly as in Exhibit 13. Each square is what happened: a hostel's first-gift rate in one year against that year's average, before allowing for degree, country or anything else. Blue means more first gifts than average, orange fewer. A hostel that is blue in only a few years was lifted by a campaign; one that is blue most years has a giving habit.</p></div>
     <div class="ex-body">${winNote ? `<p class="note" style="margin:0 0 16px">${winNote}</p>` : ""}${callout}${heat || '<p class="note">The stability check was not saved in this run.</p>'}
       ${hs.length ? `<div class="plain" style="margin-top:20px"><b>What the model does about it:</b> it can use the hostel's giving rate over <i>all</i> years or over the <i>last five</i>. ${hs.map(k => `${esc(cap1(words(k)))}: ${pct(imp[k] / totImp, 0)} of the model's weight`).join("; ")}. A one-off campaign fades out of the five-year rate.</div>` : ""}
     </div>
@@ -1182,7 +1198,7 @@ function renderSignals() {
 }
 function renderSigDetail() {
   const s = D.signals.find(x => x.key === sigSel); if (!s) return;
-  const eff = (W.effects || {})[s.key] || [];
+  const eff = (W.effects || {})[s.key] || [], banded = s.kind === "cat", ePush = e => e.push;
   const mx = Math.max(0.05, ...eff.map(e => Math.abs(e.push)));
   const best = [...eff].sort((a, b) => b.push - a.push)[0], worst = [...eff].sort((a, b) => a.push - b.push)[0];
   const x = v => Math.exp(Math.abs(v)).toFixed(2);
@@ -1203,7 +1219,7 @@ function renderSigDetail() {
       <p>Average push on the chance of a first gift for alumni with each value, after the model has allowed for every other signal. These are not raw giving rates${s.key === "hostel" ? " (Exhibit 7 shows those; Exhibit 7b tests both views)" : ""}. Bars right of the line raise the chance; left lower it.${relNote}</p>
       <div class="plain">${sentence}</div>
       <div class="eff"><div class="eff-head">Value</div><div class="eff-head c"><span>lowers</span><span>raises</span></div><div class="eff-head" style="text-align:right">Effect</div>
-      ${eff.map(e => `<div class="eff-l" data-tip="${esc(`${e.label}: ${fmt(e.n)} alumni; on average ${mul(e.push)} on the chance${e.own != null ? ` (${s.words} signal alone ${mul(e.own)})` : ""}`)}">${esc(e.label)}<small>${fmt(e.n)} alumni${e.own != null ? ` · alone ${mul(e.own)}` : ""}</small></div>
+      ${eff.map((e, i) => (banded ? bandHead(eff, i, ePush, t => `<div class="band-row" style="grid-column:1/-1">${esc(t)}</div>`) : "") + `<div class="eff-l" data-tip="${esc(`${e.label}: ${fmt(e.n)} alumni; on average ${mul(e.push)} on the chance${e.own != null ? ` (${s.words} signal alone ${mul(e.own)})` : ""}`)}">${esc(e.label)}<small>${fmt(e.n)} alumni${e.own != null ? ` · alone ${mul(e.own)}` : ""}</small></div>
         <div class="eff-t"><div class="eff-b ${e.push >= 0 ? "up" : "down"}" style="width:${Math.min(50, Math.abs(e.push) / mx * 50)}%"></div></div>
         <div class="eff-v num">${e.push >= 0 ? "×" : "÷"}${x(e.push)}</div>`).join("")}</div>
     </div>

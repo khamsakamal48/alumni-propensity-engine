@@ -27,6 +27,10 @@ NETCORE_WINDOW_DAYS = (C_ASOF - NETCORE_FIRST).days   # same window length when 
 # gifts were reunion/legacy. A fixed 50/50 average keeps both strengths. Not tuned: 70 donors
 # cannot support tuning a weight.
 BLEND_WEIGHT_H = 0.5
+# Today's model learns from first gifts since C_ASOF only (70 in Nov 2026), too few to judge
+# ~20 hostels: 12 of H5's 17 went to one scholarship drive and put H5 first. Hostel comes from
+# the multi-year history model alone (decided 1 Dec 2026).
+C_EXCLUDE = ["hostel", "hostel_give_rate", "hostel_give_rate_5y", "batch_hostel_give_rate", "batch_hostel_give_rate_5y"]
 
 # ---- Targets -----------------------------------------------------------------------------
 DONOR_GIFT_TYPES = ("Donation", "PledgePayment", "GiftInKind", "Other")

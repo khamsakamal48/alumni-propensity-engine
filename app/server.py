@@ -102,7 +102,7 @@ def _bucket(name: str, x: pd.Series) -> tuple[pd.Series, list[str]]:
         return lab, ["Yes", "No", "Not known"]
     if f.kind == "cat":
         s = x.astype("string").fillna("Not known")
-        top = s.value_counts().index[:16]
+        top = s.value_counts().index[:24]   # enough for every hostel, so all exhibits list the same ones
         s = s.where(s.isin(top), "Other values")
         return s, None
     v = x.astype(float)
