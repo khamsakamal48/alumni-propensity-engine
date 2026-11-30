@@ -134,19 +134,29 @@ def _fmt_val(name: str, t: float) -> str:
     return f"{t:,.0f}" if abs(t) >= 1 or t == 0 else f"{t:.1f}"
 
 
-def value_effects(contrib: pd.DataFrame, feats: pd.DataFrame, signals: list[str]) -> dict:
+# A group's giving rate is its own signal, so the group signal alone shows only what is left
+# after that rate. The signals tab adds them so "Hostel" means the hostel's whole effect.
+FAMILIES = {"hostel": ["hostel_give_rate_5y", "batch_hostel_give_rate_5y", "hostel_give_rate", "batch_hostel_give_rate"],
+            "department": ["dept_give_rate_5y", "dept_give_rate"]}
+
+
+def value_effects(contrib: pd.DataFrame, feats: pd.DataFrame, signals: list[str], families: dict | None = None) -> dict:
     out = {}
     for s in signals:
         if s not in feats:
             continue
         lab, order = _bucket(s, feats[s])
-        g = pd.DataFrame({"b": lab.to_numpy(), "p": contrib[s].to_numpy()}).groupby("b")["p"].agg(["mean", "size"])
+        rel = [r for r in (families or {}).get(s, []) if r in contrib]
+        d = pd.DataFrame({"b": lab.to_numpy(), "own": contrib[s].to_numpy(),
+                          "p": contrib[[s, *rel]].sum(axis=1).to_numpy()})
+        g = d.groupby("b").agg(mean=("p", "mean"), own=("own", "mean"), size=("p", "size"))
         g = g[g["size"] >= 30]
         if order is None:
             g = g.sort_values("mean", ascending=False)
         else:
             g = g.reindex([o for o in order if o in g.index])
-        out[s] = [{"label": str(k), "push": round(float(r["mean"]), 4), "n": int(r["size"])} for k, r in g.iterrows()]
+        out[s] = [{"label": str(k), "push": round(float(r["mean"]), 4), "n": int(r["size"]),
+                   **({"own": round(float(r["own"]), 4), "with": rel} if rel else {})} for k, r in g.iterrows()]
     return out
 
 
@@ -160,6 +170,7 @@ class Store:
         self.conn = _read("connections")
         bbw = _read("backtest_by_window")
         stab = _read("signal_stability")
+        gck = _read("group_check")
         bake = _read("model_bakeoff")
         cov = _read("source_coverage")
         leak = _read("leakage_report")
@@ -206,7 +217,7 @@ class Store:
             "horizon": int(sc["horizon_months"].iloc[0]) if "horizon_months" in sc else 12,
             "kinds": {"h": _clean(sc["model_h"].iloc[0]), "c": _clean(sc["model_c"].iloc[0])},
             "signals": sig_meta,
-            "story": self._story(sc, metrics, bbw, stab, bake, cov, leak, sbw, cat),
+            "story": self._story(sc, metrics, bbw, stab, gck, bake, cov, leak, sbw, cat),
             "ids": sc.index.astype(int).tolist(),
             "name": self.names["name"].reindex(sc.index).fillna("(name not found)").tolist(),
             "lookup": sc["lookup_id"].astype(str).tolist(),
@@ -241,7 +252,7 @@ class Store:
         return float(f[s].notna().mean()) if s in f else None
 
     # ---- everything the explanation tabs need ---------------------------------------------
-    def _story(self, sc, metrics, bbw, stab, bake, cov, leak, sbw, cat) -> dict:
+    def _story(self, sc, metrics, bbw, stab, gck, bake, cov, leak, sbw, cat) -> dict:
         st: dict = {}
         p = sc["p_give"].to_numpy()
         top10 = np.sort(p)[::-1][: int(np.ceil(len(p) * 0.1))]
@@ -300,6 +311,18 @@ class Store:
                                         "lift_recent": _r(conc.loc[g, "lift_last_3_years"], 2),
                                         "campaign": bool(conc.loc[g, "campaign_driven"])} for g in groups]})
             st["stability"] = out
+        if gck is not None:
+            # held-out first gifts per hostel vs the model and vs past raw rates, both test years together;
+            # each prediction is scaled to the actual total so only the split between hostels is compared
+            gc = {}
+            for w, d in gck.groupby("train_window"):
+                t = d.groupby("group")[["alumni", "actual", "model", "raw"]].sum()
+                for c in ("model", "raw"):
+                    t[c] *= t["actual"].sum() / t[c].sum()
+                gc[w] = [{"group": g, "alumni": int(r.alumni), "actual": int(r.actual), "model": _r(r.model, 1), "raw": _r(r.raw, 1)}
+                         for g, r in t.sort_values("actual", ascending=False).iterrows()]
+            st["group_check"] = {"years": sorted(int(y) for y in gck["test_year"].unique()), "windows": gc}
+            st["c_asof"] = C.C_ASOF.strftime("%-d %B %Y")
         if cov is not None:
             st["sources"] = [{"source": r.source, "alumni": _clean(r.alumni), "share": _r(r.share, 3), "link": r.link}
                              for r in cov.itertuples()]
@@ -321,7 +344,7 @@ class Store:
                 # pushes as integers in thousandths of a log-odds unit, one array per signal
                 "pushes": {s: np.round(ct[s].fillna(0).to_numpy() * 1000).astype(int).tolist() for s in self.signals},
                 "importance": {s: round(float(ct[s].abs().mean()), 4) for s in self.signals},
-                "effects": value_effects(ct, self.feats, self.signals),
+                "effects": value_effects(ct, self.feats, self.signals, FAMILIES),
             }
             self._win_cache[w] = gzip.compress(json.dumps(body, separators=(",", ":")).encode())
         return self._win_cache[w]

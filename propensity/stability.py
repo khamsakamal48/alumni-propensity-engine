@@ -113,3 +113,26 @@ def window_ranks(contribs: dict[str, pd.DataFrame], features: list[str] | None =
     if features:
         out = out.loc[[f for f in features if f in out.index]]
     return out
+
+
+def group_check(X: pd.DataFrame, y: pd.DataFrame, col: str, cols: list[str], kind: str,
+                windows: list[str], test_years: list[int]) -> pd.DataFrame:
+    """Which view predicts a held-out year's first gifts per group better: the model, or each
+    group's raw first-gift rate over the same training years (what the heatmap shows)?
+    One row per window, test year and group: alumni, actual first gifts, model's expected
+    first gifts, and the raw-rate expectation."""
+    from . import modeling
+    from .stack import take, window_years
+    rows = []
+    for w in windows:
+        for ty in test_years:
+            Xtr, ytr = take(X, y, window_years(w, ty - 1))
+            Xt, yt = take(X, y, [ty])
+            rate = pd.Series(ytr["gave"].to_numpy(), index=Xtr[col].astype(str).to_numpy()).groupby(level=0).mean()
+            g = pd.DataFrame({"group": Xt[col].astype(str).to_numpy(), "actual": yt["gave"].astype(int).to_numpy(),
+                              "model": modeling.fit(Xtr, ytr["gave"], cols, kind).predict(Xt)})
+            g["raw"] = g["group"].map(rate).fillna(ytr["gave"].mean())
+            t = g.groupby("group").agg(alumni=("actual", "size"), actual=("actual", "sum"),
+                                       model=("model", "sum"), raw=("raw", "sum")).reset_index()
+            rows.append(t.assign(signal=col, train_window=w, test_year=ty))
+    return pd.concat(rows, ignore_index=True)
