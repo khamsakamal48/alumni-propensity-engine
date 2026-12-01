@@ -7,8 +7,8 @@ window, backtests, hostel stability, sources) and names from re_data (read-only)
 and serves them to a page on this machine only. Nothing is written to disk on the server; the
 Excel export is built in memory and handed to the browser as a download. The data is personal
 (DPDP Act 2023): do not publish the page. By default it listens on this machine only. To serve it
-to colleagues (the Docker image does this), set EXPLORER_HOST=0.0.0.0 and EXPLORER_PASSWORD; the
-server refuses to listen beyond this machine without a password. Put HTTPS in front of it.
+to colleagues (the Docker image does this), set EXPLORER_HOST=0.0.0.0. There is no login: anyone who
+can reach the port can see names and export them, so keep it on the intranet only.
 
 Switching a signal off removes that signal's push from every alum's score and re-ranks everyone.
 That is not a retrain. Switching the training window swaps in a model that *was* trained on
@@ -41,7 +41,6 @@ from propensity.explain import PITCHABLE, describe, talking_points  # noqa: E402
 from propensity.features import BY_NAME  # noqa: E402
 
 HOST, PORT = os.environ.get("EXPLORER_HOST", "127.0.0.1"), int(os.environ.get("EXPLORER_PORT", "8765"))
-USER, PASSWORD = os.environ.get("EXPLORER_USER", "drf"), os.environ.get("EXPLORER_PASSWORD", "")
 PAGE = Path(__file__).with_name("index.html")
 ASSETS = Path(__file__).with_name("assets")
 TYPES = {".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png"}
@@ -593,26 +592,10 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _authorised(self) -> bool:
-        if not PASSWORD:
-            return True
-        import base64
-        import hmac
-        want = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
-        if hmac.compare_digest((self.headers.get("Authorization") or "").encode(), want.encode()):
-            return True
-        self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="DRF signals explorer", charset="UTF-8"')
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-        return False
-
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path == "/health":  # container healthcheck, no password; reveals nothing
+        if u.path == "/health":  # container healthcheck
             self._send(b"ok", "text/plain")
-            return
-        if not self._authorised():
             return
         q = parse_qs(u.query)
         if u.path in ("/", "/index.html"):
@@ -641,8 +624,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if not self._authorised():
-            return
         u = urlparse(self.path)
         if u.path != "/export":
             self.send_error(404)
@@ -666,8 +647,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if HOST not in ("127.0.0.1", "localhost", "::1") and not PASSWORD:
-        sys.exit(f"refusing to listen on {HOST} without EXPLORER_PASSWORD: the page holds alumni personal data")
     STORE = Store()
-    print(f"open http://{HOST}:{PORT}   ({'password required' if PASSWORD else 'this machine only'}; Ctrl+C to stop)")
+    print(f"open http://{HOST}:{PORT}   (no login; Ctrl+C to stop)")
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
