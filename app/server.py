@@ -411,6 +411,7 @@ class Store:
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.utils import get_column_letter
+        from openpyxl.worksheet.datavalidation import DataValidation
 
         w = req.get("window") if req.get("window") in self.contrib else self.default_window
         off = set(req.get("off") or [])
@@ -434,8 +435,9 @@ class Store:
 
         wb = Workbook(write_only=True)
         hdr_font, hdr_fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0D2B4E")
+        ask_font, ask_fill = Font(bold=True, color="000000"), PatternFill("solid", fgColor="F2C14E")
 
-        def sheet(title, header, widths):
+        def sheet(title, header, widths, ask=()):
             ws = wb.create_sheet(title)
             for k, wd in enumerate(widths, 1):
                 ws.column_dimensions[get_column_letter(k)].width = wd
@@ -444,7 +446,7 @@ class Store:
             row = []
             for h in header:
                 c = WriteOnlyCell(ws, value=h)
-                c.font, c.fill = hdr_font, hdr_fill
+                c.font, c.fill = (ask_font, ask_fill) if h in ask else (hdr_font, hdr_fill)
                 c.alignment = Alignment(wrap_text=True, vertical="top")
                 row.append(c)
             ws.append(row)
@@ -454,14 +456,20 @@ class Store:
         head = ["Rank", "Name", "RE lookup ID", "Batch", "Degree", "Department", "Hostel", "City", "Country",
                 f"Chance of a first gift in {self.payload['horizon']} months", "× the average non-donor",
                 "Capacity tier", "Capacity rule", "Likely cause", "Why this cause", "Chance of giving ₹1 lakh or more",
-                "Why the model picked them"]
+                "Why the model picked them"] + [h for h, _, _ in FEEDBACK]
         for k in range(1, N_INTRO + 1):
             head += [f"Introducer {k}", f"Introducer {k}: RE lookup ID", f"Introducer {k}: why they could introduce"]
         for k in range(1, N_TOP + 1):
             head += [f"Signal {k}", f"Signal {k}: fact", f"Signal {k}: direction", f"Signal {k}: weight for this alum"]
         head += [f"Talking point {k}" for k in range(1, N_HOOKS + 1)] + ["Note"]
-        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 30, 12, 60] + [24, 12, 46] * N_INTRO + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
-        ws = sheet("Candidates", head, widths)
+        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 30, 12, 60] + [w_ for _, w_, _ in FEEDBACK] + [24, 12, 46] * N_INTRO + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
+        ws = sheet("Candidates", head, widths, ask={h for h, _, _ in FEEDBACK})
+        n_rows = len(ids) + 1
+        for k, (_, _, opts) in enumerate(FEEDBACK, head.index(FEEDBACK[0][0]) + 1):
+            if opts:  # dropdown, but free text is still accepted
+                dv = DataValidation(type="list", formula1='"' + ",".join(opts) + '"', allow_blank=True, showErrorMessage=False)
+                dv.add(f"{get_column_letter(k)}2:{get_column_letter(k)}{max(n_rows, 2)}")
+                ws.data_validations.append(dv)
         conn = self.conn[self.conn["constituent_id"].isin(ids)].sort_values("rank")
         intro = {cid: d.head(N_INTRO) for cid, d in conn.groupby("constituent_id")}
         for k, cid in enumerate(ids):
@@ -476,6 +484,7 @@ class Store:
             # why picked: facts behind the strongest pushes that raise this alum's chance
             up = [j for j in np.argsort(-P[k]) if P[k, j] > 1e-6][:N_WHY]
             cells.append("; ".join(_fact(on[j], _clean(row.get(on[j]))) for j in up) or None)
+            cells += [None] * len(FEEDBACK)
             cells += self._introducers(intro.get(cid), row, _clean(city.iloc[k]), masked)
             hooks, note = [], []
             for j in order[k]:
@@ -528,6 +537,13 @@ class Store:
             ("Likely cause", "The cause most given to by similar alumni (same batch, hostel or department)."),
             ("Why this cause", "Which peer group the cause comes from and what share of that group's classified gifts went to it."),
             ("Why the model picked them", f"The {N_WHY} facts that raised this alum's chance most, strongest first."),
+            ("Fundraiser feedback (yellow columns)", "Fill these in for every alum you look at, then send the file back to the analytics team. Pick from the dropdown where there is one. Leave a row blank if you did not look at that alum."),
+            ("Reviewed by", "Your name."),
+            ("Good prospect?", "Your judgement before any contact: Yes, Maybe or No."),
+            ("If not, why", "Already in touch (with DRF or another IITB office), Not reachable, Wrong or outdated details, No link to IITB, Other (explain in Comments)."),
+            ("Contacted on", "Date of first contact for this outreach, if any."),
+            ("Outcome", "Latest result: No response, Not interested, Interested, Meeting held, Pledged, Gift received."),
+            ("Comments", "Anything the model got wrong or missed, or what the conversation told you."),
             ("Introducer 1–3", f"Up to {N_INTRO} people who have given to IITB and share a tie with this alum, strongest tie first: their batch leader, same batch and hostel, same employer, same batch and department, same city within 5 batches. An organisation means the alum's employer has given to IITB. With Hide names on, only RE lookup IDs are shown."),
             ("Why they could introduce", "The ties between the introducer and this alum, in plain words. Check the relationship is current before asking."),
             ("Signal 1–5", "The five facts that moved this alum's score most, strongest first."),
@@ -542,6 +558,17 @@ class Store:
         wb.save(buf)
         fname = f"DRF-prospects-{len(ids)}-{w}-{datetime.now():%Y%m%d}-CONFIDENTIAL.xlsx"
         return buf.getvalue(), fname
+
+
+# fundraiser feedback columns on the Candidates sheet: (header, width, dropdown options)
+FEEDBACK = [
+    ("Reviewed by", 16, None),
+    ("Good prospect?", 10, ["Yes", "Maybe", "No"]),
+    ("If not, why", 22, ["Already in touch", "Not reachable", "Wrong or outdated details", "No link to IITB", "Other"]),
+    ("Contacted on", 12, None),
+    ("Outcome", 16, ["No response", "Not interested", "Interested", "Meeting held", "Pledged", "Gift received"]),
+    ("Comments", 40, None),
+]
 
 
 def _fact(name: str, val) -> str:
