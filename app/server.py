@@ -389,16 +389,23 @@ class Store:
             }
         return out
 
-    def _introducers(self, d: pd.DataFrame | None, masked: bool) -> str:
-        if d is None or d.empty:
-            return "no tie to a donor found"
+    def _introducers(self, d: pd.DataFrame | None, row: pd.Series, city, masked: bool) -> list:
+        """Three cells per introducer (name, RE lookup ID, why), padded to N_INTRO introducers."""
         out = []
-        for r in d.itertuples():
+        for r in ([] if d is None else d.itertuples()):
             lk = _clean(r.connector_lookup_id)
+            org = lk is None   # 'employer is an IITB donor' points at the organisation, not a person
             name = None if masked else _clean(self.names["name"].get(int(r.connector_id)))
-            who = name or ("(organisation)" if lk is None else "")
-            out.append(f"{who} [{lk or 'no lookup ID'}]: {r.ties}".strip())
-        return "\n".join(out)
+            ties = str(r.ties).split(", ")
+            if "same batch+hostel" in ties and "same batch+dept" in ties:  # say the batch once
+                ties = [t for t in ties if t != "same batch+dept"]
+                ties[ties.index("same batch+hostel")] = "same batch+hostel+dept"
+            why = "; ".join(_tie_words(t, row, None if masked else city) for t in ties)
+            out += [name or ("(organisation)" if org else None), lk,
+                    why if org else f"IITB donor; {why}"]
+        if not out:
+            out = [None, None, "no tie to a donor found"]
+        return out + [None] * (3 * N_INTRO - len(out))
 
     # ---- Excel export -----------------------------------------------------------------------
     def export(self, req: dict) -> tuple[bytes, str]:
@@ -448,11 +455,13 @@ class Store:
         head = ["Rank", "Name", "RE lookup ID", "Batch", "Degree", "Department", "Hostel", "City", "Country",
                 f"Chance of a first gift in {self.payload['horizon']} months", "× the average non-donor",
                 "Capacity tier", "Capacity rule", "Likely cause", "Why this cause", "Chance of giving ₹1 lakh or more",
-                "Why the model picked them", "Who could introduce them"]
+                "Why the model picked them"]
+        for k in range(1, N_INTRO + 1):
+            head += [f"Introducer {k}", f"Introducer {k}: RE lookup ID", f"Introducer {k}: why they could introduce"]
         for k in range(1, N_TOP + 1):
             head += [f"Signal {k}", f"Signal {k}: fact", f"Signal {k}: direction", f"Signal {k}: weight for this alum"]
         head += [f"Talking point {k}" for k in range(1, N_HOOKS + 1)] + ["Note"]
-        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 30, 12, 60, 50] + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
+        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 30, 12, 60] + [24, 12, 46] * N_INTRO + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
         ws = sheet("Candidates", head, widths)
         conn = self.conn[self.conn["constituent_id"].isin(ids)].sort_values("rank")
         intro = {cid: d.head(N_INTRO) for cid, d in conn.groupby("constituent_id")}
@@ -468,7 +477,7 @@ class Store:
             # why picked: facts behind the strongest pushes that raise this alum's chance
             up = [j for j in np.argsort(-P[k]) if P[k, j] > 1e-6][:N_WHY]
             cells.append("; ".join(_fact(on[j], _clean(row.get(on[j]))) for j in up) or None)
-            cells.append(self._introducers(intro.get(cid), masked))
+            cells += self._introducers(intro.get(cid), row, _clean(city.iloc[k]), masked)
             hooks, note = [], []
             for j in order[k]:
                 name = on[j]
@@ -520,7 +529,8 @@ class Store:
             ("Likely cause", "The cause most given to by similar alumni (same batch, hostel or department)."),
             ("Why this cause", "Which peer group the cause comes from and what share of that group's classified gifts went to it."),
             ("Why the model picked them", f"The {N_WHY} facts that raised this alum's chance most, strongest first."),
-            ("Who could introduce them", f"Up to {N_INTRO} alumni donors (or a donor employer) with a tie to this alum, strongest tie first: batch leader, same batch and hostel, same employer, employer is an IITB donor, same batch and department, same city. With Hide names on, only RE lookup IDs are shown."),
+            ("Introducer 1–3", f"Up to {N_INTRO} people who have given to IITB and share a tie with this alum, strongest tie first: their batch leader, same batch and hostel, same employer, same batch and department, same city within 5 batches. An organisation means the alum's employer has given to IITB. With Hide names on, only RE lookup IDs are shown."),
+            ("Why they could introduce", "The ties between the introducer and this alum, in plain words. Check the relationship is current before asking."),
             ("Signal 1–5", "The five facts that moved this alum's score most, strongest first."),
             ("Direction", "raises = makes a first gift more likely than average; lowers = less likely."),
             ("Weight for this alum", "That signal's share of everything that moved this alum's score (all signals add up to 100%)."),
@@ -540,6 +550,21 @@ def _fact(name: str, val) -> str:
         return describe(name, val)
     except Exception:  # an odd value should never break the export
         return f"{BY_NAME[name].words}: {val}"
+
+
+def _tie_words(tie: str, row: pd.Series, city) -> str:
+    """One connections tie in plain words, using the alum's own batch, hostel, department, city."""
+    b, h, d = _clean(row.get("class_of")), _clean(row.get("hostel")), _clean(row.get("department"))
+    b = int(b) if b is not None else None
+    return {
+        "batch leader": f"batch leader for the {b} batch" if b else "their batch leader",
+        "same batch+hostel": f"same batch ({b}) and hostel ({h})",
+        "same batch+dept": f"same batch ({b}) and department ({d})",
+        "same batch+hostel+dept": f"same batch ({b}), hostel ({h}) and department ({d})",
+        "overlapping employer": "works or worked at the same employer",
+        "employer is an IITB donor": "the alum's employer has given to IITB",
+        "same city": f"lives in the same city ({city.title()}), within 5 batches" if city else "lives in the same city, within 5 batches",
+    }.get(tie, tie)
 
 
 def _cause_why(s: pd.Series) -> str | None:
