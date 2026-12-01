@@ -20,3 +20,7 @@ __pycache__/
 # Playwright MCP snapshots and console logs (may contain page text)
 .playwright-mcp/
 notebooks/_run_tmp.ipynb
+
+# Local code index (CodeGraph) and reference material from other universities
+.codegraph/
+Attempt by other Universities/
