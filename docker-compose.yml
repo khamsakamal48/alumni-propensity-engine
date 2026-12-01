@@ -1,0 +1,22 @@
+# Signals explorer for DRF. Start with:  docker compose up -d --build
+# Needs a .env next to this file (copy .env.example); it is never copied into the image.
+services:
+  explorer:
+    build: .
+    image: drf-signals-explorer:latest
+    container_name: drf-signals-explorer
+    env_file: .env
+    environment:
+      EXPLORER_HOST: 0.0.0.0
+      EXPLORER_PORT: 8765
+    ports:
+      # Host side: change the left number to move the port. Bind to 127.0.0.1 instead of 0.0.0.0
+      # if a reverse proxy with HTTPS on this host is the only way in (recommended).
+      - "${EXPLORER_PUBLISH:-0.0.0.0:8765}:8765"
+    # Postgres on the same host as Docker: set PGHOST=host.docker.internal in .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

@@ -8,3 +8,19 @@ data/
 Additional Data Points/
 Donor-Research_*.md
 .env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+
+# Design review screenshots show real alumni names
+.impeccable/review/
+.impeccable/*.local.json
+
+# Playwright MCP snapshots and console logs (may contain page text)
+.playwright-mcp/
+notebooks/_run_tmp.ipynb
+
+# Local code index (CodeGraph) and reference material from other universities
+.codegraph/
+Attempt by other Universities/

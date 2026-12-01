@@ -1,0 +1,14 @@
+# Python 3.13. Create the environment OUTSIDE the Google Drive folder (Drive cannot hold symlinks):
+#   uv venv ~/.venvs/propensity --python 3.13 && uv pip install --python ~/.venvs/propensity -r requirements.txt
+pandas>=3.0
+numpy>=2.2
+scikit-learn>=1.6
+lightgbm>=4.5
+matplotlib>=3.9
+psycopg2-binary>=2.9
+sqlalchemy>=2.0
+python-dotenv>=1.0
+openpyxl>=3.1
+ipykernel>=6.29
+nbconvert>=7.16
+nbstripout>=0.8

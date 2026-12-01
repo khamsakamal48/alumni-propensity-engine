@@ -212,6 +212,7 @@ Our design addresses each one in turn: the explainability dashboard, the leakage
 - [ ] Ask the institute for scholarship-recipient and student-role records, after the DPDP review
 - [ ] Build the lightweight *alumni-enrichment* skill (role, seniority, sector, founder or investor, exits, philanthropy, cause signals). Keep *donor-research* for the shortlist.
 - [ ] Build model v1 (two targets), the backtest and the leadership dashboard
+- [ ] Model v2 (requested at the Nov 2026 leadership review): rank never-donors on a first gift in the next 12 months, learning from every year's first gifts (stacked yearly cohorts). Add the Prominent Companies 2026 research as signals, test whether each signal holds across years or comes from one campaign, and let leadership switch the training window (last 1/2/3/5 years or all years).
 - [ ] DPDP Act review of profiling and enrichment, with Legal
 - [ ] Salesforce account team: Agentforce/Claudeforce pricing, India data residency, external score import
 
