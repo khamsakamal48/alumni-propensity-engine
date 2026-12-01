@@ -26,5 +26,7 @@ The page loads the run once at start-up. After the v2 notebook writes a new run:
   only the nginx proxy can reach the container.
 - Behind nginx at a sub-path, the location needs the trailing slash: `location /propensity-scoring/`
   with `proxy_pass http://127.0.0.1:8765/;`. The page uses relative URLs, so any sub-path works.
+  Add `proxy_read_timeout 300s;` there too: a large Excel export takes longer than nginx's 60 s
+  default, and nginx then drops the request (the container logs `BrokenPipeError`).
 - If the scikit-learn or LightGBM version in `requirements-server.txt` differs from the one that ran
   the notebook, the "Inside the model" tab cannot load the saved models. Bump them together.
