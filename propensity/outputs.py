@@ -133,10 +133,13 @@ def connections(src: Sources, feats_all: pd.DataFrame, targets: pd.Index, per_al
 
     edges += [pair(["class_of", "hostel"], "same batch+hostel"), pair(["company"], "overlapping employer"),
               pair(["class_of", "department"], "same batch+dept")]
-    # same city is very broad: keep only donors in the same city AND within 5 batches
-    c = T.dropna(subset=["city"]).reset_index(names="constituent_id").merge(
-        D.dropna(subset=["city"]).reset_index(names="connector_id"), on="city", suffixes=("", "_d"))
-    c = c[(c["class_of"] - c["class_of_d"]).abs() <= 5]
+    # same city is very broad: keep only donors in the same city AND within 5 batches. Each donor
+    # is copied to the 11 batches it may match, so the join never builds every city pair.
+    d = D.dropna(subset=["city", "class_of"]).reset_index(names="connector_id")
+    d = pd.concat([d.assign(class_of=d["class_of"] + k) for k in range(-5, 6)])
+    c = T.dropna(subset=["city", "class_of"]).reset_index(names="constituent_id")[["constituent_id", "city", "class_of"]].merge(
+        d[["connector_id", "city", "class_of"]], on=["city", "class_of"])
+    c = c[c["constituent_id"] != c["connector_id"]]
     edges.append(c[["constituent_id", "connector_id"]].assign(tie="same city"))
 
     orgs = query("org_donors.sql")

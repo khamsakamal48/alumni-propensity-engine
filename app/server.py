@@ -6,8 +6,9 @@ It reads the latest run from propensity_analytics (scores, per-signal pushes for
 window, backtests, hostel stability, sources) and names from re_data (read-only) into memory,
 and serves them to a page on this machine only. Nothing is written to disk on the server; the
 Excel export is built in memory and handed to the browser as a download. The data is personal
-(DPDP Act 2023): do not run it on a shared host, do not publish the page, and do not change the
-bind address.
+(DPDP Act 2023): do not publish the page. By default it listens on this machine only. To serve it
+to colleagues (the Docker image does this), set EXPLORER_HOST=0.0.0.0 and EXPLORER_PASSWORD; the
+server refuses to listen beyond this machine without a password. Put HTTPS in front of it.
 
 Switching a signal off removes that signal's push from every alum's score and re-ranks everyone.
 That is not a retrain. Switching the training window swaps in a model that *was* trained on
@@ -39,7 +40,8 @@ from propensity.db import ANALYTICS_SCHEMA, analytics_engine, connect  # noqa: E
 from propensity.explain import PITCHABLE, describe, talking_points  # noqa: E402
 from propensity.features import BY_NAME  # noqa: E402
 
-HOST, PORT = "127.0.0.1", int(os.environ.get("EXPLORER_PORT", "8765"))
+HOST, PORT = os.environ.get("EXPLORER_HOST", "127.0.0.1"), int(os.environ.get("EXPLORER_PORT", "8765"))
+USER, PASSWORD = os.environ.get("EXPLORER_USER", "drf"), os.environ.get("EXPLORER_PASSWORD", "")
 PAGE = Path(__file__).with_name("index.html")
 ASSETS = Path(__file__).with_name("assets")
 TYPES = {".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png"}
@@ -48,6 +50,8 @@ WINDOW_LABEL = {"1y": "Last 1 year", "2y": "Last 2 years", "3y": "Last 3 years",
 EXPORT_MAX = 70_000
 N_TOP = 5          # signals per person in the export
 N_HOOKS = 3        # talking points per person in the export
+N_WHY = 3          # facts in "why the model picked them"
+N_INTRO = 3        # introducers per person in the export
 
 
 def _read(table: str) -> pd.DataFrame | None:
@@ -385,6 +389,17 @@ class Store:
             }
         return out
 
+    def _introducers(self, d: pd.DataFrame | None, masked: bool) -> str:
+        if d is None or d.empty:
+            return "no tie to a donor found"
+        out = []
+        for r in d.itertuples():
+            lk = _clean(r.connector_lookup_id)
+            name = None if masked else _clean(self.names["name"].get(int(r.connector_id)))
+            who = name or ("(organisation)" if lk is None else "")
+            out.append(f"{who} [{lk or 'no lookup ID'}]: {r.ties}".strip())
+        return "\n".join(out)
+
     # ---- Excel export -----------------------------------------------------------------------
     def export(self, req: dict) -> tuple[bytes, str]:
         from openpyxl import Workbook
@@ -432,12 +447,15 @@ class Store:
         # sheet 1: one row per alum
         head = ["Rank", "Name", "RE lookup ID", "Batch", "Degree", "Department", "Hostel", "City", "Country",
                 f"Chance of a first gift in {self.payload['horizon']} months", "× the average non-donor",
-                "Capacity tier", "Capacity rule", "Likely cause", "Chance of giving ₹1 lakh or more"]
+                "Capacity tier", "Capacity rule", "Likely cause", "Why this cause", "Chance of giving ₹1 lakh or more",
+                "Why the model picked them", "Who could introduce them"]
         for k in range(1, N_TOP + 1):
             head += [f"Signal {k}", f"Signal {k}: fact", f"Signal {k}: direction", f"Signal {k}: weight for this alum"]
         head += [f"Talking point {k}" for k in range(1, N_HOOKS + 1)] + ["Note"]
-        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 12] + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
+        widths = [7, 26, 12, 7, 8, 26, 9, 14, 14, 12, 10, 8, 30, 18, 30, 12, 60, 50] + [22, 34, 10, 10] * N_TOP + [48] * N_HOOKS + [36]
         ws = sheet("Candidates", head, widths)
+        conn = self.conn[self.conn["constituent_id"].isin(ids)].sort_values("rank")
+        intro = {cid: d.head(N_INTRO) for cid, d in conn.groupby("constituent_id")}
         for k, cid in enumerate(ids):
             row = F.iloc[k]
             s = sc.iloc[k]
@@ -446,7 +464,11 @@ class Store:
                      _clean(row.get("hostel")), "" if masked else _clean(city.iloc[k]), _clean(row.get("country_group")),
                      round(float(prob[k]), 4), round(float(prob[k] / avg), 1) if avg else None,
                      _clean(s.get("capacity_tier")) or "U", _clean(s.get("capacity_rule")), _clean(s.get("affinity_l1")),
-                     _r(s.get("p_major_1l"))]
+                     _cause_why(s), _r(s.get("p_major_1l"))]
+            # why picked: facts behind the strongest pushes that raise this alum's chance
+            up = [j for j in np.argsort(-P[k]) if P[k, j] > 1e-6][:N_WHY]
+            cells.append("; ".join(_fact(on[j], _clean(row.get(on[j]))) for j in up) or None)
+            cells.append(self._introducers(intro.get(cid), masked))
             hooks, note = [], []
             for j in order[k]:
                 name = on[j]
@@ -454,12 +476,7 @@ class Store:
                 if abs(v) < 1e-6:
                     cells += [None] * 4
                     continue
-                val = _clean(row.get(name))
-                try:
-                    fact = describe(name, val)
-                except Exception:
-                    fact = f"{BY_NAME[name].words}: {val}"
-                cells += [BY_NAME[name].words, fact, "raises" if v > 0 else "lowers", round(float(abs(v) / tot[k]), 3) if tot[k] else None]
+                cells += [BY_NAME[name].words, _fact(name, _clean(row.get(name))), "raises" if v > 0 else "lowers", round(float(abs(v) / tot[k]), 3) if tot[k] else None]
             # talking points: strongest positive pitchable signals first, one line per distinct hook
             pos = [j for j in np.argsort(-P[k]) if P[k, j] > 1e-6 and on[j] in PITCHABLE]
             hooks = talking_points([(on[j], _clean(row.get(on[j]))) for j in pos], row, N_HOOKS)
@@ -501,6 +518,9 @@ class Store:
             ("× the average non-donor", "How many times more likely than the average never-donor."),
             ("Capacity tier", "A/B/C from written rules on job and salary data (purchasing-power adjusted); U = not known yet. Not from the model."),
             ("Likely cause", "The cause most given to by similar alumni (same batch, hostel or department)."),
+            ("Why this cause", "Which peer group the cause comes from and what share of that group's classified gifts went to it."),
+            ("Why the model picked them", f"The {N_WHY} facts that raised this alum's chance most, strongest first."),
+            ("Who could introduce them", f"Up to {N_INTRO} alumni donors (or a donor employer) with a tie to this alum, strongest tie first: batch leader, same batch and hostel, same employer, employer is an IITB donor, same batch and department, same city. With Hide names on, only RE lookup IDs are shown."),
             ("Signal 1–5", "The five facts that moved this alum's score most, strongest first."),
             ("Direction", "raises = makes a first gift more likely than average; lowers = less likely."),
             ("Weight for this alum", "That signal's share of everything that moved this alum's score (all signals add up to 100%)."),
@@ -513,6 +533,21 @@ class Store:
         wb.save(buf)
         fname = f"DRF-prospects-{len(ids)}-{w}-{datetime.now():%Y%m%d}-CONFIDENTIAL.xlsx"
         return buf.getvalue(), fname
+
+
+def _fact(name: str, val) -> str:
+    try:
+        return describe(name, val)
+    except Exception:  # an odd value should never break the export
+        return f"{BY_NAME[name].words}: {val}"
+
+
+def _cause_why(s: pd.Series) -> str | None:
+    share, basis, n = _clean(s.get("affinity_share")), _clean(s.get("affinity_basis")), _clean(s.get("affinity_n_gifts"))
+    if share is None or basis is None:
+        return None
+    peers = "all alumni" if basis == "all alumni" else f"alumni with the same {basis}"
+    return f"{share:.0%} of {int(n):,} classified gifts by {peers}" if n else f"{share:.0%} of gifts by {peers}"
 
 
 STORE: Store | None = None
@@ -533,8 +568,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _authorised(self) -> bool:
+        if not PASSWORD:
+            return True
+        import base64
+        import hmac
+        want = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
+        if hmac.compare_digest((self.headers.get("Authorization") or "").encode(), want.encode()):
+            return True
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="DRF signals explorer", charset="UTF-8"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
+
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path == "/health":  # container healthcheck, no password; reveals nothing
+            self._send(b"ok", "text/plain")
+            return
+        if not self._authorised():
+            return
         q = parse_qs(u.query)
         if u.path in ("/", "/index.html"):
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
@@ -562,6 +616,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if not self._authorised():
+            return
         u = urlparse(self.path)
         if u.path != "/export":
             self.send_error(404)
@@ -585,6 +641,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if HOST not in ("127.0.0.1", "localhost", "::1") and not PASSWORD:
+        sys.exit(f"refusing to listen on {HOST} without EXPLORER_PASSWORD: the page holds alumni personal data")
     STORE = Store()
-    print(f"open http://{HOST}:{PORT}   (this machine only; Ctrl+C to stop)")
+    print(f"open http://{HOST}:{PORT}   ({'password required' if PASSWORD else 'this machine only'}; Ctrl+C to stop)")
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

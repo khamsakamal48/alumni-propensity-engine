@@ -1,0 +1,7 @@
+# Allow-list: only code goes into the build context. Data, .env, notebooks and research stay out.
+*
+!Dockerfile
+!requirements-server.txt
+!propensity/
+!app/
+**/__pycache__

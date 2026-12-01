@@ -1,0 +1,12 @@
+# Runtime for the signals explorer (app/server.py) in Docker. Pinned to the versions that ran the v2
+# notebook: the saved models in analytics.model_objects are pickles and need the same
+# scikit-learn and LightGBM to load. Bump these together with a notebook rerun.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+lightgbm==4.7.0
+matplotlib>=3.9
+sqlalchemy==2.1.9
+psycopg2-binary==2.9.13
+python-dotenv>=1.0
+openpyxl==3.1.5
